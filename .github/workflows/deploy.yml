@@ -1,0 +1,25 @@
+name: Manual deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Where to deploy?"
+        type: choice
+        options:
+          - staging
+          - production
+        default: staging
+      version:
+        description: "Tag or branch"
+        required: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy
+        run: |
+          ./deploy.sh "${{ inputs.environment }}" "${{ inputs.version }}"

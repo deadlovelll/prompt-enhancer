@@ -9,4 +9,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Run tests
-        run: pytest .
+        run: docker compose --profile app-test run --rm --build app-test
