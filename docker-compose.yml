@@ -6,3 +6,18 @@ services:
     ports:
       - "8999:8999"
     command: ["python", "main.py"]
+
+  app-test:
+    build:
+      context: app
+      dockerfile: Dockerfile.test
+    profiles:
+      - app-test
+    command: [
+      "pytest",
+      "-v",
+      "--tb=short",
+      "--disable-warnings",
+      "--cov=.",
+      "--cov-fail-under=75",
+    ]

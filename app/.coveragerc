@@ -1,0 +1,11 @@
+[report]
+omit =
+    tests/*
+    */__init__.py
+    */migrations/*
+    */settings/*
+    */config/*
+    */venv/*
+    */.venv/*
+    */site-packages/*
+    */main.py
