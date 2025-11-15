@@ -77,9 +77,5 @@ known_first_party = [
   "infra", 
   "api", 
   "config", 
-  "schemes", 
-  "scripts", 
-  "services", 
-  "templates", 
   "tests"
 ]
