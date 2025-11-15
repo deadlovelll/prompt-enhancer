@@ -1,0 +1,16 @@
+name: Push CI
+
+on:
+  push:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Test Runner
+        run: |
+          docker compose --profile app-test run --rm --build app-test
