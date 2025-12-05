@@ -1,5 +1,6 @@
 from fastapi import FastAPI
-from fastapi.responses import ORJSONResponse
+from fastapi_msgspec.responses import MsgSpecJSONResponse
+from fastapi_msgspec.routing import MsgSpecRoute
 
 from core.engine.meta import AppMeta
 from config.settings.settings import settings
@@ -17,5 +18,6 @@ class App(metaclass = AppMeta):
     app = FastAPI(
         title=settings.PROJECT_NAME,
         docs_url='/api/docs',
-        default_response_class=ORJSONResponse,
+        default_response_class=MsgSpecJSONResponse,
     )
+    app.router.route_class = MsgSpecRoute

@@ -6,7 +6,6 @@ from fastapi import FastAPI
 from starlette.routing import BaseRoute
 
 from api.routers.base.router import BaseRouter
-from core.utils.privacy.privatemethod import privatemethod
 
 
 class AppMeta(type):
