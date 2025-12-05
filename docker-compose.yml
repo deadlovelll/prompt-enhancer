@@ -2,10 +2,36 @@ services:
   app:
     build:
       context: app
-      dockerfile: Dockerfile.test
+      dockerfile: Dockerfile
     ports:
-      - "8999:8999"
-    command: ["python", "main.py"]
+      - "8111:8111"
+    command: [
+      "gunicorn",
+      "main:app",
+      "-k",
+      "uvicorn.workers.UvicornWorker",
+      "--workers",
+      "1",
+      "--bind",
+      "0.0.0.0:8003",
+      "--timeout",
+      "120",
+      "--graceful-timeout",
+      "30",
+      "--keep-alive",
+      "10",
+      "--max-requests",
+      "1000",
+      "--max-requests-jitter",
+      "50",
+      "--log-level",
+      "info",
+      "--access-logfile",
+      "-",
+      "--error-logfile",
+      "-",
+      "--capture-output"
+    ]
 
   app-test:
     build:
