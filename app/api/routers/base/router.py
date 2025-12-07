@@ -37,7 +37,6 @@ class BaseRouter:
                             info['path'],
                             attr,
                             methods=info['methods'],
-                            status_code=info['status_code'],
                         )
                 except AttributeError:
                     raise AttributeError(self.NO_ROUTER)

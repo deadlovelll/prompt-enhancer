@@ -1,0 +1,209 @@
+import deal
+from elasticsearch import AsyncElasticsearch
+from elastic_transport import ObjectApiResponse
+from elasticsearch import (
+    ApiError,
+    NotFoundError,
+    ConflictError,
+    RequestError,
+    ConnectionError,
+    ConnectionTimeout,
+    BadRequestError,
+)
+
+
+class TextDbClient:
+    
+    """
+    Клиент для работы с Elasticsearch.
+
+    Предоставляет методы для поиска, индексации, 
+    удаления и обновления документов.
+    """
+    
+    __slots__ = ('_client')
+    
+    def __init__(
+        self,
+        url: str,
+        username: str,
+        password: str,
+    ) -> None:
+        
+        """
+        Инициализация клиента Elasticsearch.
+
+        Args:
+            url (str): URL сервера Elasticsearch.
+            username (str): Имя пользователя для basic auth.
+            password (str): Пароль для basic auth.
+        """
+        
+        self._client: AsyncElasticsearch = AsyncElasticsearch(
+            hosts=[url],
+            basic_auth=(username, password),
+        )
+    
+    @deal.raises(
+        NotFoundError,
+        RequestError,
+        ApiError,
+        ConnectionError,
+        ConnectionTimeout,
+        ValueError,
+        TypeError
+    )    
+    async def search(
+        self, 
+        index: str, 
+        query: dict, 
+        size: int = 10
+    ) -> ObjectApiResponse:
+        
+        """
+        Поиск документов в указанном индексе.
+
+        Args:
+            index (str): Название индекса.
+            query (dict): Тело запроса Elasticsearch DSL.
+            size (int, optional): Максимальное количество 
+            возвращаемых документов. Defaults to 10.
+
+        Returns:
+            ObjectApiResponse: Результат поиска.
+
+        Raises:
+            NotFoundError: Если индекс не найден.
+            RequestError: Если запрос некорректный.
+            ApiError: Любые другие ошибки Elasticsearch.
+            ConnectionError: Ошибка соединения.
+            ConnectionTimeout: Таймаут соединения.
+            ValueError, TypeError: Ошибки некорректных аргументов.
+        """
+        
+        return await self._client.search(
+            index=index,
+            query=query,
+            size=size
+        )
+
+    @deal.raises(
+        RequestError,
+        BadRequestError,
+        NotFoundError,
+        ApiError,
+        ConnectionError,
+        ConnectionTimeout,
+        ValueError,
+        TypeError
+    )
+    async def index(
+        self, 
+        index: str, 
+        id: str, 
+        doc: dict
+    ) -> ObjectApiResponse:
+        
+        """
+        Индексация (создание или обновление) документа в 
+        Elasticsearch.
+
+        Args:
+            index (str): Название индекса.
+            id (str): Идентификатор документа.
+            doc (dict): Документ для сохранения.
+
+        Returns:
+            ObjectApiResponse: Результат индексации.
+
+        Raises:
+            BadRequestError, RequestError: Некорректный 
+            документ или запрос.
+            NotFoundError: Индекс не найден.
+            ApiError: Другие ошибки Elasticsearch.
+            ConnectionError, ConnectionTimeout: Ошибки сети.
+            ValueError, TypeError: Ошибки некорректных аргументов.
+        """
+        
+        return await self._client.index(
+            index=index,
+            id=id,
+            document=doc
+        )
+
+    @deal.raises(
+        NotFoundError,
+        ApiError,
+        ConnectionError,
+        ConnectionTimeout,
+        ValueError,
+        TypeError
+    )
+    async def delete(
+        self, 
+        index: str, 
+        id: str
+    ) -> ObjectApiResponse:
+        
+        """
+        Удаление документа по идентификатору.
+
+        Args:
+            index (str): Название индекса.
+            id (str): Идентификатор документа для удаления.
+
+        Returns:
+            ObjectApiResponse: Результат удаления.
+
+        Raises:
+            NotFoundError: Если документ или индекс не найден.
+            ApiError: Другие ошибки Elasticsearch.
+            ConnectionError, ConnectionTimeout: Ошибки сети.
+            ValueError, TypeError: Ошибки некорректных аргументов.
+        """
+        
+        return await self._client.delete(index=index, id=id)
+
+    @deal.raises(
+        NotFoundError,
+        ConflictError,
+        RequestError,
+        ApiError,
+        ConnectionError,
+        ConnectionTimeout,
+        ValueError,
+        TypeError
+    )
+    async def update(
+        self, 
+        index: str, 
+        id: str, 
+        fields: dict,
+    ) -> ObjectApiResponse:
+        
+        """
+        Частичное обновление документа.
+
+        Args:
+            index (str): Название индекса.
+            id (str): Идентификатор документа.
+            fields (dict): Поля для обновления.
+
+        Returns:
+            ObjectApiResponse: Результат обновления.
+
+        Raises:
+            NotFoundError: Если документ не найден.
+            ConflictError: Если возник конфликт 
+            версий (version conflict).
+            RequestError: Некорректный запрос или payload.
+            ApiError: Другие ошибки Elasticsearch.
+            ConnectionError, ConnectionTimeout: Ошибки сети.
+            ValueError, TypeError: Ошибки некорректных аргументов.
+        """
+        
+        return await self._client.update(
+            index=index,
+            id=id,
+            doc=fields
+        )
