@@ -1,8 +1,9 @@
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Response, Query
 
 from api.routers.base.router import BaseRouter
 from core.engine import RouterMeta
 from core.engine.class_route import route
+from infra.adapters.answers
 
 
 class LLMAnswerRouter(
@@ -24,12 +25,12 @@ class LLMAnswerRouter(
         )
         
     @route(
-        path='/{prompt}/',
+        path='/',
         methods=['GET'],
     )
     async def get(
         self, 
-        prompt: str
+        prompt: str = Query(default=None),
     ) -> Response:
         
         return Response()
