@@ -1,9 +1,13 @@
 from fastapi import APIRouter, Response, Query
+from dishka.integrations.fastapi import (
+    FromDishka,
+    inject,
+)
 
 from api.routers.base.router import BaseRouter
 from core.engine import RouterMeta
 from core.engine.class_route import route
-from infra.adapters.answers
+from infra.adapters.answers import GetAnswerAdapter
 
 
 class LLMAnswerRouter(
@@ -28,9 +32,11 @@ class LLMAnswerRouter(
         path='/',
         methods=['GET'],
     )
+    @inject
     async def get(
         self, 
-        prompt: str = Query(default=None),
+        adapter: FromDishka[GetAnswerAdapter],
+        # prompt: str = Query(default=None),
     ) -> Response:
         
-        return Response()
+        return await adapter.get_answer()
