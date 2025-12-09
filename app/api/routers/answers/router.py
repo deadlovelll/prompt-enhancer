@@ -1,8 +1,8 @@
-from fastapi import APIRouter, Response, Query
 from dishka.integrations.fastapi import (
     FromDishka,
     inject,
 )
+from fastapi import APIRouter, Response
 
 from api.routers.base.router import BaseRouter
 from core.engine import RouterMeta
@@ -27,16 +27,16 @@ class LLMAnswerRouter(
         self.router: APIRouter = APIRouter(
             tags=['Ответы для LLM-модели'],
         )
-        
+
     @route(
         path='/',
         methods=['GET'],
     )
     @inject
     async def get(
-        self, 
+        self,
         adapter: FromDishka[GetAnswerAdapter],
         # prompt: str = Query(default=None),
     ) -> Response:
-        
+
         return await adapter.get_answer()

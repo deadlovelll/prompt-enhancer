@@ -1,12 +1,11 @@
-from .meta import AppMeta
-from .route_meta import RouterMeta
-from .model import App
 from .class_route import route
-
+from .meta import AppMeta
+from .model import App
+from .route_meta import RouterMeta
 
 __all__ = [
+    "App",
     "AppMeta",
     "RouterMeta",
-    "App",
-    "class_route"
+    "class_route",
 ]

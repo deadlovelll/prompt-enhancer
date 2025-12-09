@@ -1,11 +1,11 @@
-from typing import Callable
+from collections.abc import Callable
 
 from fastapi_msgspec.responses import MsgSpecJSONResponse
 
 
 def route(
-    path: str, 
-    methods: list[str], 
+    path: str,
+    methods: list[str],
 ) -> Callable:
     """
     Декоратор для добавления в функцию поля `_route_info`.
@@ -28,12 +28,13 @@ def route(
     
     Returns:
         Callable: Замыкание (closure) обертываемой функции.
+
     """
     def decorator(func: Callable):
-        '''
+        """
         Внутренний декоратор, добавляющий информацию о маршруте к 
         функции.
-        '''
+        """
         func._route_info = {
             'path': path,
             'methods': methods,

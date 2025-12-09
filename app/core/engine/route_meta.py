@@ -10,11 +10,11 @@ class NoRegisterRoutesError(ValueError):
     Ошибка для вызова в ситуациях, когда нет метода для регистрации
     роутера в указателе на объект.
     """
+
     pass
 
 
 class RouterMeta(type):
-    
     """
     Метакласс, обеспечивающий фабрику для определения роутеров во 
     время инициализации их классов.
@@ -23,7 +23,7 @@ class RouterMeta(type):
     NO_REGISTER_ROUTES_ERROR: str = (
         '{} класс объекта не имеет `register_routes` метод.'
     )
-    
+
     def __call__(self, *args: Any, **kwargs: Any) -> Any:
         """
         Метод для создании класса.
@@ -32,7 +32,7 @@ class RouterMeta(type):
         instance = super().__call__(*args, **kwargs)
         instance.register_routes()
         return instance
-        
+
     def _validate_required_methods_existence(self) -> None:
         """
         Валидирует существование требуемых методов в производном

@@ -21,17 +21,17 @@ class DocumentsRouter(
         self.router: APIRouter = APIRouter(
             tags=['Работа с документами'],
         )
-        
+
     @route(
         path='/',
         methods=['POST'],
     )
     async def create(
-        self, 
+        self,
     ) -> Response:
-        
+
         return Response()
-    
+
     @route(
         path='/{id}/',
         methods=['PATCH'],
@@ -39,5 +39,5 @@ class DocumentsRouter(
     async def update(
         self,
     ) -> Response:
-        
+
         return Response()

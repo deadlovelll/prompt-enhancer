@@ -1,9 +1,9 @@
 import asyncio
 
 import uvloop
-from fastapi import FastAPI
 from dishka import AsyncContainer
 from dishka.integrations.fastapi import setup_dishka
+from fastapi import FastAPI
 
 from core.engine.model import App
 from infra.bootstrap.ioc import create_container

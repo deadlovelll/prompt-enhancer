@@ -1,35 +1,33 @@
 import deal
-from elasticsearch import AsyncElasticsearch
 from elastic_transport import ObjectApiResponse
 from elasticsearch import (
     ApiError,
-    NotFoundError,
+    AsyncElasticsearch,
+    BadRequestError,
     ConflictError,
-    RequestError,
     ConnectionError,
     ConnectionTimeout,
-    BadRequestError,
+    NotFoundError,
+    RequestError,
 )
 
 
 class TextDbClient:
-    
     """
     Клиент для работы с Elasticsearch.
 
     Предоставляет методы для поиска, индексации, 
     удаления и обновления документов.
     """
-    
+
     __slots__ = ('_client')
-    
+
     def __init__(
         self,
         url: str,
         username: str,
         password: str,
     ) -> None:
-        
         """
         Инициализация клиента Elasticsearch.
 
@@ -37,13 +35,13 @@ class TextDbClient:
             url (str): URL сервера Elasticsearch.
             username (str): Имя пользователя для basic auth.
             password (str): Пароль для basic auth.
+
         """
-        
         self._client: AsyncElasticsearch = AsyncElasticsearch(
             hosts=[url],
             basic_auth=(username, password),
         )
-    
+
     @deal.raises(
         NotFoundError,
         RequestError,
@@ -51,15 +49,14 @@ class TextDbClient:
         ConnectionError,
         ConnectionTimeout,
         ValueError,
-        TypeError
-    )    
+        TypeError,
+    )
     async def search(
-        self, 
-        index: str, 
-        query: dict, 
-        size: int = 10
+        self,
+        index: str,
+        query: dict,
+        size: int = 10,
     ) -> ObjectApiResponse:
-        
         """
         Поиск документов в указанном индексе.
 
@@ -79,12 +76,12 @@ class TextDbClient:
             ConnectionError: Ошибка соединения.
             ConnectionTimeout: Таймаут соединения.
             ValueError, TypeError: Ошибки некорректных аргументов.
+
         """
-        
         return await self._client.search(
             index=index,
             query=query,
-            size=size
+            size=size,
         )
 
     @deal.raises(
@@ -95,15 +92,14 @@ class TextDbClient:
         ConnectionError,
         ConnectionTimeout,
         ValueError,
-        TypeError
+        TypeError,
     )
     async def index(
-        self, 
-        index: str, 
-        id: str, 
-        doc: dict
+        self,
+        index: str,
+        id: str,
+        doc: dict,
     ) -> ObjectApiResponse:
-        
         """
         Индексация (создание или обновление) документа в 
         Elasticsearch.
@@ -123,12 +119,12 @@ class TextDbClient:
             ApiError: Другие ошибки Elasticsearch.
             ConnectionError, ConnectionTimeout: Ошибки сети.
             ValueError, TypeError: Ошибки некорректных аргументов.
+
         """
-        
         return await self._client.index(
             index=index,
             id=id,
-            document=doc
+            document=doc,
         )
 
     @deal.raises(
@@ -137,14 +133,13 @@ class TextDbClient:
         ConnectionError,
         ConnectionTimeout,
         ValueError,
-        TypeError
+        TypeError,
     )
     async def delete(
-        self, 
-        index: str, 
-        id: str
+        self,
+        index: str,
+        id: str,
     ) -> ObjectApiResponse:
-        
         """
         Удаление документа по идентификатору.
 
@@ -160,8 +155,8 @@ class TextDbClient:
             ApiError: Другие ошибки Elasticsearch.
             ConnectionError, ConnectionTimeout: Ошибки сети.
             ValueError, TypeError: Ошибки некорректных аргументов.
+
         """
-        
         return await self._client.delete(index=index, id=id)
 
     @deal.raises(
@@ -172,15 +167,14 @@ class TextDbClient:
         ConnectionError,
         ConnectionTimeout,
         ValueError,
-        TypeError
+        TypeError,
     )
     async def update(
-        self, 
-        index: str, 
-        id: str, 
+        self,
+        index: str,
+        id: str,
         fields: dict,
     ) -> ObjectApiResponse:
-        
         """
         Частичное обновление документа.
 
@@ -200,10 +194,10 @@ class TextDbClient:
             ApiError: Другие ошибки Elasticsearch.
             ConnectionError, ConnectionTimeout: Ошибки сети.
             ValueError, TypeError: Ошибки некорректных аргументов.
+
         """
-        
         return await self._client.update(
             index=index,
             id=id,
-            doc=fields
+            doc=fields,
         )
