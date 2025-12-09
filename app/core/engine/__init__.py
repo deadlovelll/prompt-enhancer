@@ -8,5 +8,5 @@ __all__ = [
     "AppMeta",
     "RouterMeta",
     "class_route",
-    "route"
+    "route",
 ]

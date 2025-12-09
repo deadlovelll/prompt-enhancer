@@ -1,2 +1,62 @@
+import asyncio
+
+from domain.vector_document.model import VectorDocument
+from infra.db.vector.repository import VectorDocumentRepository
+from infra.utils.vectorizer import Vectorizer
+
+
 class VectorSearcher:
-    pass
+    """
+    Сервис для поиска документов по векторному представлению токенов.
+
+    Атрибуты:
+        _vectorizer (Vectorizer): Сервис для преобразования токенов в 
+        векторы.
+        _repo (VectorDocumentRepository): Репозиторий для работы с 
+        векторными документами.
+    """
+
+    # Слоты для экономии памяти
+    __slots__ = ('_repo', '_vectorizer')
+
+    def __init__(
+        self,
+        vectorizer: Vectorizer,
+        repo: VectorDocumentRepository,
+    ) -> None:
+        """
+        Инициализация сервиса поиска по векторам.
+
+        Аргументы:
+            vectorizer (Vectorizer): Векторизатор токенов.
+            repo (VectorDocumentRepository): Репозиторий для работы с 
+            векторными документами.
+        """
+        # Векторизатор токенов
+        self._vectorizer: Vectorizer = vectorizer
+        # Векторный репозиторий
+        self._repo: VectorDocumentRepository = repo
+
+    async def retrieve(self, tokens: list[str]) -> list[VectorDocument]:
+        """
+        Получает релевантные документы по векторному представлению 
+        токенов.
+
+        Аргументы:
+            tokens (list[str]): Список токенов для поиска.
+
+        Возвращает:
+            list[VectorDocument]: Список найденных документов.
+        """
+        # Получаем действующий луп
+        loop = asyncio.get_running_loop()
+        # Запускаем подсчет векторов в неблокирующем потоке
+        vector_list: list[list[float]] = await loop.run_in_executor(
+            None,
+            self._vectorizer.vectorize,
+            tokens,
+        )
+        # Получаем релевантную информацию из базы данных
+        results: list[VectorDocument] = await self._repo.get(vector_list)
+        # Возвращаем результат
+        return results

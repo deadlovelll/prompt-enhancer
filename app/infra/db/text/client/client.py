@@ -11,6 +11,7 @@ from elasticsearch import (
     RequestError,
 )
 
+from config.settings import settings
 from infra.db.text.repository.document.query import ElasticQuery
 
 
@@ -26,9 +27,6 @@ class TextDbClient:
 
     def __init__(
         self,
-        url: str,
-        username: str,
-        password: str,
     ) -> None:
         """
         Инициализация клиента Elasticsearch.
@@ -40,8 +38,11 @@ class TextDbClient:
 
         """
         self._client: AsyncElasticsearch = AsyncElasticsearch(
-            hosts=[url],
-            basic_auth=(username, password),
+            hosts=[settings.ELASTISEARCH_URL],
+            basic_auth=(
+                settings.ELASTISEARCH_USERNAME,
+                settings.ELASTISEARCH_PASSWORD,
+            ),
         )
 
     @deal.raises(

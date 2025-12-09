@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Response
 
 from api.routers.base.router import BaseRouter
-from core.engine.route_meta import RouterMeta
 from core.engine.class_route import route
+from core.engine.route_meta import RouterMeta
 
 
 class DocumentsRouter(

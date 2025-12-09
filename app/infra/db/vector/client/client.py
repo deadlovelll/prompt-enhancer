@@ -1,0 +1,2 @@
+class VectorDbClient:
+    pass
