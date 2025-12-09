@@ -32,6 +32,7 @@ class TextDocumentRepository:
         tokens: list[str],
     ) -> list[TextDocument]:
         
+        # Формируем поисковой запрос в базу данных
         query: ElasticQuery = self._search_query_builder.build(tokens)
         # Отправляем запрос в базу данных и получаем ответ
         results: ObjectApiResponse = await self._client.search(

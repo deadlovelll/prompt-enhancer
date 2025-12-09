@@ -3,7 +3,42 @@ from infra.db.text.repository.document.query.model import ElasticQuery
 
 class SearchQueryBuilder:
     
-    def build(self, tokens: list[str]) -> ElasticQuery:
+    """
+    Класс для построения Elasticsearch-запросов на основе списка 
+    токенов. Используется для полнотекстового поиска с учетом точных 
+    фраз, мульти-полей и рескоринга топ-N результатов.
+    """
+    
+    def build(
+        self, 
+        tokens: list[str],
+    ) -> ElasticQuery:
+        
+        """
+        Формирует Elasticsearch-запрос из списка токенов.
+
+        Алгоритм работы:
+        - Объединяет токены в единую строку запроса.
+        - Вычисляет параметр `minimum_should_match` в зависимости от 
+        числа токенов.
+        - Создаёт булев запрос с:
+            1. `match_phrase` для точного совпадения фразы с высоким 
+            весом.
+            2. `multi_match` на типе best_fields с оператором AND и 
+            учётом опечаток.
+            3. `multi_match` на типе cross_fields для повышения recall.
+        - Добавляет рескоринг для топ-50 результатов для улучшения 
+        ранжирования top-k.
+
+        Аргументы:
+            tokens (list[str]): Список токенов/слов для поиска.
+
+        Возвращает:
+            ElasticQuery: Словарь, представляющий Elasticsearch-запрос.
+                Если список `tokens` пустой, возвращается запрос 
+                `match_all` с size=5.
+        """
+        
         # Обьдиняем все токены в запрос
         user_query: str = " ".join(tokens).strip()
         if not user_query:
@@ -124,6 +159,18 @@ class SearchQueryBuilder:
         self, 
         n_tokens: int,
     ) -> str:
+        
+        """
+        Вычисляет значение `minimum_should_match` для bool-запроса 
+        Elasticsearch.
+
+        Параметры:
+            n_tokens (int): Количество токенов в запросе.
+
+        Возвращает:
+            str: Процентное значение, определяющее, сколько условий 
+            `should` должно быть выполнено.
+        """
         
         if n_tokens <= 1:
             return "100%"
