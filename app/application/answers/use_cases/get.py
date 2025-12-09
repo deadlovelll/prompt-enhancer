@@ -1,6 +1,16 @@
-
+from infra.utils.tokenizer import TextTokenizer
 
 
 class GetAnswerUseCase:
+    
+    __slots__ = ('_tokenizer')
 
-    pass
+    def __init__(
+        self,
+        tokenizer: TextTokenizer,
+    ) -> None:
+        
+        self._tokenizer = tokenizer
+        
+    async def execute(self, text: str) -> list[str]:
+        return self._tokenizer.tokenize(text)

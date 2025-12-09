@@ -50,7 +50,6 @@ dependencies = [
     { name = "requests" },
     { name = "ruff" },
     { name = "torch" },
-    { name = "ufal-udpipe" },
     { name = "uvicorn" },
     { name = "uvloop" },
 ]
@@ -70,7 +69,6 @@ requires-dist = [
     { name = "requests", specifier = ">=2.32.5" },
     { name = "ruff", specifier = ">=0.14.8" },
     { name = "torch", specifier = ">=2.9.1" },
-    { name = "ufal-udpipe", specifier = ">=1.4.0.1" },
     { name = "uvicorn", specifier = ">=0.38.0" },
     { name = "uvloop", specifier = ">=0.22.1" },
 ]
@@ -801,32 +799,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/55/e3/70399cb7dd41c10ac53367ae42139cf4b1ca5f36bb3dc6c9d33acdb43655/typing_inspection-0.4.2.tar.gz", hash = "sha256:ba561c48a67c5958007083d386c3295464928b01faa735ab8547c5692e87f464", size = 75949, upload-time = "2025-10-01T02:14:41.687Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/dc/9b/47798a6c91d8bdb567fe2698fe81e0c6b7cb7ef4d13da4114b41d239f65d/typing_inspection-0.4.2-py3-none-any.whl", hash = "sha256:4ed1cacbdc298c220f1bd249ed5287caa16f34d44ef4e9c3d0cbad5b521545e7", size = 14611, upload-time = "2025-10-01T02:14:40.154Z" },
-]
-
-[[package]]
-name = "ufal-udpipe"
-version = "1.4.0.1"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/9a/5d/b72d4bdaa70f2ed9880aaa7484e2e4072b063ea3b744318117ae51f50c46/ufal_udpipe-1.4.0.1.tar.gz", hash = "sha256:42b3c19888f3228ffb6d91c0991c949e378c5dafecc12008c089a1f4182357d7", size = 356800, upload-time = "2025-11-20T19:31:06.498Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/50/38/4cf21fa1f9eb91b78d9c2f2de61e992961c91dfeac559a859ddf7cadae46/ufal_udpipe-1.4.0.1-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:a47720544fcc4f5d58577c6a370aa19fee60ca190c2e60420fff94b80940445f", size = 910095, upload-time = "2025-11-20T19:33:45.846Z" },
-    { url = "https://files.pythonhosted.org/packages/ae/52/bea4cf6be28560f1cbecbe4469ef6df96158585661ce8212459129d8febb/ufal_udpipe-1.4.0.1-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:96b3ef87a93fdf537576bf28badb891655c87ea84c2d3f9c7d7b16c20b4298fc", size = 868232, upload-time = "2025-11-20T19:33:48.709Z" },
-    { url = "https://files.pythonhosted.org/packages/74/e8/70e6e82bebfe16f00e8900dd9f9006f5460e4861242a8a89643a23094ee5/ufal_udpipe-1.4.0.1-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:4e9afe50a8979156ae5eeb07f34c677fc61fca5f9c3594aa87af617485c0f617", size = 876839, upload-time = "2025-11-20T19:33:51.211Z" },
-    { url = "https://files.pythonhosted.org/packages/38/4b/a07b49ab2dcc67d05ce1f549d379880333ec840c6ff7c7d8e95b99aaf08a/ufal_udpipe-1.4.0.1-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:b10d725819a14416945784df460b765468031164e6fab260ee35ba37e5e86e2a", size = 953498, upload-time = "2025-11-20T19:33:54.053Z" },
-    { url = "https://files.pythonhosted.org/packages/40/33/3039974af6291dacf9d68baba04ee76d4139d1d5deb68ea27ad5c98b0c0b/ufal_udpipe-1.4.0.1-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:a5b976de21c70c6906df69a488f6abc0e222d76e1014e4238b10934a71cf3165", size = 1882230, upload-time = "2025-11-20T19:34:00.699Z" },
-    { url = "https://files.pythonhosted.org/packages/1b/17/d1764cbe925573f552600178ee3334183a511e83457f58ae3f85a9fa35c9/ufal_udpipe-1.4.0.1-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:800f40c5f64468f4af95df0427108fd99986000f511ac9cb2323d67da1e2ba84", size = 2003806, upload-time = "2025-11-20T19:34:07.463Z" },
-    { url = "https://files.pythonhosted.org/packages/13/ea/46bc91a2a2f0245d11bc7aed95d8e689f41b6c939e3a1c714526c32b78d8/ufal_udpipe-1.4.0.1-cp314-cp314-win32.whl", hash = "sha256:e1d3625dcdd2571a4f0bfa2a80549a6a685a709e22ff655f78a1df1a191cc526", size = 741903, upload-time = "2025-11-20T19:34:13.183Z" },
-    { url = "https://files.pythonhosted.org/packages/03/9c/9fa7d95efddf833a6ba7d7d1d23699c5e450741ddd31a610235332b325ae/ufal_udpipe-1.4.0.1-cp314-cp314-win_amd64.whl", hash = "sha256:c10ed5879bbd39a40286f3c705ec2a1e4854ac3819a78b27403f924bf68d101e", size = 903639, upload-time = "2025-11-20T19:34:16.269Z" },
-    { url = "https://files.pythonhosted.org/packages/8c/2f/282311bee27098147d94ea20ada80b7797a5d9d3a5cafa5143bd08c24bb2/ufal_udpipe-1.4.0.1-cp314-cp314-win_arm64.whl", hash = "sha256:8198bf39c4f42cf20f4ed583973a8166aa1d7a6e968a0f6a1dc3a3bbd9184bd4", size = 1049362, upload-time = "2025-11-20T19:34:19.879Z" },
-    { url = "https://files.pythonhosted.org/packages/8e/d9/b14da2d5a840220b9f6287d97ee1c92a8b3f8a2d8fd1ae1fe2aa225c1e67/ufal_udpipe-1.4.0.1-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:59f2182cab178758e960d2fc43e9f12be61e05ddd4231f9d9412888bf074dfea", size = 915547, upload-time = "2025-11-20T19:34:22.656Z" },
-    { url = "https://files.pythonhosted.org/packages/38/fe/4a27b7d8f7019176d005a05e5dd4e30e6052002fd8683a626031417c2313/ufal_udpipe-1.4.0.1-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:45ce2c0b651a4af0803dad36b0d78bdd91d503cb0db41c5163d5a66ccbdb2f45", size = 871644, upload-time = "2025-11-20T19:34:25.19Z" },
-    { url = "https://files.pythonhosted.org/packages/9c/9d/ce61c2a2853b3e363625a59dda0f0f50dfbfbf4c5ea49ad6bbbcc3aff516/ufal_udpipe-1.4.0.1-cp314-cp314t-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:2cbea8d4cce2221de5942dc4dcde5d3ea00b2101edc5f389e71e96fe5ce271cb", size = 871544, upload-time = "2025-11-20T19:34:27.33Z" },
-    { url = "https://files.pythonhosted.org/packages/81/46/950003bbf366f2af33533bbde1da507cd92ff71b47fa2cc50d56c4241f89/ufal_udpipe-1.4.0.1-cp314-cp314t-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:7957db5968f346d033875cb09d6c818c5e2480ae6501834400b24c6a17ad1f36", size = 947116, upload-time = "2025-11-20T19:34:30.155Z" },
-    { url = "https://files.pythonhosted.org/packages/a3/5f/b5ce4ea9c59023549981d50d16998652bd4624a3cf306b2bc6fb4e205128/ufal_udpipe-1.4.0.1-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:6fa844a4bda3f7d85b310e6a1e3f42133e4169e5893c40a69cbaca345f2f6611", size = 1878186, upload-time = "2025-11-20T19:34:34.248Z" },
-    { url = "https://files.pythonhosted.org/packages/e2/4d/541cf6964b0fa4a30f914fe4d023d33e1a24ef4118f99ff6ad75c5a985d1/ufal_udpipe-1.4.0.1-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:f5116d76fb3003926fbe58f41e0f745a4b0cd50487309a81634f5ce2c1ac6302", size = 1995598, upload-time = "2025-11-20T19:34:37.706Z" },
-    { url = "https://files.pythonhosted.org/packages/b5/54/4634cec8fd687bda8b3b6c2cd8bcc5ba9d29c6711ff042745198b976dc8e/ufal_udpipe-1.4.0.1-cp314-cp314t-win32.whl", hash = "sha256:c3cbb13c28c808004b842ac27a1c98e324f8d5d0af417e9dd92ebb1924ca5099", size = 746824, upload-time = "2025-11-20T19:34:40.301Z" },
-    { url = "https://files.pythonhosted.org/packages/d6/ab/f1ba2a9d9a4b1181a815c7614086762b5b0e3f9709c68eff0c314bf79724/ufal_udpipe-1.4.0.1-cp314-cp314t-win_amd64.whl", hash = "sha256:9cebc96a3c963b70a3cef44fd620de79387bd6fb4885616ab5942863e4724bbc", size = 915612, upload-time = "2025-11-20T19:34:42.322Z" },
-    { url = "https://files.pythonhosted.org/packages/0a/3d/d3233eed9060ca50ad75a2d6c4215eb91a881f00f301c23268844e90e367/ufal_udpipe-1.4.0.1-cp314-cp314t-win_arm64.whl", hash = "sha256:9ff259be27113cdd4d7d6f8953f74b340ea918b61776520ff54e8ce6330d5da9", size = 1053710, upload-time = "2025-11-20T19:34:45.702Z" },
 ]
 
 [[package]]

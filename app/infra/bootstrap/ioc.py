@@ -5,6 +5,7 @@ from config.settings import Settings, settings
 from infra.bootstrap.providers import (
     AdapterProvider,
     UseCaseProvider,
+    InfraSingletonProvider,
 )
 
 
@@ -13,5 +14,6 @@ def create_container() -> AsyncContainer:
         FastapiProvider(),
         AdapterProvider(),
         UseCaseProvider(),
+        InfraSingletonProvider(),
         context={Settings: settings},
     )

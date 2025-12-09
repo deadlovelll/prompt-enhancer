@@ -6,6 +6,9 @@ from dishka import (
 
 from application.answers.use_cases import GetAnswerUseCase
 from infra.adapters.answers import GetAnswerAdapter
+from infra.utils import TextTokenizer, Vectorizer
+from infra.db.text.client import TextDbClient
+
 
 
 class AdapterProvider(Provider):
@@ -20,4 +23,12 @@ class UseCaseProvider(Provider):
 
     use_cases = provide_all(
         GetAnswerUseCase,
+    )
+    
+class InfraSingletonProvider(Provider):
+    scope = Scope.APP
+    
+    modules = provide_all(
+        TextTokenizer,
+        Vectorizer,
     )

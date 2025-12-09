@@ -1,6 +1,7 @@
 import asyncio
 
 import uvloop
+import uvicorn
 from dishka import AsyncContainer
 from dishka.integrations.fastapi import setup_dishka
 from fastapi import FastAPI
@@ -14,3 +15,6 @@ app_instance: App = App()
 app: FastAPI = app_instance.app
 container: AsyncContainer = create_container()
 setup_dishka(container, app)
+
+if __name__ == "__main__":
+    uvicorn.run("main:app")
