@@ -11,6 +11,8 @@ from elasticsearch import (
     RequestError,
 )
 
+from infra.db.text.repository.document.query import ElasticQuery
+
 
 class TextDbClient:
     """
@@ -54,7 +56,7 @@ class TextDbClient:
     async def search(
         self,
         index: str,
-        query: dict,
+        query: ElasticQuery,
         size: int = 10,
     ) -> ObjectApiResponse:
         """
@@ -62,7 +64,7 @@ class TextDbClient:
 
         Args:
             index (str): Название индекса.
-            query (dict): Тело запроса Elasticsearch DSL.
+            query (ElasticQuery): Тело запроса Elasticsearch DSL.
             size (int, optional): Максимальное количество 
             возвращаемых документов. Defaults to 10.
 

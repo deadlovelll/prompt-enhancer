@@ -13,4 +13,4 @@ class GetAnswerUseCase:
         self._tokenizer = tokenizer
         
     async def execute(self, text: str) -> list[str]:
-        return self._tokenizer.tokenize(text)
+        tokens: list[str] = self._tokenizer.tokenize(text)
