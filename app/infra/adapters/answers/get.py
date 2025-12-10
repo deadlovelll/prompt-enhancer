@@ -21,13 +21,14 @@ class GetAnswerAdapter:
         prompt: str,
     ) -> Response:
 
-        try:
-            result = await self._use_case.execute(prompt)
-            result_json: str = json.dumps(result)
-            response: Response = Response(content=result_json, status_code=200)
-            return response
+        # try:
+        result = await self._use_case.execute(prompt)
+        result_json: str = json.dumps(result)
+        response: Response = Response(content=result_json, status_code=200)
+        return response
 
-        except Exception:
-            result = "Что то произошло не так при исполнении запроса"
-            response: Response = Response(content=result, status_code=500)
-            return response
+        # except Exception as e:
+        #     print(e)
+        #     result = "Что то произошло не так при исполнении запроса"
+        #     response: Response = Response(content=result, status_code=500)
+        #     return response

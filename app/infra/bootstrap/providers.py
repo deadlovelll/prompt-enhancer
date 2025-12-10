@@ -19,21 +19,18 @@ from infra.utils import CrossEncoder, TextTokenizer, Vectorizer
 
 class AdapterProvider(Provider):
     scope = Scope.REQUEST
-
     adapters = provide_all(
         GetAnswerAdapter,
     )
 
 class UseCaseProvider(Provider):
     scope = Scope.REQUEST
-
     use_cases = provide_all(
         GetAnswerUseCase,
     )
 
 class ApplicationModuleProvider(Provider):
     scope = Scope.REQUEST
-
     modules = provide_all(
         Aggregator,
         TextSearcher,
@@ -42,7 +39,6 @@ class ApplicationModuleProvider(Provider):
 
 class InfraModulesProvider(Provider):
     scope = Scope.REQUEST
-
     modules = provide_all(
         TextDocumentRepository,
         VectorDocumentRepository,
@@ -51,7 +47,6 @@ class InfraModulesProvider(Provider):
 
 class InfraSingletonProvider(Provider):
     scope = Scope.APP
-
     modules = provide_all(
         TextTokenizer,
         Vectorizer,

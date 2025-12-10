@@ -1,7 +1,7 @@
 import numpy as np
 from sentence_transformers import CrossEncoder as LibCrossEncoder
 
-from domain.vector_document.model import VectorDocument
+from app.domain.document.model.model import Document
 
 
 class CrossEncoder:
@@ -18,7 +18,7 @@ class CrossEncoder:
 
     def get_scores(
         self,
-        vector_documents: list[VectorDocument],
+        vector_documents: list[Document],
         query: str,
     ) -> list[float]:
 

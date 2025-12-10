@@ -40,7 +40,7 @@ class SearchQueryBuilder:
         user_query: str = " ".join(tokens).strip()
         if not user_query:
             # Защитный вариант: empty match -> match_all
-            return {"size": 5, "query": {"match_all": {}}}
+            return {"query": {"match_all": {}}}
 
         # Получаем количетсво токенов
         n: int = len(tokens)
@@ -50,12 +50,6 @@ class SearchQueryBuilder:
 
         # Формируем запрос в базу данных
         query: ElasticQuery = {
-            # Количество требуемых реузльтатов - 5
-            "size": 5,
-            # Ставим максимально допустимое время на запрос
-            "timeout": "200ms",
-            # Отключает подсчет найденных документов
-            "track_total_hits": False,
             "query": {
                 "bool": {
                     # "should" — OR-клаузулы, хотя мы

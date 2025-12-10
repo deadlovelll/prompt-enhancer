@@ -1,3 +1,4 @@
+from app.domain.document.model.model import Document
 from infra.db.vector.client import VectorDbClient
 
 
@@ -12,5 +13,9 @@ class VectorDocumentRepository:
 
         self._client = client
 
-    async def get(self, vectors: list[list[float]]) -> list[VectorDocument]:
+    async def get(
+        self, 
+        vectors: list[list[float]],
+    ) -> list[Document]:
+        
         return []

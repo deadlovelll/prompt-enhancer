@@ -82,9 +82,16 @@ class TextDbClient:
 
         """
         return await self._client.search(
+            # Коллекция в которой лежит информация
             index=index,
-            query=query,
-            size=size,
+            # Сам запрос в базу данных
+            query=query["query"],
+            # Количество требуемых реузльтатов - 5
+            size=5,
+            # Ставим максимально допустимое время на запрос
+            timeout="200ms",
+            # Отключает подсчет найденных документов
+            track_total_hits=False,
         )
 
     @deal.raises(
