@@ -4,10 +4,19 @@ from dishka import (
     provide_all,
 )
 
-from application.answers.services.aggregator import Aggregator
-from application.answers.services.text_searcher import TextSearcher
-from application.answers.services.vector_searcher import VectorSearcher
+from application.answers.services import (
+    Aggregator,
+    TextSearcher,
+    VectorSearcher,
+    VectorRanker,
+)
 from application.answers.use_cases import GetAnswerUseCase
+from domain.document.services import (
+    SignalNormalizer,
+    RRFRanker,
+    CombuRanker,
+    DocumentMerger,
+)
 from infra.adapters.answers import GetAnswerAdapter
 from infra.db.text.client import TextDbClient
 from infra.db.text.repository.document import TextDocumentRepository
@@ -28,6 +37,15 @@ class UseCaseProvider(Provider):
     use_cases = provide_all(
         GetAnswerUseCase,
     )
+    
+class DomainModuleProvider(Provider):
+    scope = Scope.REQUEST
+    modules = provide_all(
+        SignalNormalizer,
+        RRFRanker,
+        CombuRanker,
+        DocumentMerger,
+    )
 
 class ApplicationModuleProvider(Provider):
     scope = Scope.REQUEST
@@ -35,6 +53,7 @@ class ApplicationModuleProvider(Provider):
         Aggregator,
         TextSearcher,
         VectorSearcher,
+        VectorRanker,
     )
 
 class InfraModulesProvider(Provider):
