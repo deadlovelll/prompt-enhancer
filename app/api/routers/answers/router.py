@@ -2,7 +2,7 @@ from dishka.integrations.fastapi import (
     FromDishka,
     inject,
 )
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Response, Query
 
 from api.routers.base.router import BaseRouter
 from core.engine.class_route import route
@@ -36,8 +36,7 @@ class LLMAnswerRouter(
     async def get(
         self,
         adapter: FromDishka[GetAnswerAdapter],
-        # prompt: str = Query(default=None),
+        prompt: str = Query(default=None),
     ) -> Response:
 
-        prompt = "Привет, как дела"
         return await adapter.get_answer(prompt)
