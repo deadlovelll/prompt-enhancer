@@ -4,6 +4,8 @@ from dishka.integrations.fastapi import FastapiProvider
 from config.settings import Settings, settings
 from infra.bootstrap.providers import (
     AdapterProvider,
+    ApplicationModuleProvider,
+    InfraModulesProvider,
     InfraSingletonProvider,
     UseCaseProvider,
 )
@@ -15,5 +17,7 @@ def create_container() -> AsyncContainer:
         AdapterProvider(),
         UseCaseProvider(),
         InfraSingletonProvider(),
+        ApplicationModuleProvider(),
+        InfraModulesProvider(),
         context={Settings: settings},
     )

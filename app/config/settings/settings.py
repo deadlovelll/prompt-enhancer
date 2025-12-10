@@ -8,5 +8,7 @@ class Settings(BaseSettings):
     ELASTISEARCH_USERNAME: str = ''
     ELASTISEARCH_PASSWORD: str = ''
 
+    PGVECTOR_DSN: str = ''
+
 
 settings: Settings = Settings()

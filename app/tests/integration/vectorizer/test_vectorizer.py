@@ -125,7 +125,6 @@ class TestVectorizer(unittest.TestCase):
             0.020091500133275986, -0.028498072177171707, -0.019031530246138573,
             0.025293156504631042, 0.0458110086619854, 0.0028112889267504215,
         ]
-
         tokens: list[str] = ["Привет", "как", "дела"]
         result: list[list[float]] = self.vectorizer.vectorize(tokens)
         self.assertEqual(result[0], expected_result)
