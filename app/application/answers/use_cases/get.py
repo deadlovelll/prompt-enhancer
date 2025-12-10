@@ -51,5 +51,5 @@ class GetAnswerUseCase:
                 text,
             )
         )
-        # Возвращаем результат 
+        # Возвращаем результат
         return aggregated_results

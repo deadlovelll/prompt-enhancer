@@ -2,7 +2,7 @@ from dishka.integrations.fastapi import (
     FromDishka,
     inject,
 )
-from fastapi import APIRouter, Response, Query
+from fastapi import APIRouter, Query, Response
 
 from api.routers.base.router import BaseRouter
 from core.engine.class_route import route

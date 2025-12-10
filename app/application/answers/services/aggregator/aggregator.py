@@ -1,15 +1,14 @@
-from domain.document.model.model import Document
 from application.answers.services.vector_ranker import VectorRanker
+from domain.document.model.model import Document
 from domain.document.services import (
-    DocumentMerger, 
-    SignalNormalizer, 
     CombuRanker,
-    RRFRanker
+    DocumentMerger,
+    RRFRanker,
+    SignalNormalizer,
 )
 
 
 class Aggregator:
-    
     """
     Класс для агрегации и объединения результатов полнотекстового
     и векторного поиска, с нормализацией, комбинированным ранжированием
@@ -18,14 +17,14 @@ class Aggregator:
     Используется для получения единого списка документов с total_score,
     который учитывает все источники сигналов релевантности.
     """
-    
+
     # Слоты для экономии памяти
     __slots__ = (
-        '_vector_ranker', 
-        '_document_merger', 
-        '_signal_normalizer',
         '_combu_ranker',
+        '_document_merger',
         '_rrf_ranker',
+        '_signal_normalizer',
+        '_vector_ranker',
     )
 
     def __init__(
@@ -36,7 +35,6 @@ class Aggregator:
         combu_ranker: CombuRanker,
         rrf_ranker: RRFRanker,
     ) -> None:
-        
         """
         Инициализация аггрегатора с компонентами ранжирования.
 
@@ -48,8 +46,8 @@ class Aggregator:
             combu_ranker (CombuRanker): Основной комбинированный ранкер.
             rrf_ranker (RRFRanker): Дополнительный реранкер на основе 
             RRF.
-        """
 
+        """
         # Кросс-энкодер для ранжирования результатов
         # векторного поиска
         self._vector_ranker: VectorRanker = vector_ranker
@@ -57,7 +55,7 @@ class Aggregator:
         self._document_merger: DocumentMerger = document_merger
         # Нормализатор скоров релевантности документов
         self._signal_normalizer: SignalNormalizer = signal_normalizer
-        # Основной ранкер результатов 
+        # Основной ранкер результатов
         self._combu_ranker = combu_ranker
         # Дополнительный реранкер результатов
         self._rrf_ranker = rrf_ranker
@@ -71,7 +69,6 @@ class Aggregator:
         weight_vec: float = 0.3,
         weight_rerank: float = 0.7,
     ) -> list[Document]:
-        
         """
         Основной метод агрегирования результатов поиска.
 
@@ -100,8 +97,8 @@ class Aggregator:
         Returns:
             list[Document]: Список объединённых документов, 
             отсортированных по total_score.
+
         """
-        
         bm25_norm: list[float]
         vec_norm: list[float]
         ranks_bm25: dict[int, int]
@@ -116,20 +113,20 @@ class Aggregator:
         )
         # Извлекаем все значения документов
         docs: list[Document] = list(all_docs.values())
-        
+
         # Нормализуем скоры по документам
         bm25_norm, vec_norm = self._signal_normalizer.normalize(docs)
 
         # Получаем основную итоговую оценку
         ranks_bm25, ranks_vec = self._combu_ranker.rank(
-            docs, 
-            bm25_norm, 
-            vec_norm, 
-            weight_bm25, 
-            weight_vec, 
+            docs,
+            bm25_norm,
+            vec_norm,
+            weight_bm25,
+            weight_vec,
             weight_rerank,
         )
-        # Проводим дополнительный рескоринг 
+        # Проводим дополнительный рескоринг
         self._rrf_ranker.rerank(docs, ranks_bm25, ranks_vec)
         # Сортируем список
         docs = sorted(docs, key=lambda x: x.total_score, reverse=True)

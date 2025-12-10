@@ -7,15 +7,15 @@ from dishka import (
 from application.answers.services import (
     Aggregator,
     TextSearcher,
-    VectorSearcher,
     VectorRanker,
+    VectorSearcher,
 )
 from application.answers.use_cases import GetAnswerUseCase
 from domain.document.services import (
-    SignalNormalizer,
-    RRFRanker,
     CombuRanker,
     DocumentMerger,
+    RRFRanker,
+    SignalNormalizer,
 )
 from infra.adapters.answers import GetAnswerAdapter
 from infra.db.text.client import TextDbClient
@@ -37,7 +37,7 @@ class UseCaseProvider(Provider):
     use_cases = provide_all(
         GetAnswerUseCase,
     )
-    
+
 class DomainModuleProvider(Provider):
     scope = Scope.REQUEST
     modules = provide_all(

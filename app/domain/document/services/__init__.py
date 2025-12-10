@@ -1,12 +1,11 @@
-from .document_merger import DocumentMerger
-from .signal_normalizer import SignalNormalizer
 from .combu_ranker import CombuRanker
+from .document_merger import DocumentMerger
 from .rrf_ranker import RRFRanker
-
+from .signal_normalizer import SignalNormalizer
 
 __all__ = [
-    'DocumentMerger',
-    'SignalNormalizer',
     'CombuRanker',
+    'DocumentMerger',
     'RRFRanker',
+    'SignalNormalizer',
 ]

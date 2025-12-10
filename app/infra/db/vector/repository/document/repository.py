@@ -14,8 +14,8 @@ class VectorDocumentRepository:
         self._client = client
 
     async def get(
-        self, 
+        self,
         vectors: list[list[float]],
     ) -> list[Document]:
-        
+
         return []

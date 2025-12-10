@@ -2,19 +2,17 @@ from domain.document.model.model import Document
 
 
 class DocumentMerger:
-    
     """
     Класс для объединения результатов полнотекстового и векторного 
     поиск в единую структуру. Используется после того, как агрегатор 
     назначил векторным документам оценки (vector_score).
     """
-    
+
     def merge(
         self,
         text_documents: list[Document],
         vector_documents: list[Document],
     ) -> dict[int, Document]:
-        
         """
         Объединяет документы, полученные из двух поисковых систем:
         полнотекстовой и векторной.
@@ -39,8 +37,8 @@ class DocumentMerger:
             dict[int, Document]:
                 Словарь вида `{document_id: Document}`, содержащий 
                 объединённые данные по каждому документу.
+
         """
-        
         # Формируем мапу со всеми документами
         all_docs: dict[int, Document] = {}
 
@@ -53,13 +51,13 @@ class DocumentMerger:
         # Проходимся по всем релевантным документам,
         # полученными векторным поиском
         for doc in vector_documents:
-            # Если документа еще нет в мапе 
+            # Если документа еще нет в мапе
             # - вставляем его
             if doc.document_id not in all_docs:
                 all_docs[doc.document_id] = doc
             else:
                 # Если он уже есть - добавляем к нему векторный скор
                 all_docs[doc.document_id].vector_score = doc.vector_score
-        
-        # Возвращаем результат 
+
+        # Возвращаем результат
         return all_docs

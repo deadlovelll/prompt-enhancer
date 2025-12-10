@@ -5,10 +5,10 @@ from config.settings import Settings, settings
 from infra.bootstrap.providers import (
     AdapterProvider,
     ApplicationModuleProvider,
+    DomainModuleProvider,
     InfraModulesProvider,
     InfraSingletonProvider,
     UseCaseProvider,
-    DomainModuleProvider
 )
 
 
