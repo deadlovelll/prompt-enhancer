@@ -1,4 +1,4 @@
-from domain.text_document.model import TextDocument
+from app.domain.document.model.model import Document
 from infra.db.text.repository.document import TextDocumentRepository
 
 
@@ -28,7 +28,7 @@ class TextSearcher:
         # Полнотекстовый репозиторий
         self._repo: TextDocumentRepository = repo
 
-    async def retrieve(self, tokens: list[str]) -> list[TextDocument]:
+    async def retrieve(self, tokens: list[str]) -> list[Document]:
         """
         Получает релевантные документы по списку токенов.
 
@@ -37,10 +37,10 @@ class TextSearcher:
             поиск.
 
         Возвращает:
-            list[TextDocument]: Список найденных документов, 
+            list[Document]: Список найденных документов, 
             отсортированных по релевантности.
         """
         # Получаем релевантную информацию из базы данных
-        results: list[TextDocument] = await self._repo.get(tokens)
+        results: list[Document] = await self._repo.get(tokens)
         # Возвращаем результаты
         return results
