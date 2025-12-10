@@ -1,4 +1,4 @@
-from app.domain.document.model.model import Document
+from domain.document.model.model import Document
 from infra.db.text.repository.document import TextDocumentRepository
 
 

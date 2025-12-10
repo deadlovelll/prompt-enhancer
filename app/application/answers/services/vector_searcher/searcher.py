@@ -1,6 +1,6 @@
 import asyncio
 
-from app.domain.document.model.model import Document
+from domain.document.model.model import Document
 from infra.db.vector.repository.document import VectorDocumentRepository
 from infra.utils.vectorizer import Vectorizer
 

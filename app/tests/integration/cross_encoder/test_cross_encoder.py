@@ -1,6 +1,6 @@
 import unittest
 
-from app.domain.document.model.model import Document
+from domain.document.model.model import Document
 from infra.utils.cross_encoder import CrossEncoder
 
 

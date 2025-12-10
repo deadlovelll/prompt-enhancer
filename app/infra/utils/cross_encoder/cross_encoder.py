@@ -1,7 +1,7 @@
 import numpy as np
 from sentence_transformers import CrossEncoder as LibCrossEncoder
 
-from app.domain.document.model.model import Document
+from domain.document.model.model import Document
 
 
 class CrossEncoder:

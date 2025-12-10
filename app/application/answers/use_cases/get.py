@@ -1,7 +1,7 @@
 from application.answers.services.aggregator import Aggregator
 from application.answers.services.text_searcher import TextSearcher
 from application.answers.services.vector_searcher import VectorSearcher
-from app.domain.document.model.model import Document
+from domain.document.model.model import Document
 from infra.utils.tokenizer import TextTokenizer
 
 
@@ -32,7 +32,7 @@ class GetAnswerUseCase:
         # Аггрегатор результатов
         self._aggregator: Aggregator = aggregator
 
-    async def execute(self, text: str) -> list[str]:
+    async def execute(self, text: str) -> list[Document]:
         # Получаем токены
         tokens: list[str] = self._tokenizer.tokenize(text)
         # Получаем результаты текстового поиска
@@ -43,8 +43,13 @@ class GetAnswerUseCase:
         vector_results: list[Document] = await (
             self._vector_searcher.retrieve(tokens)
         )
-        aggregated_results: list[Document] = self._aggregator.aggregate_results(
-            text_results,
-            vector_results,
-            text,
+        # Получаем агрегированные результаты
+        aggregated_results: list[Document] = (
+            await self._aggregator.aggregate_results(
+                text_results,
+                vector_results,
+                text,
+            )
         )
+        # Возвращаем результат 
+        return aggregated_results

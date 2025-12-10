@@ -1,4 +1,4 @@
-from app.domain.document.model.model import Document
+from domain.document.model.model import Document
 from application.answers.services.vector_ranker import VectorRanker
 from domain.document.services import (
     DocumentMerger, 

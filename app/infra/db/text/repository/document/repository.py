@@ -2,7 +2,7 @@
 from dacite import from_dict
 from elastic_transport import ObjectApiResponse
 
-from app.domain.document.model.model import Document
+from domain.document.model.model import Document
 from infra.db.text.client import TextDbClient
 from infra.db.text.repository.document.query import (
     ElasticQuery,
