@@ -9,3 +9,4 @@ omit =
     */.venv/*
     */site-packages/*
     */main.py
+    infra/bootstrap/*
