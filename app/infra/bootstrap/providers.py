@@ -25,6 +25,7 @@ from infra.db.text.client import TextDbClient
 from infra.db.text.repository.document import TextDocumentRepository
 from infra.db.text.repository.document.query import SearchQueryBuilder
 from infra.db.vector.client import VectorDbClient
+from infra.db.vector.repository.document.query import ListDocumentsQuery
 from infra.db.vector.repository.document import VectorDocumentRepository
 from infra.utils import CrossEncoder, TextTokenizer, Vectorizer, ObjectMapper
 
@@ -70,6 +71,7 @@ class InfraModulesProvider(Provider):
         VectorDocumentRepository,
         SearchQueryBuilder,
         ObjectMapper,
+        ListDocumentsQuery,
     )
     
     

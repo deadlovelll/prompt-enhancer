@@ -55,7 +55,7 @@ class VectorDbClient:
 
         async with self.pool.connection() as conn:
             async with conn.cursor() as cur:
-                await cur.execute(query, params)
+                await cur.execute(query)
                 return await cur.fetchall()
 
     async def fetch(

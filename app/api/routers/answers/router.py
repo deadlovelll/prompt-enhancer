@@ -2,7 +2,8 @@ from dishka.integrations.fastapi import (
     FromDishka,
     inject,
 )
-from fastapi import APIRouter, Query, Response
+from fastapi import APIRouter, Query
+from fastapi_msgspec.responses import MsgSpecJSONResponse
 
 from api.routers.base.router import BaseRouter
 from core.engine.class_route import route
@@ -37,6 +38,6 @@ class LLMAnswerRouter(
         self,
         adapter: FromDishka[GetAnswerAdapter],
         prompt: str = Query(default=None),
-    ) -> Response:
+    ) -> MsgSpecJSONResponse:
 
         return await adapter.get_answer(prompt)
