@@ -6,6 +6,7 @@ from msgspec.structs import Struct
 from msgspec.structs import asdict as msgsp_asdict
 
 T = TypeVar("T")
+TT = TypeVar("TT", bound=Struct)
 
 
 class ObjectMapper:
@@ -14,7 +15,7 @@ class ObjectMapper:
         domain_object = from_dict(obj_class, data)
         return domain_object
 
-    def map_to_presentation(self, domain_obj: T, obj_class: Struct) -> Struct:
+    def map_to_presentation(self, domain_obj: T, obj_class: type[TT]) -> TT:
         obj_raw: dict = asdict(domain_obj)
         allowed_keys = obj_class.__annotations__.keys()
         filtered_dict = {

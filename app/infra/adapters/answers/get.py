@@ -27,9 +27,9 @@ class GetAnswerAdapter:
     ) -> MsgSpecJSONResponse:
 
         try:
-            result: list[Document] = await self._use_case.execute(prompt)
+            documents: list[Document] = await self._use_case.execute(prompt)
             presentation_documents: list[GetDocumentDTO] = []
-            for document in result:
+            for document in documents:
                 presentation_document: GetDocumentDTO = (
                     self._object_mapper.map_to_presentation(
                         document,
