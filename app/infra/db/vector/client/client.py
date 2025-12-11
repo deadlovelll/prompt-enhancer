@@ -1,8 +1,8 @@
-from psycopg.rows import Row
+from psycopg.rows import DictRow
 from psycopg_pool import AsyncConnectionPool
 
 from config.settings import settings
-from infra.db.vector.client.load_pgvector import load_pgvector
+from pgvector.psycopg import register_vector_async
 
 
 class VectorDbClient:
@@ -18,14 +18,16 @@ class VectorDbClient:
         """
         Создает пул и регистрирует адаптеры на первом соединении
         """
+        async def configure(conn):
+            await register_vector_async(conn)
+            
         self.pool = AsyncConnectionPool(
             self.dsn,
             max_size=self.pool_size,
             open=False,
+            configure=configure,
         )
         await self.pool.open()
-        async with self.pool.connection() as conn:
-            await load_pgvector(conn)
 
     async def shutdown(self) -> None:
         if self.pool:
@@ -37,6 +39,7 @@ class VectorDbClient:
         id_: int,
         vec: list[float],
     ) -> None:
+        
         async with self.pool.connection() as conn:
             async with conn.cursor() as cur:
                 await cur.execute(
@@ -46,19 +49,13 @@ class VectorDbClient:
 
     async def search(
         self,
-        table: str,
-        query_vec: list[float],
-        limit: int = 5,
-    ) -> Row:
-        sql = f"""
-            SELECT id, embedding <-> %s AS distance
-            FROM {table}
-            ORDER BY embedding <-> %s
-            LIMIT %s
-        """
+        query: str,
+        *params,
+    ) -> list[DictRow]:
+
         async with self.pool.connection() as conn:
             async with conn.cursor() as cur:
-                await cur.execute(sql, (query_vec, query_vec, limit))
+                await cur.execute(query, params)
                 return await cur.fetchall()
 
     async def fetch(
@@ -66,6 +63,7 @@ class VectorDbClient:
         table: str,
         id_: int,
     ) -> Row:
+        
         async with self.pool.connection() as conn:
             async with conn.cursor() as cur:
                 await cur.execute(

@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     ELASTISEARCH_PASSWORD: str = "changeme"
 
     # Данные для базы pgvector
-    PGVECTOR_DSN: str = "postgresql://postgres:postgres@172.25.0.10:5432/app"
+    PGVECTOR_DSN: str = "postgresql://postgres:postgres@localhost:5432/app"
 
 
 settings: Settings = Settings()

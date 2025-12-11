@@ -9,6 +9,7 @@ from infra.bootstrap.providers import (
     InfraModulesProvider,
     InfraSingletonProvider,
     UseCaseProvider,
+    VectorDbProvider,
 )
 
 
@@ -21,5 +22,6 @@ def create_container() -> AsyncContainer:
         ApplicationModuleProvider(),
         InfraModulesProvider(),
         DomainModuleProvider(),
+        VectorDbProvider(),
         context={Settings: settings},
     )

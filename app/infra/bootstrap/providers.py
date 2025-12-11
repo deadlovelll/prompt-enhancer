@@ -1,7 +1,10 @@
+from typing import AsyncGenerator
+
 from dishka import (
     Provider,
     Scope,
     provide_all,
+    provide,
 )
 
 from application.answers.services import (
@@ -23,7 +26,7 @@ from infra.db.text.repository.document import TextDocumentRepository
 from infra.db.text.repository.document.query import SearchQueryBuilder
 from infra.db.vector.client import VectorDbClient
 from infra.db.vector.repository.document import VectorDocumentRepository
-from infra.utils import CrossEncoder, TextTokenizer, Vectorizer
+from infra.utils import CrossEncoder, TextTokenizer, Vectorizer, ObjectMapper
 
 
 class AdapterProvider(Provider):
@@ -32,11 +35,13 @@ class AdapterProvider(Provider):
         GetAnswerAdapter,
     )
 
+
 class UseCaseProvider(Provider):
     scope = Scope.REQUEST
     use_cases = provide_all(
         GetAnswerUseCase,
     )
+
 
 class DomainModuleProvider(Provider):
     scope = Scope.REQUEST
@@ -47,6 +52,7 @@ class DomainModuleProvider(Provider):
         DocumentMerger,
     )
 
+
 class ApplicationModuleProvider(Provider):
     scope = Scope.REQUEST
     modules = provide_all(
@@ -56,13 +62,24 @@ class ApplicationModuleProvider(Provider):
         VectorRanker,
     )
 
+
 class InfraModulesProvider(Provider):
     scope = Scope.REQUEST
     modules = provide_all(
         TextDocumentRepository,
         VectorDocumentRepository,
         SearchQueryBuilder,
+        ObjectMapper,
     )
+    
+    
+class VectorDbProvider(Provider):
+    @provide(scope=Scope.APP)
+    async def new_connection(self) -> AsyncGenerator[VectorDbClient]:
+        client = VectorDbClient()
+        await client.startup()
+        yield client
+
 
 class InfraSingletonProvider(Provider):
     scope = Scope.APP
@@ -71,5 +88,4 @@ class InfraSingletonProvider(Provider):
         Vectorizer,
         CrossEncoder,
         TextDbClient,
-        VectorDbClient,
     )
