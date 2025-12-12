@@ -30,6 +30,7 @@ from infra.db.vector.repository.document import VectorDocumentRepository
 from infra.utils import CrossEncoder, TextTokenizer, Vectorizer, ObjectMapper
 
 
+# Адаптеры - живут в рамках запроса
 class AdapterProvider(Provider):
     scope = Scope.REQUEST
     adapters = provide_all(
@@ -37,6 +38,7 @@ class AdapterProvider(Provider):
     )
 
 
+# Юз кейсы - живут в рамках запроса
 class UseCaseProvider(Provider):
     scope = Scope.REQUEST
     use_cases = provide_all(
@@ -44,6 +46,8 @@ class UseCaseProvider(Provider):
     )
 
 
+# Зависимости доменного слоя
+# - живут в рамках запроса
 class DomainModuleProvider(Provider):
     scope = Scope.REQUEST
     modules = provide_all(
@@ -54,6 +58,8 @@ class DomainModuleProvider(Provider):
     )
 
 
+# Зависимости слоя приложения
+# - живут в рамках запроса
 class ApplicationModuleProvider(Provider):
     scope = Scope.REQUEST
     modules = provide_all(
@@ -64,6 +70,8 @@ class ApplicationModuleProvider(Provider):
     )
 
 
+# Зависимости инфраструктурного слоя
+# - живут в рамках запроса
 class InfraModulesProvider(Provider):
     scope = Scope.REQUEST
     modules = provide_all(
@@ -74,7 +82,9 @@ class InfraModulesProvider(Provider):
         ListDocumentsQuery,
     )
     
-    
+
+# Зависимость клиента векторной бд 
+# - должен быть синглтон
 class VectorDbProvider(Provider):
     @provide(scope=Scope.APP)
     async def new_connection(self) -> AsyncGenerator[VectorDbClient]:
@@ -82,7 +92,8 @@ class VectorDbProvider(Provider):
         await client.startup()
         yield client
 
-
+# Зависимости инфраструктурного слоя
+# - синглтоны
 class InfraSingletonProvider(Provider):
     scope = Scope.APP
     modules = provide_all(

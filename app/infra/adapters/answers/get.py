@@ -1,5 +1,3 @@
-import json
-
 from fastapi_msgspec.responses import MsgSpecJSONResponse
 
 from application.answers.use_cases import GetAnswerUseCase
@@ -27,27 +25,35 @@ class GetAnswerAdapter:
     ) -> MsgSpecJSONResponse:
 
         try:
+            # Получаем релевантные документы
             documents: list[Document] = await self._use_case.execute(prompt)
+            # Создаем списко обьектов презентации
             presentation_documents: list[GetDocumentDTO] = []
             for document in documents:
+                # Мапим доменный обьект в презентацию
                 presentation_document: GetDocumentDTO = (
                     self._object_mapper.map_to_presentation(
                         document,
                         GetDocumentDTO,
                     )
                 )
+                # Добавляем обьект презентации в список
                 presentation_documents.append(presentation_document)
-                
+            
+            # Генерирум ответ
             response: MsgSpecJSONResponse = MsgSpecJSONResponse(
                 content=presentation_documents, 
                 status_code=200
             )
-            return response
 
         except Exception as e:
+            # Формируем сообщение в случае неожиданной ошибки
             result: str = "Что то произошло не так при исполнении запроса"
+            # Формиурем ответ
             response: MsgSpecJSONResponse = MsgSpecJSONResponse(
                 content=result, 
                 status_code=500,
             )
-            return response
+
+        # Возвращаем ответ
+        return response
