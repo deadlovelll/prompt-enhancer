@@ -9,7 +9,6 @@ from infra.utils.tokenizer import TextTokenizer
 
 
 class GetAnswerUseCase:
-    
     """
     Юзкейс для получения релевантных документов по текстовому запросу.
 
@@ -64,6 +63,7 @@ class GetAnswerUseCase:
         Returns:
             list[DocumentChunk]: Список релевантных чанков документов, 
             отсортированных по итоговому скору.
+
         """
         # Получаем токены
         tokens: list[str] = self._tokenizer.tokenize(text)

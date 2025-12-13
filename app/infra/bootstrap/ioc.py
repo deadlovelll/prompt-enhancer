@@ -8,9 +8,9 @@ from infra.bootstrap.providers import (
     DomainModuleProvider,
     InfraModulesProvider,
     InfraSingletonProvider,
+    TextDbProvider,
     UseCaseProvider,
     VectorDbProvider,
-    TextDbProvider
 )
 
 

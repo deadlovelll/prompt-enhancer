@@ -8,7 +8,6 @@ from infra.utils import ObjectMapper
 
 
 class GetAnswerAdapter:
-    
     """
     Адаптер HTTP-слоя для получения ответа на текстовый запрос.
 
@@ -26,7 +25,6 @@ class GetAnswerAdapter:
         use_case: GetAnswerUseCase,
         object_mapper: ObjectMapper,
     ) -> None:
-        
         """
         Инициализирует адаптер получения ответа.
 
@@ -35,8 +33,8 @@ class GetAnswerAdapter:
                 релевантных документов по запросу.
             object_mapper (ObjectMapper): Маппер для преобразования
                 доменных моделей в DTO.
-        """
 
+        """
         self._use_case = use_case
         self._object_mapper = object_mapper
 
@@ -44,7 +42,6 @@ class GetAnswerAdapter:
         self,
         prompt: str,
     ) -> MsgSpecJSONResponse:
-        
         """
         Обрабатывает текстовый запрос и возвращает HTTP-ответ.
 
@@ -60,8 +57,8 @@ class GetAnswerAdapter:
         Returns:
             MsgSpecJSONResponse: HTTP-ответ с результатами поиска
             или сообщением об ошибке.
-        """
 
+        """
         try:
             # Получаем релевантные документы
             documents: list[DocumentChunk] = await self._use_case.execute(
@@ -85,10 +82,8 @@ class GetAnswerAdapter:
                 content=presentation_documents,
                 status_code=200,
             )
-            
-        except (
-            DatabaseException,
-        ) as e:
+
+        except DatabaseException:
             # Формируем сообщение в случае доменной ошибки
             result: str = "Ошибка запроса, попробуйте позже"
             # Формиурем ответ

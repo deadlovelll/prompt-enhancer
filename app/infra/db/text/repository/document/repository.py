@@ -1,6 +1,7 @@
 
 import deal
 from dacite import from_dict
+from elastic_transport import ObjectApiResponse
 from elasticsearch import (
     ApiError,
     ConnectionError,
@@ -8,7 +9,6 @@ from elasticsearch import (
     NotFoundError,
     RequestError,
 )
-from elastic_transport import ObjectApiResponse
 
 from domain.document.model.model import DocumentChunk
 from domain.shared.exceptions import DatabaseException
@@ -20,7 +20,6 @@ from infra.db.text.repository.document.query import (
 
 
 class TextDocumentRepository:
-    
     """
     Репозиторий для получения документов из полнотекстовой базы данных.
 
@@ -41,7 +40,6 @@ class TextDocumentRepository:
         client: TextDbClient,
         search_query_builder: SearchQueryBuilder,
     ) -> None:
-        
         """
         Инициализация репозитория полнотекстового поиска.
 
@@ -50,8 +48,8 @@ class TextDocumentRepository:
                 с полнотекстовой базой данных.
             search_query_builder (SearchQueryBuilder): Билдер,
                 формирующий поисковый запрос по токенам.
-        """
 
+        """
         # Клиент полнотекстовой базы данных
         self._client: TextDbClient = client
         # Билдер поискового запроса для базы данных
@@ -64,7 +62,6 @@ class TextDocumentRepository:
         self,
         tokens: list[str],
     ) -> list[DocumentChunk]:
-        
         """
         Выполняет полнотекстовый поиск документов по переданным токенам.
 
@@ -84,8 +81,8 @@ class TextDocumentRepository:
         Raises:
             DatabaseException: В случае любой ошибки при работе
             с полнотекстовой базой данных или преобразовании данных.
+
         """
-        
         try:
             # Формируем поисковой запрос в базу данных
             query: ElasticQuery = self._search_query_builder.build(tokens)
@@ -114,7 +111,9 @@ class TextDocumentRepository:
 
             # Возвращаем релевантные документы
             return output
-        
+
+        # В случае ошибки связанной с базой данных
+        # - ререйзим в доменную ошибку
         except (
             NotFoundError,
             RequestError,
@@ -124,8 +123,9 @@ class TextDocumentRepository:
             ValueError,
             TypeError,
         ) as e:
-            
+
             raise DatabaseException() from e
-        
+
+        # Аналогично с неождианными ошибками
         except Exception as e:
             raise DatabaseException() from e

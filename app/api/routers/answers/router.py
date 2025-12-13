@@ -47,8 +47,8 @@ class LLMAnswerRouter(
         self,
         adapter: FromDishka[GetAnswerAdapter],
         prompt: str = Query(
-            default=None, 
-            description="Текст запроса пользователя"
+            default=None,
+            description="Текст запроса пользователя",
         ),
     ) -> MsgSpecJSONResponse:
         """

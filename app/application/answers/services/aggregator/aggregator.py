@@ -11,7 +11,6 @@ from domain.shared.services import ResultSorter, TopKSelector
 
 
 class Aggregator:
-    
     """
     Агрегатор результатов текстового и векторного поиска.
 
@@ -110,6 +109,7 @@ class Aggregator:
             list[DocumentChunk]: Список агрегированных и отсортированных
             документов, отсортированных по final_score 
             (наивысший скор первым).
+
         """
         # Объединяем текстовые и векторные документы в один список
         all_chunks: list[DocumentChunk] = self._document_merger.merge(

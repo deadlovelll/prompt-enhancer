@@ -1,5 +1,7 @@
 import unittest
+
 from fastapi_msgspec.responses import MsgSpecJSONResponse
+
 from core.engine.class_route import route
 
 
