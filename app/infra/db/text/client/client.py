@@ -37,6 +37,9 @@ class TextDbClient:
             password (str): Пароль для basic auth.
 
         """
+        self._client: AsyncElasticsearch
+
+    async def startup(self) -> None:
         self._client: AsyncElasticsearch = AsyncElasticsearch(
             hosts=[settings.ELASTISEARCH_URL],
             basic_auth=(

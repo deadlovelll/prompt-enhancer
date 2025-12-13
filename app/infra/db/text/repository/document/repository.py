@@ -1,8 +1,17 @@
 
+import deal
 from dacite import from_dict
+from elasticsearch import (
+    ApiError,
+    ConnectionError,
+    ConnectionTimeout,
+    NotFoundError,
+    RequestError,
+)
 from elastic_transport import ObjectApiResponse
 
 from domain.document.model.model import DocumentChunk
+from domain.shared.exceptions import DatabaseException
 from infra.db.text.client import TextDbClient
 from infra.db.text.repository.document.query import (
     ElasticQuery,
@@ -26,35 +35,54 @@ class TextDocumentRepository:
         # Билдер поискового запроса для базы данных
         self._search_query_builder: SearchQueryBuilder = search_query_builder
 
+    @deal.raises(
+        DatabaseException,
+    )
     async def get(
         self,
         tokens: list[str],
     ) -> list[DocumentChunk]:
+        
+        try:
+            # Формируем поисковой запрос в базу данных
+            query: ElasticQuery = self._search_query_builder.build(tokens)
+            # Отправляем запрос в базу данных и получаем ответ
+            results: ObjectApiResponse = await self._client.search(
+                "document",
+                query,
+            )
+            # Создаем список для аутпута
+            output: list[DocumentChunk] = []
+            # Собираем все совпадения
+            for rank, hit in enumerate(results["hits"]["hits"], start=1):
+                # Создаем словарь с нужными данными
+                raw_data: dict[str, str | int | float]
+                raw_data = {
+                    "id": hit["_id"],
+                    "document_id": hit["_source"]["document_id"],
+                    "text": hit["_source"]["text"],
+                    "bm25_score": hit["_score"],
+                    "bm25_rank": rank,
+                }
+                # Маппим словарь в доменную модель
+                domain_document = from_dict(DocumentChunk, raw_data)
+                # Добавляем ее в список
+                output.append(domain_document)
 
-        # Формируем поисковой запрос в базу данных
-        query: ElasticQuery = self._search_query_builder.build(tokens)
-        # Отправляем запрос в базу данных и получаем ответ
-        results: ObjectApiResponse = await self._client.search(
-            "document",
-            query,
-        )
-        # Создаем список для аутпута
-        output: list[DocumentChunk] = []
-        # Собираем все совпадения
-        for rank, hit in enumerate(results["hits"]["hits"], start=1):
-            # Создаем словарь с нужными данными
-            raw_data: dict[str, str | int | float]
-            raw_data = {
-                "id": hit["_id"],
-                "document_id": hit["_source"]["document_id"],
-                "text": hit["_source"]["text"],
-                "bm25_score": hit["_score"],
-                "bm25_rank": rank,
-            }
-            # Маппим словарь в доменную модель
-            domain_document = from_dict(DocumentChunk, raw_data)
-            # Добавляем ее в список
-            output.append(domain_document)
-
-        # Возвращаем релевантные документы
-        return output
+            # Возвращаем релевантные документы
+            return output
+        
+        except (
+            NotFoundError,
+            RequestError,
+            ApiError,
+            ConnectionError,
+            ConnectionTimeout,
+            ValueError,
+            TypeError,
+        ) as e:
+            
+            raise DatabaseException() from e
+        
+        except Exception as e:
+            raise DatabaseException() from e

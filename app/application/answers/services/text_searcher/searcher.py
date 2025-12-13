@@ -1,4 +1,7 @@
+import deal
+
 from domain.document.model.model import DocumentChunk
+from domain.shared.exceptions import DatabaseException
 from infra.db.text.repository.document import TextDocumentRepository
 
 
@@ -28,6 +31,9 @@ class TextSearcher:
         # Полнотекстовый репозиторий
         self._repo: TextDocumentRepository = repo
 
+    @deal.raises(
+        DatabaseException,
+    )
     async def retrieve(self, tokens: list[str]) -> list[DocumentChunk]:
         """
         Получает релевантные документы по списку токенов.

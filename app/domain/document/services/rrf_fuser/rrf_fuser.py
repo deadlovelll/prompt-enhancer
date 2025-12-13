@@ -2,13 +2,38 @@ from domain.document.model import DocumentChunk
 
 
 class RRFFuser:
+    """
+    Применяет RRF (Reciprocal Rank Fusion) для объединения рангов
+    документов из разных сигналов (BM25 и векторного поиска).
+    
+    Метод fuse модифицирует объекты DocumentChunk на месте,
+    присваивая им новое поле `fused_score`.
+    """
 
     def fuse(self, chunks: list[DocumentChunk]) -> None:
+        """
+        Рассчитывает RRF-скор для каждого чанка документов.
+
+        RRF-скор вычисляется по формуле:
+            score = sum(1 / (K + rank)) для каждого доступного ранга
+        
+        Аргументы:
+            chunks (list[DocumentChunk]): Список объектов DocumentChunk,
+                содержащих ранги bm25_rank и/или vec_rank.
+        
+        Возвращает:
+            None. Значение `fused_score` присваивается на месте каждому 
+            объекту.
+        """
+        # Глобальная константа RRF для сглаживания
         K: int = 60
         for c in chunks:
-            score = 0.0
-            if c.bm25_rank:
+            score: float = 0.0
+            # Добавляем вклад BM25, если есть ранг
+            if c.bm25_rank is not None:
                 score += 1 / (K + c.bm25_rank)
-            if c.vec_rank:
+            # Добавляем вклад векторного ранга, если есть ранг
+            if c.vec_rank is not None:
                 score += 1 / (K + c.vec_rank)
+            # Сохраняем итоговый fused_score
             c.fused_score = score

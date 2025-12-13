@@ -92,11 +92,21 @@ class InfraModulesProvider(Provider):
 
 
 # Зависимость клиента векторной бд
-# - должен быть синглтон
+# - должен быть синглтоном
 class VectorDbProvider(Provider):
     @provide(scope=Scope.APP)
     async def new_connection(self) -> AsyncGenerator[VectorDbClient]:
         client = VectorDbClient()
+        await client.startup()
+        yield client
+
+
+# Зависимость клиента полнотекстовой бд
+# - должен быть синглтоном
+class TextDbProvider(Provider):
+    @provide(scope=Scope.APP)
+    async def new_connection(self) -> AsyncGenerator[TextDbClient]:
+        client = TextDbClient()
         await client.startup()
         yield client
 
@@ -109,5 +119,4 @@ class InfraSingletonProvider(Provider):
         TextTokenizer,
         Vectorizer,
         CrossEncoder,
-        TextDbClient,
     )

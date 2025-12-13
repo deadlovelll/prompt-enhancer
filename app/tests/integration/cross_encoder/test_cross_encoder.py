@@ -19,7 +19,7 @@ class TestCrossEncoder(unittest.TestCase):
 
         doc: DocumentChunk = DocumentChunk(
             id=id,
-            content=content,
+            text=content,
             document_id=document_id,
         )
         return doc

@@ -3,6 +3,9 @@ from infra.utils.cross_encoder import CrossEncoder
 
 
 class ResultRanker:
+    """
+    Ранжирует список релевантных документов с помощью кросс-энкодера.
+    """
 
     # Слоты для экономии памяти
     __slots__ = ("_cross_encoder")
@@ -11,7 +14,14 @@ class ResultRanker:
         self,
         cross_encoder: CrossEncoder,
     ) -> None:
+        """
+        Инициализация ранжировщика.
 
+        Args:
+            cross_encoder (CrossEncoder): Кросс-энкодер для оценки 
+            релевантности документов по отношению к запросу.
+
+        """
         # Энкодер для ранжирования результатов векторного поиска
         self._cross_encoder = cross_encoder
 
@@ -20,7 +30,19 @@ class ResultRanker:
         document_chunks: list[DocumentChunk],
         query: str,
     ) -> None:
+        """
+        Рассчитывает оценки релевантности для каждого документа и
+        присваивает их полю `ce_score` в DocumentChunk.
 
+        Args:
+            document_chunks (list[DocumentChunk]): Список чанков 
+            документов для ранжирования.
+            query (str): Текст поискового запроса.
+
+        Returns:
+            None: Оценки записываются напрямую в объекты DocumentChunk.
+
+        """
         if document_chunks:
             # Получаем скоры по результатам векторного поиска
             scores: list[float] = self._cross_encoder.get_scores(

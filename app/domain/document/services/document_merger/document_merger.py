@@ -13,32 +13,6 @@ class DocumentMerger:
         text_documents: list[DocumentChunk],
         vector_documents: list[DocumentChunk],
     ) -> list[DocumentChunk]:
-        """
-        Объединяет документы, полученные из двух поисковых систем:
-        полнотекстовой и векторной.
-
-        Поведение:
-        - Все документы из полнотекстового поиска вносятся первыми.
-        - Документы из векторного поиска добавляются, только если их 
-        ещё нет.
-        - Если документ присутствует в обоих результатах, его информация
-          объединяется: добавляется или перезаписывается vector_score.
-
-        Args:
-            text_documents (list[DocumentChunk]):
-                Список документов с текстовым скором (text_score), 
-                полученных полнотекстовым поиском (Elasticsearch).
-            vector_documents (list[DocumentChunk]):
-                Список документов с vector_score, полученных векторным 
-                поиском. Сами оценки векторного поиска должны быть 
-                назначены заранее.
-
-        Returns:
-            dict[int, DocumentChunk]:
-                Словарь вида `{document_id: DocumentChunk}`, содержащий 
-                объединённые данные по каждому документу.
-
-        """
         # Формируем мапу со всеми документами
         all_chunks: dict[int | str, DocumentChunk] = {}
 
