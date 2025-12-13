@@ -61,7 +61,7 @@ class SearchQueryBuilder:
                             # где слова идут подряд
                             # (с небольшой гибкостью)
                             "match_phrase": {
-                                "content": {
+                                "text": {
                                      # текст запроса
                                     "query": user_query,
                                     # разрешаем, чтобы между
@@ -75,14 +75,14 @@ class SearchQueryBuilder:
                         },
                         {
                             # Multi-match: учитываем совпадения
-                            # всех слов в поле content
+                            # всех слов в поле text
                             "multi_match": {
                                 "query": user_query,
                                  # выбираем лучшее совпадение
                                  # среди указанных полей
                                 "type": "best_fields",
-                                # поле content с повышенным весом (2x)
-                                "fields": ["content^2"],
+                                # поле text с повышенным весом (2x)
+                                "fields": ["text^2"],
                                 # все термы должны присутствовать
                                 "operator": "and",
                                  # допускаем опечатки и различные формы слов
@@ -102,7 +102,7 @@ class SearchQueryBuilder:
                                 "type": "cross_fields",
                                 # одно поле, можно
                                 # добавить несколько
-                                "fields": ["content"],
+                                "fields": ["text"],
                                 # хотя бы одно совпадение
                                 "operator": "or",
                                 # комбинируем score по разным полям
@@ -129,7 +129,7 @@ class SearchQueryBuilder:
                 "query": {
                     "rescore_query": {
                         "match_phrase": {
-                            "content": {
+                            "text": {
                                 "query": user_query,
                                  # чуть больше гибкости
                                  # для рескора

@@ -46,8 +46,9 @@ class TextDocumentRepository:
             raw_data: dict[str, str | int | float]
             raw_data = {
                 "id": result["_id"],
-                "content": result["_source"]["content"],
-                "text_score": result["_score"],
+                "document_id": result["_source"]["document_id"],
+                "content": result["_source"]["text"],
+                "score": result["_score"],
             }
             # Маппим словарь в доменную модель
             domain_document = from_dict(Document, raw_data)
