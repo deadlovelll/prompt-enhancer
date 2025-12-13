@@ -20,3 +20,9 @@ class DocumentChunk:
     fused_score: float | None = None
     ce_score: float | None = None
     final_score: float | None = None
+    
+    def __lt__(self, other: "DocumentChunk") -> bool:
+        return (self.final_score or 0) < (other.final_score or 0)
+
+    def __eq__(self, other: "DocumentChunk") -> bool:
+        return (self.final_score or 0) == (other.final_score or 0)

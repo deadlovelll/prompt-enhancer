@@ -1,31 +1,13 @@
-from application.answers.services.vector_ranker import VectorRanker
+from application.answers.services.result_ranker import ResultRanker
 from domain.document.model.model import DocumentChunk
+from domain.shared.services import TopKSelector, ResultSorter
 from domain.document.services import (
-    CombuRanker,
+    FinalScoreCalculator,
     DocumentMerger,
     RRFFuser,
     SignalNormalizer,
-    VectorDistanceSimilarity
+    VectorDistanceSimilarity,
 )
-        
-def select_topK(chunks: list[DocumentChunk], k: int) -> list[DocumentChunk]:
-    return sorted(chunks, key=lambda c: c.fused_score, reverse=True)[:k]
-
-def sort_output(chunks: list[DocumentChunk]) -> list[DocumentChunk]:
-    return sorted(chunks, key=lambda c: c.final_score, reverse=True)
-
-def compute_final_score(
-    chunks: list[DocumentChunk],
-    w_ce=0.7,
-    w_fused=0.2,
-    w_bm25=0.1,
-):
-    for c in chunks:
-        c.final_score = (
-            w_ce * (c.ce_score or 0.0)
-            + w_fused * (c.fused_score or 0.0)
-            + w_bm25 * (c.bm25_norm or 0.0)
-        )
 
 
 class Aggregator:
@@ -40,57 +22,52 @@ class Aggregator:
 
     # Слоты для экономии памяти
     __slots__ = (
-        '_combu_ranker',
         '_document_merger',
         '_rrf_fuser',
         '_signal_normalizer',
-        '_vector_ranker',
+        '_result_ranker',
         '_vector_distance_similarity',
+        '_top_k_selector',
+        '_final_score_calculator',
+        '_result_sorter'
     )
 
     def __init__(
         self,
-        vector_ranker: VectorRanker,
+        result_ranker: ResultRanker,
         document_merger: DocumentMerger,
         signal_normalizer: SignalNormalizer,
-        combu_ranker: CombuRanker,
         rrf_fuser: RRFFuser,
         vector_distance_similarity: VectorDistanceSimilarity,
+        top_k_selector: TopKSelector,
+        final_score_calculator: FinalScoreCalculator,
+        result_sorter: ResultSorter,
     ) -> None:
-        """
-        Инициализация аггрегатора с компонентами ранжирования.
-
-        Args:
-            vector_ranker (VectorRanker): Ранжер векторных документов.
-            document_merger (DocumentMerger): Класс для объединения 
-            результатов.
-            signal_normalizer (SignalNormalizer): Нормализатор скоров.
-            combu_ranker (CombuRanker): Основной комбинированный ранкер.
-            rrf_fuser (RRFRanker): Дополнительный реранкер на основе 
-            RRF.
-
-        """
+        
         # Кросс-энкодер для ранжирования результатов
         # векторного поиска
-        self._vector_ranker: VectorRanker = vector_ranker
+        self._result_ranker: ResultRanker = result_ranker
         # Мержер документов, обьединяющий документы в один массив
         self._document_merger: DocumentMerger = document_merger
         # Нормализатор скоров релевантности документов
         self._signal_normalizer: SignalNormalizer = signal_normalizer
-        # Основной ранкер результатов
-        self._combu_ranker = combu_ranker
-        # Дополнительный реранкер результатов
+        # RRF фьюзер для оценки
         self._rrf_fuser = rrf_fuser
+        # Модуль для конвертации дистанции векторов
+        # в похожесть
         self._vector_distance_similarity = vector_distance_similarity
+        # Селектор для топ-k результатов
+        self._top_k_selector = top_k_selector
+        # Модуль для подсчета финального скора
+        self._final_score_calculator = final_score_calculator
+        # Модуль для стортировки результатов
+        self._result_sorter = result_sorter
 
     async def aggregate_results(
         self,
         text_documents: list[DocumentChunk],
         vector_documents: list[DocumentChunk],
         query: str,
-        weight_bm25: float = 0.5,
-        weight_vec: float = 0.3,
-        weight_rerank: float = 0.7,
     ) -> list[DocumentChunk]:
         """
         Основной метод агрегирования результатов поиска.
@@ -123,20 +100,26 @@ class Aggregator:
 
         """
         
-        # Обьединяем документы в единый массив
+        # Объединяем текстовые и векторные документы в один список
         all_chunks: list[DocumentChunk] = self._document_merger.merge(
             text_documents,
             vector_documents,
         )
+        # Преобразуем векторное расстояние в меру похожести
         self._vector_distance_similarity.retrieve(all_chunks)
+        # Нормализуем все сигналы (BM25, векторные) 
+        # для корректного объединения
         self._signal_normalizer.normalize(all_chunks)
+        # Объединяем сигналы с помощью RRF-фьюзинга
         self._rrf_fuser.fuse(all_chunks)
-        
-        chunks = select_topK(all_chunks, 5)
-
-        self._vector_ranker.rank(all_chunks, query)
-        compute_final_score(chunks)
-
-        sortedc = sort_output(chunks)
-        print(sortedc)
-        return sortedc
+        # Выбираем топ-K документов
+        chunks = self._top_k_selector.select(all_chunks, 5)
+        # Переранжируем все документы с учётом 
+        # дополнительного ранжирования
+        self._result_ranker.rank(all_chunks, query)
+        # Вычисляем итоговый score для выбранных документов
+        self._final_score_calculator.calculate(chunks)
+        # Сортируем документы по final_score
+        results = self._result_sorter.sort(chunks)
+        # Возвращаем результаты
+        return results
