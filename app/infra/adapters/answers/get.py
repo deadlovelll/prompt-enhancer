@@ -8,6 +8,16 @@ from infra.utils import ObjectMapper
 
 
 class GetAnswerAdapter:
+    
+    """
+    Адаптер HTTP-слоя для получения ответа на текстовый запрос.
+
+    Отвечает за:
+    - вызов прикладного use case;
+    - преобразование доменных моделей в DTO слоя представления;
+    - формирование HTTP-ответа в формате JSON;
+    - обработку доменных и непредвиденных ошибок.
+    """
 
     __slots__ = ('_object_mapper', '_use_case')
 
@@ -16,6 +26,16 @@ class GetAnswerAdapter:
         use_case: GetAnswerUseCase,
         object_mapper: ObjectMapper,
     ) -> None:
+        
+        """
+        Инициализирует адаптер получения ответа.
+
+        Args:
+            use_case (GetAnswerUseCase): Use case для получения
+                релевантных документов по запросу.
+            object_mapper (ObjectMapper): Маппер для преобразования
+                доменных моделей в DTO.
+        """
 
         self._use_case = use_case
         self._object_mapper = object_mapper
@@ -24,6 +44,23 @@ class GetAnswerAdapter:
         self,
         prompt: str,
     ) -> MsgSpecJSONResponse:
+        
+        """
+        Обрабатывает текстовый запрос и возвращает HTTP-ответ.
+
+        Выполняет:
+        - получение релевантных документов через use case;
+        - преобразование документов в DTO;
+        - формирование JSON-ответа;
+        - обработку ошибок приложения.
+
+        Args:
+            prompt (str): Текстовый запрос пользователя.
+
+        Returns:
+            MsgSpecJSONResponse: HTTP-ответ с результатами поиска
+            или сообщением об ошибке.
+        """
 
         try:
             # Получаем релевантные документы
