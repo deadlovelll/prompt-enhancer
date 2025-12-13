@@ -29,4 +29,4 @@ class VectorRanker:
             )
             # Присваиваем документу скор векторного поиска
             for i, doc in enumerate(vector_documents):
-                doc.vector_score = scores[i]
+                doc.score = scores[i]
