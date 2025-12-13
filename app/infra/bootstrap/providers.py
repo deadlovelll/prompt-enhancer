@@ -10,15 +10,16 @@ from dishka import (
 from application.answers.services import (
     Aggregator,
     TextSearcher,
-    VectorRanker,
     VectorSearcher,
+    ResultRanker,
 )
 from application.answers.use_cases import GetAnswerUseCase
 from domain.document.services import (
-    CombuRanker,
     DocumentMerger,
-    RRFRanker,
+    RRFFuser,
     SignalNormalizer,
+    VectorDistanceSimilarity,
+    FinalScoreCalculator,
 )
 from infra.adapters.answers import GetAnswerAdapter
 from infra.db.text.client import TextDbClient
@@ -52,9 +53,10 @@ class DomainModuleProvider(Provider):
     scope = Scope.REQUEST
     modules = provide_all(
         SignalNormalizer,
-        RRFRanker,
-        CombuRanker,
+        RRFFuser,
+        VectorDistanceSimilarity,
         DocumentMerger,
+        FinalScoreCalculator,
     )
 
 
@@ -66,7 +68,7 @@ class ApplicationModuleProvider(Provider):
         Aggregator,
         TextSearcher,
         VectorSearcher,
-        VectorRanker,
+        ResultRanker,
     )
 
 

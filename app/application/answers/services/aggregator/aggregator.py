@@ -52,16 +52,20 @@ class Aggregator:
         # Нормализатор скоров релевантности документов
         self._signal_normalizer: SignalNormalizer = signal_normalizer
         # RRF фьюзер для оценки
-        self._rrf_fuser = rrf_fuser
+        self._rrf_fuser: RRFFuser = rrf_fuser
         # Модуль для конвертации дистанции векторов
         # в похожесть
-        self._vector_distance_similarity = vector_distance_similarity
+        self._vector_distance_similarity: VectorDistanceSimilarity = (
+            vector_distance_similarity
+        )
         # Селектор для топ-k результатов
-        self._top_k_selector = top_k_selector
+        self._top_k_selector: TopKSelector = top_k_selector
         # Модуль для подсчета финального скора
-        self._final_score_calculator = final_score_calculator
+        self._final_score_calculator: FinalScoreCalculator = (
+            final_score_calculator
+        )
         # Модуль для стортировки результатов
-        self._result_sorter = result_sorter
+        self._result_sorter: ResultSorter = result_sorter
 
     async def aggregate_results(
         self,
@@ -113,13 +117,16 @@ class Aggregator:
         # Объединяем сигналы с помощью RRF-фьюзинга
         self._rrf_fuser.fuse(all_chunks)
         # Выбираем топ-K документов
-        chunks = self._top_k_selector.select(all_chunks, 5)
+        chunks: list[DocumentChunk] = self._top_k_selector.select(
+            all_chunks, 
+            5,
+        )
         # Переранжируем все документы с учётом 
         # дополнительного ранжирования
-        self._result_ranker.rank(all_chunks, query)
+        self._result_ranker.rank(chunks, query)
         # Вычисляем итоговый score для выбранных документов
         self._final_score_calculator.calculate(chunks)
         # Сортируем документы по final_score
-        results = self._result_sorter.sort(chunks)
+        results: list[DocumentChunk] = self._result_sorter.sort(chunks)
         # Возвращаем результаты
         return results
