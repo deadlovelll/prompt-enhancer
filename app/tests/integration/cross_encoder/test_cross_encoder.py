@@ -1,6 +1,6 @@
 import unittest
 
-from domain.document.model.model import Document
+from domain.document.model.model import DocumentChunk
 from infra.utils.cross_encoder import CrossEncoder
 
 
@@ -15,9 +15,9 @@ class TestCrossEncoder(unittest.TestCase):
         id: int,
         document_id: int,
         content: str,
-    ) -> Document:
+    ) -> DocumentChunk:
 
-        doc: Document = Document(
+        doc: DocumentChunk = DocumentChunk(
             id=id,
             content=content,
             document_id=document_id,
@@ -26,7 +26,7 @@ class TestCrossEncoder(unittest.TestCase):
 
     def test_ranks_similarity_with_simalar_texts(self) -> None:
         query: str = "Как приготовить шоколадный торт?"
-        docs: list[Document] = [
+        docs: list[DocumentChunk] = [
             self.get_doc(
                 1,
                 1,
@@ -49,14 +49,14 @@ class TestCrossEncoder(unittest.TestCase):
 
     def test_empty_list(self) -> None:
         query: str = "Тестовый запрос"
-        docs: list[Document] = []
+        docs: list[DocumentChunk] = []
         scores: list[float] = self.ce.get_scores(docs, query)
         self.assertEqual(scores, [])
 
     def test_ranking_strength(self) -> None:
         query: str = "Как обучить нейронную сеть?"
 
-        docs: list[Document] = [
+        docs: list[DocumentChunk] = [
             self.get_doc(
                 1,
                 1,

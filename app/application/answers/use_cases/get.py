@@ -1,7 +1,7 @@
 from application.answers.services.aggregator import Aggregator
 from application.answers.services.text_searcher import TextSearcher
 from application.answers.services.vector_searcher import VectorSearcher
-from domain.document.model.model import Document
+from domain.document.model.model import DocumentChunk
 from infra.utils.tokenizer import TextTokenizer
 
 
@@ -32,19 +32,19 @@ class GetAnswerUseCase:
         # Аггрегатор результатов
         self._aggregator: Aggregator = aggregator
 
-    async def execute(self, text: str) -> list[Document]:
+    async def execute(self, text: str) -> list[DocumentChunk]:
         # Получаем токены
         tokens: list[str] = self._tokenizer.tokenize(text)
         # Получаем результаты текстового поиска
-        text_results: list[Document] = await self._text_searcher.retrieve(
+        text_results: list[DocumentChunk] = await self._text_searcher.retrieve(
             tokens,
         )
         # Получаем результаты векторного поиска
-        vector_results: list[Document] = await (
+        vector_results: list[DocumentChunk] = await (
             self._vector_searcher.retrieve(tokens)
         )
         # Получаем агрегированные результаты
-        aggregated_results: list[Document] = (
+        aggregated_results: list[DocumentChunk] = (
             await self._aggregator.aggregate_results(
                 text_results,
                 vector_results,

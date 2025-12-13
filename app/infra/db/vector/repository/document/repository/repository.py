@@ -1,6 +1,6 @@
 from psycopg.rows import DictRow
 
-from domain.document.model.model import Document
+from domain.document.model.model import DocumentChunk
 from infra.db.vector.client import VectorDbClient
 from infra.utils.object_mapper import ObjectMapper
 from infra.db.vector.repository.document.query import ListDocumentsQuery
@@ -24,18 +24,18 @@ class VectorDocumentRepository:
     async def get(
         self,
         vectors: list[list[float]],
-    ) -> list[Document]:
+    ) -> list[DocumentChunk]:
         
         columns = ["id", "document_id", "content", "distance"]
 
         query: str = self._list_query.get(vectors)
         rows: list[DictRow] = await self._client.search(query)
-        domain_documents: list[Document] = []
+        domain_documents: list[DocumentChunk] = []
         for row in rows:
             row_dict = dict(zip(columns, row))
-            domain_document: Document = self._object_mapper.map_from_raw(
+            domain_document: DocumentChunk = self._object_mapper.map_from_raw(
                 row_dict, 
-                Document,
+                DocumentChunk,
             )
             domain_documents.append(domain_document)
         return domain_documents

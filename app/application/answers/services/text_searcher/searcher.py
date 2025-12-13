@@ -1,4 +1,4 @@
-from domain.document.model.model import Document
+from domain.document.model.model import DocumentChunk
 from infra.db.text.repository.document import TextDocumentRepository
 
 
@@ -28,7 +28,7 @@ class TextSearcher:
         # Полнотекстовый репозиторий
         self._repo: TextDocumentRepository = repo
 
-    async def retrieve(self, tokens: list[str]) -> list[Document]:
+    async def retrieve(self, tokens: list[str]) -> list[DocumentChunk]:
         """
         Получает релевантные документы по списку токенов.
 
@@ -37,10 +37,10 @@ class TextSearcher:
             поиск.
 
         Возвращает:
-            list[Document]: Список найденных документов, 
+            list[DocumentChunk]: Список найденных документов, 
             отсортированных по релевантности.
         """
         # Получаем релевантную информацию из базы данных
-        results: list[Document] = await self._repo.get(tokens)
+        results: list[DocumentChunk] = await self._repo.get(tokens)
         # Возвращаем результаты
         return results

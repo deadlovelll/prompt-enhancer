@@ -2,7 +2,7 @@
 from dacite import from_dict
 from elastic_transport import ObjectApiResponse
 
-from domain.document.model.model import Document
+from domain.document.model.model import DocumentChunk
 from infra.db.text.client import TextDbClient
 from infra.db.text.repository.document.query import (
     ElasticQuery,
@@ -29,7 +29,7 @@ class TextDocumentRepository:
     async def get(
         self,
         tokens: list[str],
-    ) -> list[Document]:
+    ) -> list[DocumentChunk]:
 
         # Формируем поисковой запрос в базу данных
         query: ElasticQuery = self._search_query_builder.build(tokens)
@@ -39,7 +39,7 @@ class TextDocumentRepository:
             query,
         )
         # Создаем список для аутпута
-        output: list[Document] = []
+        output: list[DocumentChunk] = []
         # Собираем все совпадения
         for result in results["hits"]["hits"]:
             # Создаем словарь с нужными данными
@@ -51,7 +51,7 @@ class TextDocumentRepository:
                 "score": result["_score"],
             }
             # Маппим словарь в доменную модель
-            domain_document = from_dict(Document, raw_data)
+            domain_document = from_dict(DocumentChunk, raw_data)
             # Добавляем ее в список
             output.append(domain_document)
 

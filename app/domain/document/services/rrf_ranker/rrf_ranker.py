@@ -1,4 +1,4 @@
-from domain.document.model import Document
+from domain.document.model import DocumentChunk
 
 
 class RRFRanker:
@@ -12,7 +12,7 @@ class RRFRanker:
 
     def rerank(
         self,
-        docs: list[Document],
+        docs: list[DocumentChunk],
         ranks_bm25: dict[int, int],
         ranks_vec: dict[int, int],
     ) -> None:
@@ -29,7 +29,7 @@ class RRFRanker:
         total_score документа.
 
         Args:
-            docs (list[Document]): Список документов для переоценки.
+            docs (list[DocumentChunk]): Список документов для переоценки.
             ranks_bm25 (dict[int, int]): Ранги документов по BM25. 
                                          Ключ — document_id, 
                                          значение — ранг.

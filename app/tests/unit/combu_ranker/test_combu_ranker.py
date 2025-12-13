@@ -1,28 +1,28 @@
 import unittest
 
-from domain.document.model import Document
+from domain.document.model import DocumentChunk
 from domain.document.services import CombuRanker
 
 
 class TestCombuRanker(unittest.TestCase):
 
     def setUp(self):
-        self.docs: list[Document] = [
-            Document(
+        self.docs: list[DocumentChunk] = [
+            DocumentChunk(
                 id=1,
                 document_id=101,
                 content="Документ о нейронных сетях",
                 text_score=0.8,
                 vector_score=0.5,
             ),
-            Document(
+            DocumentChunk(
                 id=2,
                 document_id=102,
                 content="Документ о машинном обучении",
                 text_score=0.9,
                 vector_score=0.4,
             ),
-            Document(
+            DocumentChunk(
                 id=3,
                 document_id=103,
                 content="Документ про футбол",

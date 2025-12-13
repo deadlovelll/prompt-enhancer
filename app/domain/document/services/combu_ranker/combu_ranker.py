@@ -1,4 +1,4 @@
-from domain.document.model import Document
+from domain.document.model import DocumentChunk
 
 
 class CombuRanker:
@@ -10,7 +10,7 @@ class CombuRanker:
 
     def rank(
         self,
-        docs: list[Document],
+        docs: list[DocumentChunk],
         bm25_norm: list[float],
         vec_norm: list[float],
         weight_bm25: float,
@@ -32,7 +32,7 @@ class CombuRanker:
         векторного поиска.
 
         Args:
-            docs (list[Document]): Список документов для ранжирования.
+            docs (list[DocumentChunk]): Список документов для ранжирования.
             bm25_norm (list[float]): Нормализованные скоры BM25.
             vec_norm (list[float]): Нормализованные скоры векторного 
             поиска.
@@ -60,7 +60,7 @@ class CombuRanker:
             )
 
         # Сортируем документы из полнотекстового поиска
-        sorted_bm25: list[Document] = sorted(
+        sorted_bm25: list[DocumentChunk] = sorted(
             docs,
             key=lambda x: x.text_score,
             reverse=True,

@@ -1,5 +1,5 @@
 from application.answers.services.vector_ranker import VectorRanker
-from domain.document.model.model import Document
+from domain.document.model.model import DocumentChunk
 from domain.document.services import (
     CombuRanker,
     DocumentMerger,
@@ -62,13 +62,13 @@ class Aggregator:
 
     async def aggregate_results(
         self,
-        text_documents: list[Document],
-        vector_documents: list[Document],
+        text_documents: list[DocumentChunk],
+        vector_documents: list[DocumentChunk],
         query: str,
         weight_bm25: float = 0.5,
         weight_vec: float = 0.3,
         weight_rerank: float = 0.7,
-    ) -> list[Document]:
+    ) -> list[DocumentChunk]:
         """
         Основной метод агрегирования результатов поиска.
 
@@ -82,9 +82,9 @@ class Aggregator:
         6. Сортировка документов по total_score по убыванию.
 
         Args:
-            text_documents (list[Document]): Результаты полнотекстового 
+            text_documents (list[DocumentChunk]): Результаты полнотекстового 
             поиска.
-            vector_documents (list[Document]): Результаты векторного 
+            vector_documents (list[DocumentChunk]): Результаты векторного 
             поиска.
             query (str): Исходный текстовый запрос пользователя.
             weight_bm25 (float, optional): Вес BM25 для комбинированного
@@ -95,7 +95,7 @@ class Aggregator:
             реранкинга. Defaults to 0.7.
 
         Returns:
-            list[Document]: Список объединённых документов, 
+            list[DocumentChunk]: Список объединённых документов, 
             отсортированных по total_score.
 
         """
@@ -107,15 +107,15 @@ class Aggregator:
         # Получаем скоры по векторному поиску
         self._vector_ranker.rank(vector_documents, query)
         # Обьединяем документы в единый массив
-        all_docs: dict[int, Document] = self._document_merger.merge(
-            text_documents,
-            vector_documents,
-        )
+        # all_docs: dict[int, DocumentChunk] = self._document_merger.merge(
+        #     text_documents,
+        #     vector_documents,
+        # )
         # Извлекаем все значения документов
-        docs: list[Document] = list(all_docs.values())
+        docs: list[DocumentChunk] = vector_documents + text_documents
 
         # Нормализуем скоры по документам
-        bm25_norm, vec_norm = self._signal_normalizer.normalize(docs)
+        self._signal_normalizer.normalize(docs)
 
         # Получаем основную итоговую оценку
         ranks_bm25, ranks_vec = self._combu_ranker.rank(

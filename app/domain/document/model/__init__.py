@@ -1,5 +1,5 @@
-from .model import Document
+from .model import DocumentChunk
 
 __all__ = [
-    'Document',
+    'DocumentChunk',
 ]

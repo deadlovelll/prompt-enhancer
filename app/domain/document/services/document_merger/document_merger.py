@@ -1,4 +1,4 @@
-from domain.document.model.model import Document
+from domain.document.model.model import DocumentChunk
 
 
 class DocumentMerger:
@@ -10,9 +10,9 @@ class DocumentMerger:
 
     def merge(
         self,
-        text_documents: list[Document],
-        vector_documents: list[Document],
-    ) -> dict[int, Document]:
+        text_documents: list[DocumentChunk],
+        vector_documents: list[DocumentChunk],
+    ) -> dict[int, DocumentChunk]:
         """
         Объединяет документы, полученные из двух поисковых систем:
         полнотекстовой и векторной.
@@ -25,22 +25,22 @@ class DocumentMerger:
           объединяется: добавляется или перезаписывается vector_score.
 
         Args:
-            text_documents (list[Document]):
+            text_documents (list[DocumentChunk]):
                 Список документов с текстовым скором (text_score), 
                 полученных полнотекстовым поиском (Elasticsearch).
-            vector_documents (list[Document]):
+            vector_documents (list[DocumentChunk]):
                 Список документов с vector_score, полученных векторным 
                 поиском. Сами оценки векторного поиска должны быть 
                 назначены заранее.
 
         Returns:
-            dict[int, Document]:
-                Словарь вида `{document_id: Document}`, содержащий 
+            dict[int, DocumentChunk]:
+                Словарь вида `{document_id: DocumentChunk}`, содержащий 
                 объединённые данные по каждому документу.
 
         """
         # Формируем мапу со всеми документами
-        all_docs: dict[int, Document] = {}
+        all_docs: dict[int, DocumentChunk] = {}
 
         # Проходимся по всем релевантным документам,
         # полученными полнотекстовым поиском

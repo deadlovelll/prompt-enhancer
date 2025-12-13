@@ -1,6 +1,6 @@
 import asyncio
 
-from domain.document.model.model import Document
+from domain.document.model.model import DocumentChunk
 from infra.db.vector.repository.document import VectorDocumentRepository
 from infra.utils.vectorizer import Vectorizer
 
@@ -37,7 +37,7 @@ class VectorSearcher:
         # Векторный репозиторий
         self._repo: VectorDocumentRepository = repo
 
-    async def retrieve(self, tokens: list[str]) -> list[Document]:
+    async def retrieve(self, tokens: list[str]) -> list[DocumentChunk]:
         """
         Получает релевантные документы по векторному представлению 
         токенов.
@@ -46,7 +46,7 @@ class VectorSearcher:
             tokens (list[str]): Список токенов для поиска.
 
         Возвращает:
-            list[Document]: Список найденных документов.
+            list[DocumentChunk]: Список найденных документов.
         """
         # Получаем действующий луп
         loop = asyncio.get_running_loop()
@@ -57,6 +57,6 @@ class VectorSearcher:
             tokens,
         )
         # Получаем релевантную информацию из базы данных
-        results: list[Document] = await self._repo.get(vector_list)
+        results: list[DocumentChunk] = await self._repo.get(vector_list)
         # Возвращаем результат
         return results

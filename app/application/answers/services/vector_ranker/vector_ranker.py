@@ -1,4 +1,4 @@
-from domain.document.model.model import Document
+from domain.document.model.model import DocumentChunk
 from infra.utils.cross_encoder import CrossEncoder
 
 
@@ -17,7 +17,7 @@ class VectorRanker:
 
     def rank(
         self,
-        vector_documents: list[Document],
+        vector_documents: list[DocumentChunk],
         query: str,
     ) -> None:
 
