@@ -12,7 +12,7 @@ class DocumentMerger:
         self,
         text_documents: list[DocumentChunk],
         vector_documents: list[DocumentChunk],
-    ) -> dict[int, DocumentChunk]:
+    ) -> list[DocumentChunk]:
         """
         Объединяет документы, полученные из двух поисковых систем:
         полнотекстовой и векторной.
@@ -40,24 +40,25 @@ class DocumentMerger:
 
         """
         # Формируем мапу со всеми документами
-        all_docs: dict[int, DocumentChunk] = {}
+        all_chunks: dict[int | str, DocumentChunk] = {}
 
         # Проходимся по всем релевантным документам,
         # полученными полнотекстовым поиском
-        for doc in text_documents:
+        for chunk in text_documents:
             # Вставляем документ в мапу
-            all_docs[doc.document_id] = doc
+            all_chunks[chunk.id] = chunk
 
         # Проходимся по всем релевантным документам,
         # полученными векторным поиском
-        for doc in vector_documents:
+        for chunk in vector_documents:
             # Если документа еще нет в мапе
             # - вставляем его
-            if doc.document_id not in all_docs:
-                all_docs[doc.document_id] = doc
+            if chunk.id in all_chunks:
+                all_chunks[chunk.id].vec_distance = chunk.vec_distance
+                all_chunks[chunk.id].vec_rank = chunk.vec_rank
             else:
                 # Если он уже есть - добавляем к нему векторный скор
-                all_docs[doc.document_id].vector_score = doc.vector_score
+                all_chunks[chunk.id] = chunk
 
         # Возвращаем результат
-        return all_docs
+        return list(all_chunks.values())

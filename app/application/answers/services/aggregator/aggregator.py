@@ -3,9 +3,29 @@ from domain.document.model.model import DocumentChunk
 from domain.document.services import (
     CombuRanker,
     DocumentMerger,
-    RRFRanker,
+    RRFFuser,
     SignalNormalizer,
+    VectorDistanceSimilarity
 )
+        
+def select_topK(chunks: list[DocumentChunk], k: int) -> list[DocumentChunk]:
+    return sorted(chunks, key=lambda c: c.fused_score, reverse=True)[:k]
+
+def sort_output(chunks: list[DocumentChunk]) -> list[DocumentChunk]:
+    return sorted(chunks, key=lambda c: c.final_score, reverse=True)
+
+def compute_final_score(
+    chunks: list[DocumentChunk],
+    w_ce=0.7,
+    w_fused=0.2,
+    w_bm25=0.1,
+):
+    for c in chunks:
+        c.final_score = (
+            w_ce * (c.ce_score or 0.0)
+            + w_fused * (c.fused_score or 0.0)
+            + w_bm25 * (c.bm25_norm or 0.0)
+        )
 
 
 class Aggregator:
@@ -22,9 +42,10 @@ class Aggregator:
     __slots__ = (
         '_combu_ranker',
         '_document_merger',
-        '_rrf_ranker',
+        '_rrf_fuser',
         '_signal_normalizer',
         '_vector_ranker',
+        '_vector_distance_similarity',
     )
 
     def __init__(
@@ -33,7 +54,8 @@ class Aggregator:
         document_merger: DocumentMerger,
         signal_normalizer: SignalNormalizer,
         combu_ranker: CombuRanker,
-        rrf_ranker: RRFRanker,
+        rrf_fuser: RRFFuser,
+        vector_distance_similarity: VectorDistanceSimilarity,
     ) -> None:
         """
         Инициализация аггрегатора с компонентами ранжирования.
@@ -44,7 +66,7 @@ class Aggregator:
             результатов.
             signal_normalizer (SignalNormalizer): Нормализатор скоров.
             combu_ranker (CombuRanker): Основной комбинированный ранкер.
-            rrf_ranker (RRFRanker): Дополнительный реранкер на основе 
+            rrf_fuser (RRFRanker): Дополнительный реранкер на основе 
             RRF.
 
         """
@@ -58,7 +80,8 @@ class Aggregator:
         # Основной ранкер результатов
         self._combu_ranker = combu_ranker
         # Дополнительный реранкер результатов
-        self._rrf_ranker = rrf_ranker
+        self._rrf_fuser = rrf_fuser
+        self._vector_distance_similarity = vector_distance_similarity
 
     async def aggregate_results(
         self,
@@ -78,7 +101,7 @@ class Aggregator:
         3. Нормализация скоров BM25 и векторного поиска через 
         signal_normalizer.
         4. Комбинированный расчет итогового скоринга через combu_ranker.
-        5. Дополнительный реранкинг с помощью RRF через rrf_ranker.
+        5. Дополнительный реранкинг с помощью RRF через rrf_fuser.
         6. Сортировка документов по total_score по убыванию.
 
         Args:
@@ -99,36 +122,21 @@ class Aggregator:
             отсортированных по total_score.
 
         """
-        bm25_norm: list[float]
-        vec_norm: list[float]
-        ranks_bm25: dict[int, int]
-        ranks_vec: dict[int, int]
-
-        # Получаем скоры по векторному поиску
-        self._vector_ranker.rank(vector_documents, query)
+        
         # Обьединяем документы в единый массив
-        # all_docs: dict[int, DocumentChunk] = self._document_merger.merge(
-        #     text_documents,
-        #     vector_documents,
-        # )
-        # Извлекаем все значения документов
-        docs: list[DocumentChunk] = vector_documents + text_documents
-
-        # Нормализуем скоры по документам
-        self._signal_normalizer.normalize(docs)
-
-        # Получаем основную итоговую оценку
-        ranks_bm25, ranks_vec = self._combu_ranker.rank(
-            docs,
-            bm25_norm,
-            vec_norm,
-            weight_bm25,
-            weight_vec,
-            weight_rerank,
+        all_chunks: list[DocumentChunk] = self._document_merger.merge(
+            text_documents,
+            vector_documents,
         )
-        # Проводим дополнительный рескоринг
-        self._rrf_ranker.rerank(docs, ranks_bm25, ranks_vec)
-        # Сортируем список
-        docs = sorted(docs, key=lambda x: x.total_score, reverse=True)
-        # Возвращаем результат
-        return docs
+        self._vector_distance_similarity.retrieve(all_chunks)
+        self._signal_normalizer.normalize(all_chunks)
+        self._rrf_fuser.fuse(all_chunks)
+        
+        chunks = select_topK(all_chunks, 5)
+
+        self._vector_ranker.rank(all_chunks, query)
+        compute_final_score(chunks)
+
+        sortedc = sort_output(chunks)
+        print(sortedc)
+        return sortedc

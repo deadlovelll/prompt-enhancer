@@ -5,6 +5,18 @@ from dataclasses import dataclass
 class DocumentChunk:
     id: int | str
     document_id: int
-    content: str
-    score: float = 0.0
-    total_score: float = 0.0
+    text: str
+    
+    bm25_score: float | None = None
+    bm25_rank: int | None = None
+
+    vec_distance: float | None = None
+    vec_similarity: float | None = None
+    vec_rank: int | None = None
+
+    bm25_norm: float | None = None
+    vec_norm: float | None = None
+
+    fused_score: float | None = None
+    ce_score: float | None = None
+    final_score: float | None = None

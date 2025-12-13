@@ -23,7 +23,7 @@ class CrossEncoder:
     ) -> list[float]:
 
         # Получаем тексты полученной информации
-        vec_texts: list[str] = [doc.content for doc in vector_documents]
+        vec_texts: list[str] = [doc.text for doc in vector_documents]
         # Выполняем ранжирование результатов
         cross_scores: np.ndarray = self._model.predict(
             [[query, t] for t in vec_texts],

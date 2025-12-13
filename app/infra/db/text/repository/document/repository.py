@@ -41,14 +41,15 @@ class TextDocumentRepository:
         # Создаем список для аутпута
         output: list[DocumentChunk] = []
         # Собираем все совпадения
-        for result in results["hits"]["hits"]:
+        for rank, hit in enumerate(results["hits"]["hits"], start=1):
             # Создаем словарь с нужными данными
             raw_data: dict[str, str | int | float]
             raw_data = {
-                "id": result["_id"],
-                "document_id": result["_source"]["document_id"],
-                "content": result["_source"]["text"],
-                "score": result["_score"],
+                "id": hit["_id"],
+                "document_id": hit["_source"]["document_id"],
+                "text": hit["_source"]["text"],
+                "bm25_score": hit["_score"],
+                "bm25_rank": rank,
             }
             # Маппим словарь в доменную модель
             domain_document = from_dict(DocumentChunk, raw_data)

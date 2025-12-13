@@ -2,7 +2,7 @@ from domain.document.model.model import DocumentChunk
 from infra.utils.cross_encoder import CrossEncoder
 
 
-class VectorRanker:
+class ResultRanker:
 
     # Слоты для экономии памяти
     __slots__ = ("_cross_encoder")
@@ -17,16 +17,16 @@ class VectorRanker:
 
     def rank(
         self,
-        vector_documents: list[DocumentChunk],
+        document_chunks: list[DocumentChunk],
         query: str,
     ) -> None:
 
-        if vector_documents:
+        if document_chunks:
             # Получаем скоры по результатам векторного поиска
             scores: list[float] = self._cross_encoder.get_scores(
-                vector_documents,
+                document_chunks,
                 query,
             )
-            # Присваиваем документу скор векторного поиска
-            for i, doc in enumerate(vector_documents):
-                doc.score = scores[i]
+            # Присваиваем документу финальную оценку
+            for i, doc in enumerate(document_chunks):
+                doc.ce_score = scores[i]

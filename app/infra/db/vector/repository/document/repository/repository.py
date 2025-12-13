@@ -26,15 +26,20 @@ class VectorDocumentRepository:
         vectors: list[list[float]],
     ) -> list[DocumentChunk]:
         
-        columns = ["id", "document_id", "content", "distance"]
-
         query: str = self._list_query.get(vectors)
         rows: list[DictRow] = await self._client.search(query)
         domain_documents: list[DocumentChunk] = []
-        for row in rows:
-            row_dict = dict(zip(columns, row))
+        for rank, row in enumerate(rows, start=1):
+            doc_id, document_id, content, distance = row
+            raw_dict = {
+                "id": doc_id,
+                "document_id": document_id,
+                "text": content,
+                "vec_distance": distance,
+                "vec_rank": rank,
+            }
             domain_document: DocumentChunk = self._object_mapper.map_from_raw(
-                row_dict, 
+                raw_dict, 
                 DocumentChunk,
             )
             domain_documents.append(domain_document)
