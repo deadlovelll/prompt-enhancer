@@ -16,14 +16,23 @@ class LLMAnswerRouter(
     metaclass = RouterMeta,
 ):
     """
-    Роутер для выдачи релевантной корпоративной информации
-    LLM-модели
+    Роутер для выдачи релевантной корпоративной информации с помощью 
+    LLM-модели.
+
+    Методы:
+        get(adapter, prompt): Получение ответа модели на заданный 
+        текстовый запрос.
     """
 
     def __init__(
         self,
     ) -> None:
+        """
+        Инициализация роутера.
 
+        Создаёт объект APIRouter с тегом для документации 
+        Swagger/OpenAPI.
+        """
         super().__init__()
         self.router: APIRouter = APIRouter(
             tags=['Ответы для LLM-модели'],
@@ -37,7 +46,24 @@ class LLMAnswerRouter(
     async def get(
         self,
         adapter: FromDishka[GetAnswerAdapter],
-        prompt: str = Query(default=None),
+        prompt: str = Query(
+            default=None, 
+            description="Текст запроса пользователя"
+        ),
     ) -> MsgSpecJSONResponse:
+        """
+        Эндпоинт для получения релевантной информации на основе 
+        пользовательского запроса.
 
+        **Параметры:**
+        - **prompt** (строка): Текстовый запрос пользователя
+
+        **Ответ:**
+        - JSON-объект с релевантными чанками.
+
+        Пример:
+        ```
+        GET /?prompt=Как организовать мониторинг систем
+        ```
+        """
         return await adapter.get_answer(prompt)

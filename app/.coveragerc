@@ -10,3 +10,4 @@ omit =
     */site-packages/*
     */main.py
     infra/bootstrap/*
+    */model.py

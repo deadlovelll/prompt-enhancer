@@ -3,6 +3,7 @@ from fastapi_msgspec.responses import MsgSpecJSONResponse
 from application.answers.dto import GetDocumentDTO
 from application.answers.use_cases import GetAnswerUseCase
 from domain.document.model import DocumentChunk
+from domain.shared.exceptions import DatabaseException
 from infra.utils import ObjectMapper
 
 
@@ -46,6 +47,17 @@ class GetAnswerAdapter:
             response: MsgSpecJSONResponse = MsgSpecJSONResponse(
                 content=presentation_documents,
                 status_code=200,
+            )
+            
+        except (
+            DatabaseException,
+        ) as e:
+            # Формируем сообщение в случае доменной ошибки
+            result: str = "Ошибка запроса, попробуйте позже"
+            # Формиурем ответ
+            response: MsgSpecJSONResponse = MsgSpecJSONResponse(
+                content=result,
+                status_code=500,
             )
 
         except Exception:
