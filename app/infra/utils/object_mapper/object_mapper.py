@@ -10,7 +10,6 @@ TT = TypeVar("TT", bound=Struct)
 
 
 class ObjectMapper:
-    
     """
     Универсальный маппер между:
     - обычными dataclass-доменными объектами,
@@ -57,7 +56,7 @@ class ObjectMapper:
         allowed_keys = obj_class.__annotations__.keys()
         # msgspec не принимает лишние поля - отсекаем их
         filtered_dict = {
-            k: v for k, v in obj_raw.items() 
+            k: v for k, v in obj_raw.items()
             if k in allowed_keys
         }
         # Возвращаем результат

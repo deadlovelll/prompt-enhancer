@@ -1,13 +1,13 @@
 from application.answers.services.result_ranker import ResultRanker
 from domain.document.model.model import DocumentChunk
-from domain.shared.services import TopKSelector, ResultSorter
 from domain.document.services import (
-    FinalScoreCalculator,
     DocumentMerger,
+    FinalScoreCalculator,
     RRFFuser,
     SignalNormalizer,
     VectorDistanceSimilarity,
 )
+from domain.shared.services import ResultSorter, TopKSelector
 
 
 class Aggregator:
@@ -23,13 +23,13 @@ class Aggregator:
     # Слоты для экономии памяти
     __slots__ = (
         '_document_merger',
+        '_final_score_calculator',
+        '_result_ranker',
+        '_result_sorter',
         '_rrf_fuser',
         '_signal_normalizer',
-        '_result_ranker',
-        '_vector_distance_similarity',
         '_top_k_selector',
-        '_final_score_calculator',
-        '_result_sorter'
+        '_vector_distance_similarity',
     )
 
     def __init__(
@@ -43,7 +43,7 @@ class Aggregator:
         final_score_calculator: FinalScoreCalculator,
         result_sorter: ResultSorter,
     ) -> None:
-        
+
         # Кросс-энкодер для ранжирования результатов
         # векторного поиска
         self._result_ranker: ResultRanker = result_ranker
@@ -103,7 +103,6 @@ class Aggregator:
             отсортированных по total_score.
 
         """
-        
         # Объединяем текстовые и векторные документы в один список
         all_chunks: list[DocumentChunk] = self._document_merger.merge(
             text_documents,
@@ -111,17 +110,17 @@ class Aggregator:
         )
         # Преобразуем векторное расстояние в меру похожести
         self._vector_distance_similarity.retrieve(all_chunks)
-        # Нормализуем все сигналы (BM25, векторные) 
+        # Нормализуем все сигналы (BM25, векторные)
         # для корректного объединения
         self._signal_normalizer.normalize(all_chunks)
         # Объединяем сигналы с помощью RRF-фьюзинга
         self._rrf_fuser.fuse(all_chunks)
         # Выбираем топ-K документов
         chunks: list[DocumentChunk] = self._top_k_selector.select(
-            all_chunks, 
+            all_chunks,
             5,
         )
-        # Переранжируем все документы с учётом 
+        # Переранжируем все документы с учётом
         # дополнительного ранжирования
         self._result_ranker.rank(chunks, query)
         # Вычисляем итоговый score для выбранных документов

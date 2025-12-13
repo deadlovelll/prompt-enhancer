@@ -2,13 +2,13 @@ from psycopg.rows import DictRow
 
 from domain.document.model.model import DocumentChunk
 from infra.db.vector.client import VectorDbClient
-from infra.utils.object_mapper import ObjectMapper
 from infra.db.vector.repository.document.query import ListDocumentsQuery
+from infra.utils.object_mapper import ObjectMapper
 
 
 class VectorDocumentRepository:
 
-    __slots__ = ('_client', '_object_mapper', '_list_query')
+    __slots__ = ('_client', '_list_query', '_object_mapper')
 
     def __init__(
         self,
@@ -25,7 +25,7 @@ class VectorDocumentRepository:
         self,
         vectors: list[list[float]],
     ) -> list[DocumentChunk]:
-        
+
         query: str = self._list_query.get(vectors)
         rows: list[DictRow] = await self._client.search(query)
         domain_documents: list[DocumentChunk] = []
@@ -39,7 +39,7 @@ class VectorDocumentRepository:
                 "vec_rank": rank,
             }
             domain_document: DocumentChunk = self._object_mapper.map_from_raw(
-                raw_dict, 
+                raw_dict,
                 DocumentChunk,
             )
             domain_documents.append(domain_document)

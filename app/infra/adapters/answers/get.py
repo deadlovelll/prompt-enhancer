@@ -1,14 +1,14 @@
 from fastapi_msgspec.responses import MsgSpecJSONResponse
 
-from application.answers.use_cases import GetAnswerUseCase
 from application.answers.dto import GetDocumentDTO
+from application.answers.use_cases import GetAnswerUseCase
 from domain.document.model import DocumentChunk
 from infra.utils import ObjectMapper
 
 
 class GetAnswerAdapter:
 
-    __slots__ = ('_use_case', '_object_mapper')
+    __slots__ = ('_object_mapper', '_use_case')
 
     def __init__(
         self,
@@ -39,11 +39,11 @@ class GetAnswerAdapter:
             )
             # Добавляем обьект презентации в список
             presentation_documents.append(presentation_document)
-        
+
         # Генерирум ответ
         response: MsgSpecJSONResponse = MsgSpecJSONResponse(
-            content=presentation_documents, 
-            status_code=200
+            content=presentation_documents,
+            status_code=200,
         )
 
     # except Exception as e:
@@ -51,7 +51,7 @@ class GetAnswerAdapter:
     #     result: str = "Что то произошло не так при исполнении запроса"
     #     # Формиурем ответ
     #     response: MsgSpecJSONResponse = MsgSpecJSONResponse(
-    #         content=result, 
+    #         content=result,
     #         status_code=500,
     #     )
 

@@ -2,7 +2,7 @@ from domain.document.model import DocumentChunk
 
 
 class FinalScoreCalculator:
-    
+
     def calculate(
         self,
         chunks: list[DocumentChunk],
@@ -10,7 +10,7 @@ class FinalScoreCalculator:
         w_fused=0.2,
         w_bm25=0.1,
     ) -> None:
-        
+
         for c in chunks:
             c.final_score = (
                 w_ce * (c.ce_score or 0.0)

@@ -1,8 +1,8 @@
+from pgvector.psycopg import register_vector_async
 from psycopg.rows import DictRow
 from psycopg_pool import AsyncConnectionPool
 
 from config.settings import settings
-from pgvector.psycopg import register_vector_async
 
 
 class VectorDbClient:
@@ -20,7 +20,7 @@ class VectorDbClient:
         """
         async def configure(conn):
             await register_vector_async(conn)
-            
+
         self.pool = AsyncConnectionPool(
             self.dsn,
             max_size=self.pool_size,
@@ -39,7 +39,7 @@ class VectorDbClient:
         id_: int,
         vec: list[float],
     ) -> None:
-        
+
         async with self.pool.connection() as conn:
             async with conn.cursor() as cur:
                 await cur.execute(
@@ -63,7 +63,7 @@ class VectorDbClient:
         table: str,
         id_: int,
     ) -> Row:
-        
+
         async with self.pool.connection() as conn:
             async with conn.cursor() as cur:
                 await cur.execute(

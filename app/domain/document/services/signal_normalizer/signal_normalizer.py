@@ -1,5 +1,5 @@
-import statistics
 import math
+import statistics
 
 from domain.document.model import DocumentChunk
 
@@ -8,13 +8,13 @@ class SignalNormalizer:
 
     def normalize(self, chunks: list[DocumentChunk]) -> None:
         bm25_vals = [
-            c.bm25_score for c 
-            in chunks if c.bm25_score 
+            c.bm25_score for c
+            in chunks if c.bm25_score
             is not None
         ]
         vec_vals = [
-            c.vec_similarity for c 
-            in chunks if c.vec_similarity 
+            c.vec_similarity for c
+            in chunks if c.vec_similarity
             is not None
         ]
 
@@ -29,7 +29,7 @@ class SignalNormalizer:
             if c.vec_similarity is not None:
                 c.vec_norm = vec_norm[j]
                 j += 1
-                
+
     def _zscore_sigmoid(self, values: list[float]) -> list[float]:
         mean = statistics.mean(values)
         std = statistics.stdev(values) if len(values) > 1 else 1.0

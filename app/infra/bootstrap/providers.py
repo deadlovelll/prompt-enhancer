@@ -1,34 +1,38 @@
-from typing import AsyncGenerator
+from collections.abc import AsyncGenerator
 
 from dishka import (
     Provider,
     Scope,
-    provide_all,
     provide,
+    provide_all,
 )
 
 from application.answers.services import (
     Aggregator,
+    ResultRanker,
     TextSearcher,
     VectorSearcher,
-    ResultRanker,
 )
 from application.answers.use_cases import GetAnswerUseCase
 from domain.document.services import (
     DocumentMerger,
+    FinalScoreCalculator,
     RRFFuser,
     SignalNormalizer,
     VectorDistanceSimilarity,
-    FinalScoreCalculator,
+)
+from domain.shared.services import (
+    ResultSorter,
+    TopKSelector,
 )
 from infra.adapters.answers import GetAnswerAdapter
 from infra.db.text.client import TextDbClient
 from infra.db.text.repository.document import TextDocumentRepository
 from infra.db.text.repository.document.query import SearchQueryBuilder
 from infra.db.vector.client import VectorDbClient
-from infra.db.vector.repository.document.query import ListDocumentsQuery
 from infra.db.vector.repository.document import VectorDocumentRepository
-from infra.utils import CrossEncoder, TextTokenizer, Vectorizer, ObjectMapper
+from infra.db.vector.repository.document.query import ListDocumentsQuery
+from infra.utils import CrossEncoder, ObjectMapper, TextTokenizer, Vectorizer
 
 
 # Адаптеры - живут в рамках запроса
@@ -57,6 +61,8 @@ class DomainModuleProvider(Provider):
         VectorDistanceSimilarity,
         DocumentMerger,
         FinalScoreCalculator,
+        TopKSelector,
+        ResultSorter,
     )
 
 
@@ -83,9 +89,9 @@ class InfraModulesProvider(Provider):
         ObjectMapper,
         ListDocumentsQuery,
     )
-    
 
-# Зависимость клиента векторной бд 
+
+# Зависимость клиента векторной бд
 # - должен быть синглтон
 class VectorDbProvider(Provider):
     @provide(scope=Scope.APP)
@@ -93,6 +99,7 @@ class VectorDbProvider(Provider):
         client = VectorDbClient()
         await client.startup()
         yield client
+
 
 # Зависимости инфраструктурного слоя
 # - синглтоны

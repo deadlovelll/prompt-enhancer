@@ -1,11 +1,11 @@
 from .aggregator import Aggregator
-from .text_searcher import TextSearcher
 from .result_ranker import ResultRanker
+from .text_searcher import TextSearcher
 from .vector_searcher import VectorSearcher
 
 __all__ = [
     'Aggregator',
-    'TextSearcher',
     'ResultRanker',
+    'TextSearcher',
     'VectorSearcher',
 ]

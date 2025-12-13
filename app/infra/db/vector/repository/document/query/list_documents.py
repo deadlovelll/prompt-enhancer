@@ -1,8 +1,8 @@
 class ListDocumentsQuery:
-    
+
     def get(self, vectors: list[list[float]]) -> str:
         values_sql: str = ",".join(
-            f"('[{','.join(map(str, vec))}]'::vector)" 
+            f"('[{','.join(map(str, vec))}]'::vector)"
             for vec in vectors
         )
         sql: str = f"""
@@ -20,5 +20,5 @@ class ListDocumentsQuery:
         ORDER BY distance
         LIMIT 5
         """
-        
+
         return sql

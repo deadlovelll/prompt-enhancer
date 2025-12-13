@@ -37,10 +37,10 @@ class TestListDocumentsQuery(unittest.TestCase):
         self.assertIn("('[5,6]'::vector)", sql)
 
         self.assertIn(
-            "('[1,2]'::vector),('[3,4]'::vector),('[5,6]'::vector)", 
-            sql.replace(" ", "")
+            "('[1,2]'::vector),('[3,4]'::vector),('[5,6]'::vector)",
+            sql.replace(" ", ""),
         )
 
     def test_raises_on_none(self):
         with self.assertRaises(TypeError):
-            self.q.get(None)  
+            self.q.get(None)

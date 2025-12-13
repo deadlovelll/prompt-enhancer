@@ -14,7 +14,7 @@ from infra.bootstrap.providers import (
 
 
 def create_container() -> AsyncContainer:
-    # Регистрируем всех провайдеров для 
+    # Регистрируем всех провайдеров для
     # корректной инициализации di
     return make_async_container(
         FastapiProvider(),

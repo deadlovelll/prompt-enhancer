@@ -1,12 +1,11 @@
 from .cross_encoder import CrossEncoder
+from .object_mapper import ObjectMapper
 from .tokenizer import TextTokenizer
 from .vectorizer import Vectorizer
-from .object_mapper import ObjectMapper
-
 
 __all__ = [
     "CrossEncoder",
+    "ObjectMapper",
     "TextTokenizer",
     "Vectorizer",
-    "ObjectMapper",
 ]

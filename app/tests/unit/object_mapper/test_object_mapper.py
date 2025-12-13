@@ -1,5 +1,6 @@
 import unittest
 from dataclasses import dataclass
+
 from msgspec.structs import Struct
 
 from infra.utils import ObjectMapper
@@ -53,4 +54,4 @@ class TestObjectMapper(unittest.TestCase):
         self.assertIsInstance(result, DomainWithOptional)
         self.assertEqual(result.id, 3)
         self.assertEqual(result.name, "Bob")
-        self.assertEqual(result.email, None)  
+        self.assertEqual(result.email, None)
