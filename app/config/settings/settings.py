@@ -12,6 +12,8 @@ class Settings(BaseSettings):
 
     # Данные для базы pgvector
     PGVECTOR_DSN: str = "postgresql://postgres:postgres@localhost:5432/app"
+    
+    MODE: str = "DEV"
 
 
 settings: Settings = Settings()
