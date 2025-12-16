@@ -2,15 +2,16 @@ import asyncio
 from asyncio import AbstractEventLoop
 from concurrent.futures import InterpreterPoolExecutor
 
-from fastapi import UploadFile
 from extractous import Extractor
+
+from domain.document.model import Document
 
 
 class Parser:
     """
     Класс для парсинга документов с использованием Extractous.
 
-    Позволяет обрабатывать файлы, переданные через FastAPI UploadFile, 
+    Позволяет обрабатывать файлы, переданные через эндпоинт, 
     в отдельном интерпретаторе (процессе) для неблокирующего выполнения.
     """
     
@@ -31,7 +32,7 @@ class Parser:
         
     async def parse(
         self,
-        file: UploadFile, 
+        document: Document, 
     ) -> str:
         """
         Асинхронно парсит документ, переданный через UploadFile.
@@ -41,13 +42,13 @@ class Parser:
         основной event loop.
 
         Args:
-            file (UploadFile): Загружаемый файл из FastAPI эндпоинта.
+            file (Document): Загружаемый файл.
 
         Returns:
             str: Извлечённый текст документа.
         """
         # Получаем байты файла
-        file_bytes: bytes = await file.read()
+        file_bytes: bytes = document.content
         # Получаем текущий эвент-луп
         loop: AbstractEventLoop = asyncio.get_running_loop()
         # Создаем пул субинтепритаторов
