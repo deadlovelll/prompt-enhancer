@@ -29,12 +29,13 @@ class CreateDocumentAdapter:
         self._use_case: CreateDocumentUseCase = use_case
         self._file_mapper: FileMapper = file_mapper
 
-    async def get_answer(
+    async def create_document(
         self,
         file: UploadFile,
     ) -> MsgSpecJSONResponse:
         
         try:
+            # Мапим техническую модель в доменную
             document: Document = await self._file_mapper.map(file)
             # Получаем релевантные документы
             await self._use_case.execute(document)
