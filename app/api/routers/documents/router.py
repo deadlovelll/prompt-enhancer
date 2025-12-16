@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Response, UploadFile
+from fastapi_msgspec.responses import MsgSpecJSONResponse
 from dishka.integrations.fastapi import (
     FromDishka,
     inject,
@@ -7,6 +8,7 @@ from dishka.integrations.fastapi import (
 from api.routers.base.router import BaseRouter
 from core.engine.class_route import route
 from core.engine.route_meta import RouterMeta
+from infra.adapters.documents import CreateDocumentAdapter
 
 
 class DocumentsRouter(
@@ -33,10 +35,11 @@ class DocumentsRouter(
     @inject
     async def create(
         self,
-        file: UploadFile
-    ) -> Response:
+        file: UploadFile,
+        adapter: FromDishka[CreateDocumentAdapter],
+    ) -> MsgSpecJSONResponse:
 
-        return Response()
+        return await adapter.create_document(file)
 
     @route(
         path='/{id}/',
@@ -44,6 +47,6 @@ class DocumentsRouter(
     )
     async def update(
         self,
-    ) -> Response:
+    ) -> MsgSpecJSONResponse:
 
-        return Response()@
+        return MsgSpecJSONResponse(content="mock")
