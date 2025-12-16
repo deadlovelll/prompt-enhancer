@@ -2,7 +2,7 @@ from fastapi_msgspec.responses import MsgSpecJSONResponse
 
 from application.answers.dto import GetDocumentDTO
 from application.answers.use_cases import GetAnswerUseCase
-from domain.document.model import DocumentChunk
+from domain.document_chunk.model import DocumentChunk
 from domain.shared.exceptions import DatabaseException
 from infra.utils import ObjectMapper
 

@@ -1,0 +1,68 @@
+from fastapi_msgspec.responses import MsgSpecJSONResponse
+from fastapi import UploadFile
+
+from application.documents.use_cases import CreateDocumentUseCase
+from domain.document.model import Document
+from domain.shared.exceptions import DatabaseException
+from infra.utils import FileMapper
+
+
+class CreateDocumentAdapter:
+
+    __slots__ = ('_file_mapper', '_use_case')
+
+    def __init__(
+        self,
+        use_case: CreateDocumentUseCase,
+        file_mapper: FileMapper,
+    ) -> None:
+        """
+        Инициализирует адаптер получения ответа.
+
+        Args:
+            use_case (CreateDocumentUseCase): Use case для создания 
+            документа в системе.
+            file_mapper (fileMapper): Маппер для преобразования
+            файла в доменную модель.
+
+        """
+        self._use_case: CreateDocumentUseCase = use_case
+        self._file_mapper: FileMapper = file_mapper
+
+    async def get_answer(
+        self,
+        file: UploadFile,
+    ) -> MsgSpecJSONResponse:
+        
+        try:
+            document: Document = await self._file_mapper.map(file)
+            # Получаем релевантные документы
+            await self._use_case.execute(document)
+            # Формируем сообщение о успешной загрузке
+            result: str = "Документ успешно загружен"
+            # Генерирум ответ
+            response: MsgSpecJSONResponse = MsgSpecJSONResponse(
+                content=result,
+                status_code=200,
+            )
+
+        except DatabaseException:
+            # Формируем сообщение в случае доменной ошибки
+            result: str = "Ошибка запроса, попробуйте позже"
+            # Формиурем ответ
+            response: MsgSpecJSONResponse = MsgSpecJSONResponse(
+                content=result,
+                status_code=500,
+            )
+
+        except Exception:
+            # Формируем сообщение в случае неожиданной ошибки
+            result: str = "Что то произошло не так при исполнении запроса"
+            # Формиурем ответ
+            response: MsgSpecJSONResponse = MsgSpecJSONResponse(
+                content=result,
+                status_code=500,
+            )
+
+        # Возвращаем ответ
+        return response
