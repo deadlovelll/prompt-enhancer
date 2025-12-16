@@ -10,7 +10,7 @@ from elasticsearch import (
     RequestError,
 )
 
-from domain.document.model.model import DocumentChunk
+from domain.document_chunk.model.model import DocumentChunk
 from domain.shared.exceptions import DatabaseException
 from infra.db.text.client import TextDbClient
 from infra.db.text.repository.document.query import (

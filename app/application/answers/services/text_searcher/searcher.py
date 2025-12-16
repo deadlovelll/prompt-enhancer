@@ -1,6 +1,6 @@
 import deal
 
-from domain.document.model.model import DocumentChunk
+from domain.document_chunk.model.model import DocumentChunk
 from domain.shared.exceptions import DatabaseException
 from infra.db.text.repository.document import TextDocumentRepository
 

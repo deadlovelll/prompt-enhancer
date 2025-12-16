@@ -1,6 +1,6 @@
 import asyncio
 
-from domain.document.model.model import DocumentChunk
+from domain.document_chunk.model.model import DocumentChunk
 from infra.db.vector.repository.document import VectorDocumentRepository
 from infra.utils.vectorizer import Vectorizer
 

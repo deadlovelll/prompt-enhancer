@@ -14,7 +14,8 @@ from application.answers.services import (
     VectorSearcher,
 )
 from application.answers.use_cases import GetAnswerUseCase
-from domain.document.services import (
+from application.documents.use_cases import CreateDocumentUseCase
+from domain.document_chunk.services import (
     DocumentMerger,
     FinalScoreCalculator,
     RRFFuser,
@@ -26,13 +27,21 @@ from domain.shared.services import (
     TopKSelector,
 )
 from infra.adapters.answers import GetAnswerAdapter
+from infra.adapters.documents import CreateDocumentAdapter
 from infra.db.text.client import TextDbClient
 from infra.db.text.repository.document import TextDocumentRepository
 from infra.db.text.repository.document.query import SearchQueryBuilder
 from infra.db.vector.client import VectorDbClient
 from infra.db.vector.repository.document import VectorDocumentRepository
 from infra.db.vector.repository.document.query import ListDocumentsQuery
-from infra.utils import CrossEncoder, ObjectMapper, TextTokenizer, Vectorizer
+from infra.utils import (
+    CrossEncoder, 
+    ObjectMapper, 
+    TextTokenizer, 
+    Vectorizer,
+    FileMapper,
+    Parser,
+)
 
 
 # Адаптеры - живут в рамках запроса
@@ -40,6 +49,7 @@ class AdapterProvider(Provider):
     scope = Scope.REQUEST
     adapters = provide_all(
         GetAnswerAdapter,
+        CreateDocumentAdapter,
     )
 
 
@@ -48,6 +58,7 @@ class UseCaseProvider(Provider):
     scope = Scope.REQUEST
     use_cases = provide_all(
         GetAnswerUseCase,
+        CreateDocumentUseCase,
     )
 
 
@@ -88,6 +99,8 @@ class InfraModulesProvider(Provider):
         SearchQueryBuilder,
         ObjectMapper,
         ListDocumentsQuery,
+        FileMapper,
+        Parser,
     )
 
 

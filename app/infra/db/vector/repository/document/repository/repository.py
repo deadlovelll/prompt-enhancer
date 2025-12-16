@@ -1,6 +1,6 @@
 from psycopg.rows import DictRow
 
-from domain.document.model.model import DocumentChunk
+from domain.document_chunk.model.model import DocumentChunk
 from infra.db.vector.client import VectorDbClient
 from infra.db.vector.repository.document.query import ListDocumentsQuery
 from infra.utils.object_mapper import ObjectMapper

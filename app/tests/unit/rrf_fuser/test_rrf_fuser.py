@@ -1,7 +1,7 @@
 import unittest
 
-from domain.document.model import DocumentChunk
-from domain.document.services import RRFFuser
+from domain.document_chunk.model import DocumentChunk
+from domain.document_chunk.services import RRFFuser
 
 
 class TestRRFFuser(unittest.TestCase):

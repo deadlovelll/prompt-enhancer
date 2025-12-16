@@ -1,6 +1,6 @@
 import unittest
 
-from domain.document.model.model import DocumentChunk
+from domain.document_chunk.model.model import DocumentChunk
 from infra.utils.cross_encoder import CrossEncoder
 
 

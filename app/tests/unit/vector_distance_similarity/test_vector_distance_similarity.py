@@ -1,7 +1,7 @@
 import unittest
 
-from domain.document.model import DocumentChunk
-from domain.document.services import VectorDistanceSimilarity
+from domain.document_chunk.model import DocumentChunk
+from domain.document_chunk.services import VectorDistanceSimilarity
 
 
 class TestVectorDistanceSimilarity(unittest.TestCase):

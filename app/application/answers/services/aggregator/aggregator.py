@@ -1,6 +1,6 @@
 from application.answers.services.result_ranker import ResultRanker
-from domain.document.model.model import DocumentChunk
-from domain.document.services import (
+from domain.document_chunk.model.model import DocumentChunk
+from domain.document_chunk.services import (
     DocumentMerger,
     FinalScoreCalculator,
     RRFFuser,

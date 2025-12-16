@@ -1,4 +1,4 @@
-from domain.document.model import DocumentChunk
+from domain.document_chunk.model import DocumentChunk
 
 
 class ResultSorter:
