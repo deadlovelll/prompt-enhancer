@@ -1,4 +1,8 @@
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Response, UploadFile
+from dishka.integrations.fastapi import (
+    FromDishka,
+    inject,
+)
 
 from api.routers.base.router import BaseRouter
 from core.engine.class_route import route
@@ -26,8 +30,10 @@ class DocumentsRouter(
         path='/',
         methods=['POST'],
     )
+    @inject
     async def create(
         self,
+        file: UploadFile
     ) -> Response:
 
         return Response()
@@ -40,4 +46,4 @@ class DocumentsRouter(
         self,
     ) -> Response:
 
-        return Response()
+        return Response()@
