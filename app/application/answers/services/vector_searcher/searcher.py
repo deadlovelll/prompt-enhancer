@@ -2,7 +2,7 @@ import asyncio
 
 from domain.document_chunk.model.model import DocumentChunk
 from infra.db.vector.repository.document import VectorDocumentRepository
-from infra.utils.vectorizer import Vectorizer
+from infra.utils.query_vectorizer import Vectorizer
 
 
 class VectorSearcher:
