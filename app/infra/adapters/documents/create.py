@@ -56,7 +56,7 @@ class CreateDocumentAdapter:
                 status_code=500,
             )
 
-        except Exception:
+        except Exception as e:
             # Формируем сообщение в случае неожиданной ошибки
             result: str = "Что то произошло не так при исполнении запроса"
             # Формиурем ответ

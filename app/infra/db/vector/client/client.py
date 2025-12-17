@@ -33,18 +33,25 @@ class VectorDbClient:
         if self.pool:
             await self.pool.close()
 
-    async def insert_vector(
+    async def create(
         self,
-        table: str,
-        id_: int,
-        vec: list[float],
+        query: str,
+        document_id: int,
+        chunk_id: str,
+        chunk_text: str,
+        vectors: list[list[float]],
     ) -> None:
 
         async with self.pool.connection() as conn:
             async with conn.cursor() as cur:
                 await cur.execute(
-                    f"INSERT INTO {table} (id, embedding) VALUES (%s, %s)",
-                    (id_, vec),
+                    query,
+                    (
+                        document_id,
+                        chunk_id,
+                        chunk_text,
+                        vectors,
+                    )
                 )
 
     async def search(
