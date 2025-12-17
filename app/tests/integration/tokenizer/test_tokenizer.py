@@ -1,6 +1,6 @@
 import unittest
 
-from infra.utils.tokenizer import TextTokenizer
+from infra.utils.word_tokenizer import TextTokenizer
 
 
 class TestTokenizer(unittest.TestCase):
