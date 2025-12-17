@@ -16,6 +16,7 @@ dependencies = [
     "fastapi-msgspec>=0.1.0",
     "fasttext>=0.9.3",
     "gunicorn>=23.0.0",
+    "hnswlib>=0.8.0",
     "numpy>=2.3.5",
     "pgvector>=0.4.2",
     "psycopg>=3.3.2",

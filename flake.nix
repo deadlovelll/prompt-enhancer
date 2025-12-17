@@ -11,7 +11,7 @@
     flake-utils.lib.eachDefaultSystem (system:
       let
         pkgs = import nixpkgs { inherit system; };
-        python = pkgs.python313;
+        python = pkgs.python314;
       in
       {
         devShell = pkgs.mkShell {
