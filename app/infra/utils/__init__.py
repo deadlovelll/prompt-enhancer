@@ -1,9 +1,12 @@
 from .cross_encoder import CrossEncoder
 from .object_mapper import ObjectMapper
-from .tokenizer import TextTokenizer
+from .word_tokenizer import TextTokenizer
 from .vectorizer import Vectorizer
 from .parser import Parser
 from .file_mapper import FileMapper
+from .sentence_chunker import SentenceChunker
+from .sentence_embedder import SentenceEmbedder
+from .sentence_segmenter import SentenceSegmenter
 
 
 __all__ = [
@@ -13,4 +16,7 @@ __all__ = [
     "Vectorizer",
     "Parser",
     "FileMapper",
+    "SentenceChunker",
+    "SentenceEmbedder",
+    "SentenceSegmenter"
 ]

@@ -1,7 +1,3 @@
-import asyncio
-from asyncio import AbstractEventLoop
-from concurrent.futures import InterpreterPoolExecutor
-
 from extractous import Extractor
 
 from domain.document.model import Document
@@ -49,18 +45,8 @@ class Parser:
         """
         # Получаем байты файла
         file_bytes: bytes = document.content
-        # Получаем текущий эвент-луп
-        loop: AbstractEventLoop = asyncio.get_running_loop()
-        # Создаем пул субинтепритаторов
-        executor: InterpreterPoolExecutor = InterpreterPoolExecutor(
-            max_workers=1,
-        )
         # Получаем содержимое документа
-        content: str = await loop.run_in_executor(
-            executor,
-            self._process_file,
-            file_bytes,
-        )
+        content: str = self._process_file(file_bytes)
         # Возвращаем результат
         return content
         
@@ -78,9 +64,10 @@ class Parser:
         Returns:
             str: Извлечённый текст из документа.
         """
+        extractor: Extractor = Extractor()
         # Кастим байты в bytearray
         buffer = bytearray(file_bytes)
         # Производим парсинг документа
-        content, metadata = self._extractor.extract_bytes_to_string(buffer)
+        content, metadata = extractor.extract_bytes_to_string(buffer)
         # Возвращаем результат
         return content
