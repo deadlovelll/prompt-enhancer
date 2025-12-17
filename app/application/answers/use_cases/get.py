@@ -5,7 +5,7 @@ from application.answers.services.text_searcher import TextSearcher
 from application.answers.services.vector_searcher import VectorSearcher
 from domain.document_chunk.model.model import DocumentChunk
 from domain.shared.exceptions import DatabaseException
-from infra.utils.tokenizer import TextTokenizer
+from infra.utils.word_tokenizer import TextTokenizer
 
 
 class GetAnswerUseCase:

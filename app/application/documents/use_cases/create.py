@@ -1,5 +1,6 @@
 from domain.document.model import Document
-from infra.utils import Parser, TextTokenizer
+from domain.shared.services import SentenceTokenizer
+from infra.utils import Parser
 
 
 class CreateDocumentUseCase:
@@ -9,11 +10,11 @@ class CreateDocumentUseCase:
     def __init__(
         self,
         parser: Parser,
-        tokenizer: TextTokenizer,
+        tokenizer: SentenceTokenizer,
     ) -> None:
         
         self._parser: Parser = parser
-        self._tokenizer: TextTokenizer = tokenizer
+        self._tokenizer: SentenceTokenizer = tokenizer
         
     async def execute(self, document: Document) -> None:
         content: str  = await self._parser.parse(document)
