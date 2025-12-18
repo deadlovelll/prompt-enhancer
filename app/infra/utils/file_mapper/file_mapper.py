@@ -18,10 +18,12 @@ class FileMapper:
     async def map(
         self, 
         file: UploadFile,
+        file_id: int,
     ) -> Document:
         
         upload_file: bytes = await file.read()
-        raw_document: dict[str, str | bytes | None] = {
+        raw_document: dict[str, int | str | bytes | None] = {
+            "id": file_id,
             "name": file.filename,
             "content": upload_file,
             "content_type": file.content_type,

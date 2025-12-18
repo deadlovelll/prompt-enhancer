@@ -32,47 +32,49 @@ class CreateDocumentAdapter:
     async def create_document(
         self,
         file: UploadFile,
+        file_id: int,
     ) -> MsgSpecJSONResponse:
         
-        try:
-            # Мапим техническую модель в доменную
-            document: Document = await self._file_mapper.map(file)
-            # Получаем релевантные документы
-            await self._use_case.execute(document)
-            # Формируем сообщение о успешной загрузке
-            result: str = "Документ успешно загружен"
-            # Генерирум ответ
-            response: MsgSpecJSONResponse = MsgSpecJSONResponse(
-                content=result,
-                status_code=200,
-            )
+        # try:
+        # Мапим техническую модель в доменную
+        document: Document = await self._file_mapper.map(file, file_id)
+        # Получаем релевантные документы
+        await self._use_case.execute(document)
+        # Формируем сообщение о успешной загрузке
+        result: str = "Документ успешно загружен"
+        # Генерирум ответ
+        response: MsgSpecJSONResponse = MsgSpecJSONResponse(
+            content=result,
+            status_code=200,
+        )
 
-        except DatabaseException:
-            # Формируем сообщение в случае доменной ошибки
-            result: str = "Ошибка запроса, попробуйте позже"
-            # Формиурем ответ
-            response: MsgSpecJSONResponse = MsgSpecJSONResponse(
-                content=result,
-                status_code=500,
-            )
+        # except DatabaseException:
+        #     # Формируем сообщение в случае доменной ошибки
+        #     result: str = "Ошибка запроса, попробуйте позже"
+        #     # Формиурем ответ
+        #     response: MsgSpecJSONResponse = MsgSpecJSONResponse(
+        #         content=result,
+        #         status_code=500,
+        #     )
             
-        except EmptyDocumentException:
-            # Формируем сообщение в случае доменной ошибки
-            result: str = "Пустой документ"
-            # Формиурем ответ
-            response: MsgSpecJSONResponse = MsgSpecJSONResponse(
-                content=result,
-                status_code=400,
-            )
+        # except EmptyDocumentException:
+        #     # Формируем сообщение в случае доменной ошибки
+        #     result: str = "Пустой документ"
+        #     # Формиурем ответ
+        #     response: MsgSpecJSONResponse = MsgSpecJSONResponse(
+        #         content=result,
+        #         status_code=400,
+        #     )
 
-        except Exception as e:
-            # Формируем сообщение в случае неожиданной ошибки
-            result: str = "Что то произошло не так при исполнении запроса"
-            # Формиурем ответ
-            response: MsgSpecJSONResponse = MsgSpecJSONResponse(
-                content=result,
-                status_code=500,
-            )
+        # except Exception as e:
+        #     print(e)
+        #     # Формируем сообщение в случае неожиданной ошибки
+        #     result: str = "Что то произошло не так при исполнении запроса"
+        #     # Формиурем ответ
+        #     response: MsgSpecJSONResponse = MsgSpecJSONResponse(
+        #         content=result,
+        #         status_code=500,
+        #     )
 
         # Возвращаем ответ
         return response

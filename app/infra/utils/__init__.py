@@ -8,6 +8,7 @@ from .sentence_chunker import SentenceChunker
 from .sentence_embedder import SentenceEmbedder
 from .sentence_segmenter import SentenceSegmenter
 from .chunk_vectorizer import ChunkVectorizer
+from .sentence_transformer import SentenceTranformer
 
 
 __all__ = [
@@ -21,4 +22,5 @@ __all__ = [
     "SentenceEmbedder",
     "SentenceSegmenter",
     "ChunkVectorizer",
+    "SentenceTranformer",
 ]
