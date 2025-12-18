@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Response, UploadFile
+from fastapi import APIRouter, UploadFile
 from fastapi_msgspec.responses import MsgSpecJSONResponse
 from dishka.integrations.fastapi import (
     FromDishka,
@@ -29,17 +29,18 @@ class DocumentsRouter(
         )
 
     @route(
-        path='/',
+        path='/{id}/',
         methods=['POST'],
     )
     @inject
     async def create(
         self,
+        file_id: int,
         file: UploadFile,
         adapter: FromDishka[CreateDocumentAdapter],
     ) -> MsgSpecJSONResponse:
 
-        return await adapter.create_document(file)
+        return await adapter.create_document(file, file_id)
 
     @route(
         path='/{id}/',

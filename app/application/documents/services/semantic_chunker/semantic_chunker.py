@@ -22,12 +22,14 @@ class SemanticChunker:
         
     def chunk(self, sentences: list[str]) -> list[tuple[str, str]]:
         embeddings: np.ndarray = self._embedder.embed(sentences)
-        similaraities: np.ndarray = self._chunker.chunk(embeddings)
+        similarities = np.sum(
+            embeddings[:-1] * embeddings[1:], axis=1
+        )
         semantic_chunks: list[tuple[str, str]] = [
             (str(uuid.uuid4()), chunk)
             for chunk in self._segmenter.segment(
                 sentences,
-                similaraities,
+                similarities,
             )
         ]
         return semantic_chunks

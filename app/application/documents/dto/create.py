@@ -1,5 +1,7 @@
+from fastapi import UploadFile
 from msgspec import Struct
 
 
 class CreateDocumentDTO(Struct):
-    file: str
+    file_id: int
+    file: UploadFile
