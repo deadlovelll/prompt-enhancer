@@ -1,6 +1,6 @@
 import unittest
 
-from infra.utils.vectorizer import Vectorizer
+from infra.utils.query_vectorizer import Vectorizer
 
 
 class TestVectorizer(unittest.TestCase):
