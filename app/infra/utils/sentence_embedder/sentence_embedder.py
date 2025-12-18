@@ -17,7 +17,9 @@ class SentenceEmbedder:
         self._sentence_transformer: SentenceTranformer = sentence_transformer
         
     def embed(self, sentences: list[str]) -> np.ndarray:
+        # Размер батча для обработки
         batch_size: int = 64
+        # Получаем векторные эмбеддинги всего текста
         embeddings: np.ndarray = self._sentence_transformer.model.encode(
             sentences, 
             batch_size=batch_size, 
@@ -25,4 +27,5 @@ class SentenceEmbedder:
             show_progress_bar=False, 
             normalize_embeddings=True,
         )
+        # Возвращаем результат
         return embeddings

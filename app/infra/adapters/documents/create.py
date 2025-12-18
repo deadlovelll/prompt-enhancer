@@ -3,7 +3,7 @@ from fastapi import UploadFile
 
 from application.documents.use_cases import CreateDocumentUseCase
 from domain.document.model import Document
-from domain.shared.exceptions import DatabaseException
+from domain.shared.exceptions import DatabaseException, EmptyDocumentException
 from infra.utils import FileMapper
 
 
@@ -54,6 +54,15 @@ class CreateDocumentAdapter:
             response: MsgSpecJSONResponse = MsgSpecJSONResponse(
                 content=result,
                 status_code=500,
+            )
+            
+        except EmptyDocumentException:
+            # Формируем сообщение в случае доменной ошибки
+            result: str = "Пустой документ"
+            # Формиурем ответ
+            response: MsgSpecJSONResponse = MsgSpecJSONResponse(
+                content=result,
+                status_code=400,
             )
 
         except Exception as e:

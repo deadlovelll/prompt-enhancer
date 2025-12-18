@@ -7,6 +7,7 @@ from .file_mapper import FileMapper
 from .sentence_chunker import SentenceChunker
 from .sentence_embedder import SentenceEmbedder
 from .sentence_segmenter import SentenceSegmenter
+from .chunk_vectorizer import ChunkVectorizer
 
 
 __all__ = [
@@ -18,5 +19,6 @@ __all__ = [
     "FileMapper",
     "SentenceChunker",
     "SentenceEmbedder",
-    "SentenceSegmenter"
+    "SentenceSegmenter",
+    "ChunkVectorizer",
 ]

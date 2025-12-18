@@ -1,6 +1,9 @@
+import deal
+
 from extractous import Extractor
 
 from domain.document.model import Document
+from domain.shared.exceptions import EmptyDocumentException
 
 
 class Parser:
@@ -25,7 +28,10 @@ class Parser:
         """
         # Парсер документов
         self._extractor: Extractor = Extractor()
-        
+    
+    @deal.raises(
+        EmptyDocumentException,
+    )
     async def parse(
         self,
         document: Document, 
@@ -50,7 +56,9 @@ class Parser:
         # Возвращаем результат
         return content
         
-    
+    @deal.raises(
+        EmptyDocumentException,
+    )
     def _process_file(self, file_bytes: bytes) -> str:
         """
         Синхронно обрабатывает байты файла через Extractor.
@@ -69,5 +77,7 @@ class Parser:
         buffer = bytearray(file_bytes)
         # Производим парсинг документа
         content, metadata = extractor.extract_bytes_to_string(buffer)
+        if not content:
+            raise EmptyDocumentException()
         # Возвращаем результат
         return content
