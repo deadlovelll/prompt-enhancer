@@ -64,7 +64,9 @@ class TextDocumentRepository:
         self._client: TextDbClient = client
         # Билдер поискового запроса для базы данных
         self._search_query_builder: SearchQueryBuilder = search_query_builder
+        # Создатель данных для записи
         self._action_creator: ActionCreator = action_creator
+        # Логгер
         self._logger: Logger = logger
     
     @deal.raises(
@@ -76,19 +78,47 @@ class TextDocumentRepository:
         document_id: int,
         semantic_chunks: list[tuple[str, str]],
     ) -> None:
-        
+        """
+        Создаёт семантические чанки документа и сохраняет их в базу 
+        данных.
+
+        На основе переданных чанков:
+        - формируются действия для вставки через `_action_creator`,
+        - выполняется bulk-вставка в базу данных через `_client`.
+
+        Args:
+            document_id (int): Идентификатор документа, к которому 
+            относятся чанки.
+            semantic_chunks (list[tuple[str, str]]): Список 
+            семантических чанков в формате `(chunk_id, chunk_text)`.
+
+        Returns:
+            None
+
+        Raises:
+            DatabaseException: В случае ошибки при записи в базу данных.
+            UnexpectedException: В случае неожиданной ошибки при 
+            обработке данных.
+        """
         try:
+            # Обьявляем тип actions
             actions: list[dict[str, str | dict[str, int | str]]]
+            # Получаем действия для базы данных
             actions = self._action_creator.create(document_id, semantic_chunks)
+            # Вставляем данные батчем
             await self._client.bulk_index(actions)
-        
+
+        # В случае ошибки связанной с базой данных
+        # - ререйзим в доменную ошибку
         except TEXT_DATABASE_EXCEPTIONS as e:
             self._logger.error(
                 "Произошла ошибка при записи в базу данных."
                 f"Текст ошибки: {e}"
             )
             raise DatabaseException()
-        
+
+        # Логируем неождианную ошибку,
+        # и ререйзим ее в доменную
         except UnexpectedException as e:
             self._logger.exception(
                 "Произошла неождианная ошибка при записи в базу данных."
@@ -162,6 +192,8 @@ class TextDocumentRepository:
             )
             raise DatabaseException()
         
+        # Логируем неождианную ошибку,
+        # и ререйзим ее в доменную
         except UnexpectedException as e:
             self._logger.exception(
                 "Произошла неождианная ошибка при записи в базу данных."

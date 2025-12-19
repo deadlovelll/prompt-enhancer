@@ -85,42 +85,6 @@ class TextDbClient:
             # Отключает подсчет найденных документов
             track_total_hits=False,
         )
-
-    @deal.raises(
-        *TEXT_DATABASE_EXCEPTIONS
-    )
-    async def index(
-        self,
-        index: str,
-        id: str,
-        doc: dict,
-    ) -> ObjectApiResponse:
-        """
-        Индексация (создание или обновление) документа в 
-        Elasticsearch.
-
-        Args:
-            index (str): Название индекса.
-            id (str): Идентификатор документа.
-            doc (dict): Документ для сохранения.
-
-        Returns:
-            ObjectApiResponse: Результат индексации.
-
-        Raises:
-            BadRequestError, RequestError: Некорректный 
-            документ или запрос.
-            NotFoundError: Индекс не найден.
-            ApiError: Другие ошибки Elasticsearch.
-            ConnectionError, ConnectionTimeout: Ошибки сети.
-            ValueError, TypeError: Ошибки некорректных аргументов.
-
-        """
-        return await self._client.index(
-            index=index,
-            id=id,
-            document=doc,
-        )
         
     @deal.raises(
         *TEXT_DATABASE_EXCEPTIONS
@@ -129,35 +93,36 @@ class TextDbClient:
         self,
         actions: list[dict[str, str | dict[str, int | str]]]
     ) -> tuple[int, Union[int, list[Any]]]:
-        
-        return await async_bulk(self._client, actions)
-
-    @deal.raises(
-        *TEXT_DATABASE_EXCEPTIONS
-    )
-    async def delete(
-        self,
-        index: str,
-        id: str,
-    ) -> ObjectApiResponse:
         """
-        Удаление документа по идентификатору.
+        Массовая индексация документов в Elasticsearch.
+
+        На основе переданных действий:
+        - выполняется bulk-вставка через `async_bulk`,
+        - возвращается количество успешно обработанных документов 
+        и информация о возможных ошибках.
 
         Args:
-            index (str): Название индекса.
-            id (str): Идентификатор документа для удаления.
+            actions (list[dict[str, str | dict[str, int | str]]]): 
+                Список действий для bulk-вставки. Каждый элемент должен 
+                содержать ключи `index`, `id` и `document` (или другие 
+                необходимые поля для операций bulk).
 
         Returns:
-            ObjectApiResponse: Результат удаления.
+            tuple[int, Union[int, list[Any]]]: 
+                Кортеж, где первый элемент — количество успешно 
+                обработанных документов, второй элемент — либо число 
+                ошибок, либо список подробностей по ошибкам.
 
         Raises:
-            NotFoundError: Если документ или индекс не найден.
+            BadRequestError, RequestError: Некорректный документ или 
+            запрос.
+            NotFoundError: Если индекс не найден.
             ApiError: Другие ошибки Elasticsearch.
             ConnectionError, ConnectionTimeout: Ошибки сети.
             ValueError, TypeError: Ошибки некорректных аргументов.
-
         """
-        return await self._client.delete(index=index, id=id)
+        
+        return await async_bulk(self._client, actions)
 
     @deal.raises(
         *TEXT_DATABASE_EXCEPTIONS
