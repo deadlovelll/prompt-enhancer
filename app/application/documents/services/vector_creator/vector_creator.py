@@ -23,22 +23,18 @@ class VectorCreator:
     async def create(
         self,
         document_id: int,
-        chunk_id: str,
-        chunk_content: str,
+        semantic_chunks: list[tuple[str, str]]
     ) -> None:
-
+        
+        # Распаковываем текста чанков
+        text_chunks: list[str] = [chunk[1] for chunk in semantic_chunks]
         # Получаем действующий луп
         loop = asyncio.get_running_loop()
         # Запускаем подсчет векторов в неблокирующем потоке
         vector_list: list[list[float]] = await loop.run_in_executor(
             None,
             self._vectorizer.vectorize,
-            chunk_content,
+            text_chunks,
         )
         # Записываем чанк в базу данных
-        await self._repo.create(
-            document_id,
-            chunk_id,
-            chunk_content,
-            vector_list,
-        )
+        await self._repo.create(document_id, semantic_chunks, vector_list)

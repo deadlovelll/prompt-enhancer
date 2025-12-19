@@ -14,10 +14,14 @@ class ChunkVectorizer:
 
         self._sentence_transformer: SentenceTranformer = sentence_transformer
 
-    def vectorize(self, chunk: str) -> list[list[float]]:
-        chunk_embedding: np.ndarray = self._sentence_transformer.model.encode(
-            chunk,
+    def vectorize(
+        self, 
+        chunks: list[str]
+    ) -> list[list[float]]:
+        
+        chunk_embeddings: np.ndarray = self._sentence_transformer.model.encode(
+            chunks,
             convert_to_numpy=True,
             normalize_embeddings=True,
         )
-        return chunk_embedding.tolist()
+        return chunk_embeddings.tolist()
