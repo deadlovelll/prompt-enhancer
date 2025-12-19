@@ -1,18 +1,48 @@
+import deal
 from psycopg.rows import DictRow
 
 from domain.document_chunk.model.model import DocumentChunk
-from domain.shared.exceptions import DatabaseException
+from domain.shared.exceptions import DatabaseException, UnexpectedException
 from infra.db.vector.client import VectorDbClient
+from infra.logger import Logger
 from infra.db.vector.repository.document.query import (
     CreateDocumentChunkQuery,
     ListDocumentsQuery,
+    TupleCreator,
 )
+from infra.db.vector.repository.document.exceptions import DATABASE_EXCEPTIONS
 from infra.utils.object_mapper import ObjectMapper
 
 
 class VectorDocumentRepository:
+    """
+    Репозиторий для работы с документами в векторной базе данных.
 
-    __slots__ = ("_client", "_create_query", "_list_query", "_object_mapper")
+    Обеспечивает запись семантических чанков документов и 
+    поиск релевантных документов по векторным представлениям.
+
+    Атрибуты:
+        _client (VectorDbClient): Асинхронный клиент для работы с базой.
+        _object_mapper (ObjectMapper): Маппер сырых данных в доменные 
+        объекты.
+        _list_query (ListDocumentsQuery): Генератор запросов для поиска 
+        документов.
+        _create_query (CreateDocumentChunkQuery): Генератор запросов для
+        вставки данных.
+        _tuple_creator (TupleCreator): Преобразует данные в формат, 
+        пригодный для вставки.
+        _logger (Logger): Логгер для записи ошибок и информации.
+    """
+    
+    # Слоты для экономии памяти
+    __slots__ = (
+        "_client", 
+        "_create_query", 
+        "_list_query", 
+        "_object_mapper",
+        "_tuple_creator",
+        "_logger",
+    )
 
     def __init__(
         self,
@@ -20,41 +50,107 @@ class VectorDocumentRepository:
         object_mapper: ObjectMapper,
         list_query: ListDocumentsQuery,
         create_query: CreateDocumentChunkQuery,
+        tuple_creator: TupleCreator,
+        logger: Logger,
     ) -> None:
 
+        # Клиент базы данных
         self._client: VectorDbClient = client
+        # Маппер обьектов
         self._object_mapper: ObjectMapper = object_mapper
+        # Класс для получения поискового запроса
         self._list_query: ListDocumentsQuery = list_query
+        # Класс для получения запроса записи
         self._create_query: CreateDocumentChunkQuery = create_query
+        # Класс для преобразования данных
+        # в требуемый формат для базы
+        self._tuple_creator: TupleCreator = tuple_creator
+        # Модуль логгера
+        self._logger: Logger = logger
 
+    @deal.raises(
+        DatabaseException,
+        UnexpectedException,
+    )
     async def create(
         self,
         document_id: int,
-        chunk_id: str,
-        chunk_text: str,
+        semantic_chunks: list[tuple[str, str]],
         vectors: list[list[float]],
     ) -> None:
+        """
+        Вставляет семантические чанки документа в базу данных.
 
+        Args:
+            document_id (int): Идентификатор документа.
+            semantic_chunks (list[tuple[str, str]]): Список кортежей 
+            (chunk_id, chunk_content).
+            vectors (list[list[float]]): Список векторных представлений 
+            для каждого чанка.
+
+        Raises:
+            DatabaseException: Если возникла ошибка на уровне базы 
+            данных (например, нарушение целостности).
+            UnexpectedException: Если произошла непредвиденная ошибка 
+            при работе с базой.
+        """
+        # Получаем значения кортежей для вставки 
+        # в базу данных
+        values: list[tuple[str, str, str, int]] = self._tuple_creator.create(
+            semantic_chunks, 
+            vectors, 
+            document_id,
+        )
         try:
             # Получаем запрос для записи чанка в базу
             query: str = self._create_query.get()
             # Выполянем запрос
-            await self._client.create(
-                query,
-                document_id,
-                chunk_id,
-                chunk_text,
-                vectors,
+            await self._client.create_batch(query, values)
+
+        # Логируем ошибку, связанные с базой данных,
+        # и ререйзим ее в доменную
+        except DATABASE_EXCEPTIONS as e:
+            self._logger.error(
+                "Произошла ошибка при записи в базу данных."
+                f"Текст ошибки: {e}"
             )
-
-        except Exception:
             raise DatabaseException()
+        
+        # Логируем неождианную ошибку,
+        # и ререйзим ее в доменную
+        except Exception as e:
+            self._logger.exception(
+                "Произошла неождианная ошибка при записи в базу данных."
+                f"Текст ошибки: {e}"
+            )
+            raise UnexpectedException()
 
+    @deal.raises(
+        DatabaseException,
+        UnexpectedException,
+    )
     async def get(
         self,
         vectors: list[list[float]],
     ) -> list[DocumentChunk]:
+        """
+        Находит релевантные документные чанки по векторным 
+        представлениям.
 
+        Args:
+            vectors (list[list[float]]): Список векторов для поиска 
+            релевантных документов.
+
+        Returns:
+            list[DocumentChunk]: Список доменных объектов DocumentChunk, 
+            упорядоченных по релевантности (vec_rank).
+
+        Raises:
+            DatabaseException: Если возникла ошибка на уровне базы 
+            данных при поиске.
+            UnexpectedException: Если произошла непредвиденная ошибка 
+            при работе с базой.
+        """
         try:
             # Получаем запрос для получение релевантных чанков
             query: str = self._list_query.get(vectors)
@@ -86,5 +182,20 @@ class VectorDocumentRepository:
             # Возвращаем результат
             return domain_documents
 
-        except Exception:
+        # Логируем ошибку, связанные с базой данных,
+        # и ререйзим ее в доменную
+        except DATABASE_EXCEPTIONS as e:
+            self._logger.error(
+                "Произошла ошибка при чтении из базы данных."
+                f"Текст ошибки: {e}"
+            )
             raise DatabaseException()
+        
+        # Логируем неождианную ошибку,
+        # и ререйзим ее в доменную
+        except Exception as e:
+            self._logger.exception(
+                "Произошла неождианная ошибка при чтении из базы данных."
+                f"Текст ошибки: {e}"
+            )
+            raise UnexpectedException()
