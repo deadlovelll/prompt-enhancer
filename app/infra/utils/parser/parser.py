@@ -1,5 +1,6 @@
-import deal
 import re
+
+import deal
 from extractous import Extractor
 
 from domain.document.model import Document
@@ -16,7 +17,7 @@ class Parser:
 
     # Слоты для экономии памяти
     __slots__ = ("_extractor")
-    
+
     _NEWLINES_RE = re.compile(r"[\r\n\t]+")
     _MULTISPACE_RE = re.compile(r"\s{2,}")
 

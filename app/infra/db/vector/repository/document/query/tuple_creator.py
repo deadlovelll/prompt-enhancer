@@ -6,11 +6,11 @@ class TupleCreator:
     Объединяет идентификатор чанка, текст, эмбеддинг и идентификатор 
     документа в единый формат.
     """
-    
+
     def create(
-        self, 
-        semantic_chunks: list[tuple[str, str]], 
-        embeddings: list[list[float]], 
+        self,
+        semantic_chunks: list[tuple[str, str]],
+        embeddings: list[list[float]],
         document_id: int,
     ) -> list[tuple[str, str, str, int]]:
         """
@@ -41,10 +41,10 @@ class TupleCreator:
                 # Эмбеддинг в виде строки
                 f"[{','.join(map(str, emb))}]",
                 # Идентификатор документа
-                document_id
+                document_id,
             )
             for (chunk_id, content), emb in zip(semantic_chunks, embeddings)
         ]
-        
+
         # Возвращаем сформированные кортежи
         return result

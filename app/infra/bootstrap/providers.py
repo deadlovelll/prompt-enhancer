@@ -17,8 +17,8 @@ from application.answers.use_cases import GetAnswerUseCase
 from application.documents.services import (
     ChunkWriter,
     SemanticChunker,
-    VectorCreator,
     TextCreator,
+    VectorCreator,
 )
 from application.documents.use_cases import CreateDocumentUseCase
 from domain.document_chunk.services import (
@@ -38,8 +38,8 @@ from infra.adapters.documents import CreateDocumentAdapter
 from infra.db.text.client import TextDbClient
 from infra.db.text.repository.document import TextDocumentRepository
 from infra.db.text.repository.document.query import (
-    SearchQueryBuilder,
     ActionCreator,
+    SearchQueryBuilder,
 )
 from infra.db.vector.client import VectorDbClient
 from infra.db.vector.repository.document import VectorDocumentRepository

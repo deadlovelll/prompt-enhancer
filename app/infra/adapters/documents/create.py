@@ -9,7 +9,7 @@ from infra.utils import FileMapper
 
 class CreateDocumentAdapter:
 
-    # Слоты для экономии памяти 
+    # Слоты для экономии памяти
     __slots__ = ("_file_mapper", "_use_case")
 
     def __init__(

@@ -7,12 +7,12 @@ from domain.document_chunk.model.model import DocumentChunk
 from domain.shared.exceptions import DatabaseException, UnexpectedException
 from infra.db.text.client import TextDbClient
 from infra.db.text.exceptions import TEXT_DATABASE_EXCEPTIONS
-from infra.logger import Logger 
 from infra.db.text.repository.document.query import (
+    ActionCreator,
     ElasticQuery,
     SearchQueryBuilder,
-    ActionCreator,
 )
+from infra.logger import Logger
 
 
 class TextDocumentRepository:
@@ -30,10 +30,10 @@ class TextDocumentRepository:
 
     # Слоты для экономии памяти
     __slots__ = (
-        "_client", 
-        "_search_query_builder", 
         "_action_creator",
+        "_client",
         "_logger",
+        "_search_query_builder",
     )
 
     def __init__(
@@ -61,7 +61,7 @@ class TextDocumentRepository:
         self._action_creator: ActionCreator = action_creator
         # Логгер
         self._logger: Logger = logger
-    
+
     @deal.raises(
         DatabaseException,
         UnexpectedException,
@@ -92,6 +92,7 @@ class TextDocumentRepository:
             DatabaseException: В случае ошибки при записи в базу данных.
             UnexpectedException: В случае неожиданной ошибки при 
             обработке данных.
+
         """
         try:
             # Обьявляем тип actions
@@ -106,7 +107,7 @@ class TextDocumentRepository:
         except TEXT_DATABASE_EXCEPTIONS as e:
             self._logger.error(
                 "Произошла ошибка при записи в базу данных."
-                f"Текст ошибки: {e}"
+                f"Текст ошибки: {e}",
             )
             raise DatabaseException()
 
@@ -115,7 +116,7 @@ class TextDocumentRepository:
         except UnexpectedException as e:
             self._logger.exception(
                 "Произошла неождианная ошибка при записи в базу данных."
-                f"Текст ошибки: {e}"
+                f"Текст ошибки: {e}",
             )
             raise UnexpectedException()
 
@@ -181,15 +182,15 @@ class TextDocumentRepository:
         except TEXT_DATABASE_EXCEPTIONS as e:
             self._logger.error(
                 "Произошла ошибка при записи в базу данных."
-                f"Текст ошибки: {e}"
+                f"Текст ошибки: {e}",
             )
             raise DatabaseException()
-        
+
         # Логируем неождианную ошибку,
         # и ререйзим ее в доменную
         except UnexpectedException as e:
             self._logger.exception(
                 "Произошла неождианная ошибка при записи в базу данных."
-                f"Текст ошибки: {e}"
+                f"Текст ошибки: {e}",
             )
             raise UnexpectedException()

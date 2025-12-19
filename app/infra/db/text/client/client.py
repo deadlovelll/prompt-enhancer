@@ -1,13 +1,13 @@
-from typing import Union, Any
+from typing import Any
 
 import deal
 from elastic_transport import ObjectApiResponse
-from elasticsearch.helpers import async_bulk
 from elasticsearch import AsyncElasticsearch
+from elasticsearch.helpers import async_bulk
 
 from config.settings import settings
-from infra.db.text.repository.document.query import ElasticQuery
 from infra.db.text.exceptions import TEXT_DATABASE_EXCEPTIONS
+from infra.db.text.repository.document.query import ElasticQuery
 
 
 class TextDbClient:
@@ -44,7 +44,7 @@ class TextDbClient:
         )
 
     @deal.raises(
-        *TEXT_DATABASE_EXCEPTIONS
+        *TEXT_DATABASE_EXCEPTIONS,
     )
     async def search(
         self,
@@ -85,14 +85,14 @@ class TextDbClient:
             # Отключает подсчет найденных документов
             track_total_hits=False,
         )
-        
+
     @deal.raises(
-        *TEXT_DATABASE_EXCEPTIONS
+        *TEXT_DATABASE_EXCEPTIONS,
     )
     async def bulk_index(
         self,
-        actions: list[dict[str, str | dict[str, int | str]]]
-    ) -> tuple[int, Union[int, list[Any]]]:
+        actions: list[dict[str, str | dict[str, int | str]]],
+    ) -> tuple[int, int | list[Any]]:
         """
         Массовая индексация документов в Elasticsearch.
 
@@ -120,12 +120,12 @@ class TextDbClient:
             ApiError: Другие ошибки Elasticsearch.
             ConnectionError, ConnectionTimeout: Ошибки сети.
             ValueError, TypeError: Ошибки некорректных аргументов.
+
         """
-        
         return await async_bulk(self._client, actions)
 
     @deal.raises(
-        *TEXT_DATABASE_EXCEPTIONS
+        *TEXT_DATABASE_EXCEPTIONS,
     )
     async def update(
         self,

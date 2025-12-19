@@ -5,11 +5,11 @@ class ActionCreator:
 
     Создаёт список словарей, которые затем передаются в bulk-вставку.
     """
-    
+
     def create(
         self,
         document_id: int,
-        semantic_chunks: list[tuple[str, str]]
+        semantic_chunks: list[tuple[str, str]],
     ) -> list[dict[str, str | dict[str, int | str]]]:
         """
         Формирует список действий для bulk-вставки семантических чанков.
@@ -26,6 +26,7 @@ class ActionCreator:
         Returns:
             list[dict[str, str | dict[str, int | str]]]: Список действий
             для bulk-вставки.
+
         """
         # Создаём actions для bulk-вставки
         actions: list[dict[str, str | dict[str, int | str]]] = [
@@ -40,9 +41,9 @@ class ActionCreator:
                 "_source": {
                     "document_id": document_id,
                     "text": content,
-                }
+                },
             }
             for chunk_id, content in semantic_chunks
         ]
-        
+
         return actions

@@ -70,6 +70,7 @@ class VectorDbClient:
 
         Raises:
             DATABASE_EXCEPTIONS: В случае ошибок работы с базой данных.
+
         """
         async with self.pool.connection() as conn:
             async with conn.cursor() as cur:
@@ -93,6 +94,7 @@ class VectorDbClient:
 
         Raises:
             DATABASE_EXCEPTIONS: В случае ошибок работы с базой данных.
+
         """
         async with self.pool.connection() as conn:
             async with conn.cursor() as cur:

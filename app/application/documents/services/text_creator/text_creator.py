@@ -6,10 +6,10 @@ class TextCreator:
     Сервис для создания семантических чанков документа
     и сохранения их в полнотекстовую базу данных.
     """
-    
+
     def __init__(
         self,
-        repo: TextDocumentRepository
+        repo: TextDocumentRepository,
     ) -> None:
         """
         Инициализация сервиса.
@@ -17,16 +17,16 @@ class TextCreator:
         Args:
             repo (TextDocumentRepository): Репозиторий для работы с 
             полнотекстовой базой данных.
+
         """
-        
-        # Репозиторий для работы с полнотекстовой 
+        # Репозиторий для работы с полнотекстовой
         # базой данных
         self._repo: TextDocumentRepository = repo
-        
+
     async def create(
         self,
         document_id: int,
-        semantic_chunks: list[tuple[str, str]]
+        semantic_chunks: list[tuple[str, str]],
     ) -> None:
         """
         Создаёт семантические чанки документа и сохраняет их в базу 
@@ -50,6 +50,7 @@ class TextCreator:
             через репозиторий.
             UnexpectedException: В случае неожиданной ошибки при 
             обработке данных.
+
         """
         # Сохраняем чанки в репозитории
         await self._repo.create(document_id, semantic_chunks)

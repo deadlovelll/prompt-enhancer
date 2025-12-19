@@ -1,10 +1,10 @@
 from psycopg.errors import (
-    OperationalError, 
-    ProgrammingError, 
-    DataError, 
-    IntegrityError, 
-    InternalError, 
+    DataError,
+    IntegrityError,
+    InternalError,
     NotSupportedError,
+    OperationalError,
+    ProgrammingError,
 )
 
 DATABASE_EXCEPTIONS = (

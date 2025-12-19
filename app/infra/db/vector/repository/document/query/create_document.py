@@ -15,6 +15,7 @@ class CreateDocumentChunkQuery:
 
         Returns:
             str: SQL-запрос для вставки чанков.
+
         """
         sql: str = """
         INSERT INTO documents (id, content, embedding, document_id)

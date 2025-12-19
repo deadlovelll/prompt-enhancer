@@ -4,13 +4,13 @@ from psycopg.rows import DictRow
 from domain.document_chunk.model.model import DocumentChunk
 from domain.shared.exceptions import DatabaseException, UnexpectedException
 from infra.db.vector.client import VectorDbClient
-from infra.logger import Logger
+from infra.db.vector.repository.document.exceptions import DATABASE_EXCEPTIONS
 from infra.db.vector.repository.document.query import (
     CreateDocumentChunkQuery,
     ListDocumentsQuery,
     TupleCreator,
 )
-from infra.db.vector.repository.document.exceptions import DATABASE_EXCEPTIONS
+from infra.logger import Logger
 from infra.utils.object_mapper import ObjectMapper
 
 
@@ -33,15 +33,15 @@ class VectorDocumentRepository:
         пригодный для вставки.
         _logger (Logger): Логгер для записи ошибок и информации.
     """
-    
+
     # Слоты для экономии памяти
     __slots__ = (
-        "_client", 
-        "_create_query", 
-        "_list_query", 
+        "_client",
+        "_create_query",
+        "_list_query",
+        "_logger",
         "_object_mapper",
         "_tuple_creator",
-        "_logger",
     )
 
     def __init__(
@@ -93,12 +93,13 @@ class VectorDocumentRepository:
             данных (например, нарушение целостности).
             UnexpectedException: Если произошла непредвиденная ошибка 
             при работе с базой.
+
         """
-        # Получаем значения кортежей для вставки 
+        # Получаем значения кортежей для вставки
         # в базу данных
         values: list[tuple[str, str, str, int]] = self._tuple_creator.create(
-            semantic_chunks, 
-            vectors, 
+            semantic_chunks,
+            vectors,
             document_id,
         )
         try:
@@ -112,16 +113,16 @@ class VectorDocumentRepository:
         except DATABASE_EXCEPTIONS as e:
             self._logger.error(
                 "Произошла ошибка при записи в базу данных."
-                f"Текст ошибки: {e}"
+                f"Текст ошибки: {e}",
             )
             raise DatabaseException()
-        
+
         # Логируем неождианную ошибку,
         # и ререйзим ее в доменную
         except Exception as e:
             self._logger.exception(
                 "Произошла неождианная ошибка при записи в базу данных."
-                f"Текст ошибки: {e}"
+                f"Текст ошибки: {e}",
             )
             raise UnexpectedException()
 
@@ -150,6 +151,7 @@ class VectorDocumentRepository:
             данных при поиске.
             UnexpectedException: Если произошла непредвиденная ошибка 
             при работе с базой.
+
         """
         try:
             # Получаем запрос для получение релевантных чанков
@@ -187,15 +189,15 @@ class VectorDocumentRepository:
         except DATABASE_EXCEPTIONS as e:
             self._logger.error(
                 "Произошла ошибка при чтении из базы данных."
-                f"Текст ошибки: {e}"
+                f"Текст ошибки: {e}",
             )
             raise DatabaseException()
-        
+
         # Логируем неождианную ошибку,
         # и ререйзим ее в доменную
         except Exception as e:
             self._logger.exception(
                 "Произошла неождианная ошибка при чтении из базы данных."
-                f"Текст ошибки: {e}"
+                f"Текст ошибки: {e}",
             )
             raise UnexpectedException()
