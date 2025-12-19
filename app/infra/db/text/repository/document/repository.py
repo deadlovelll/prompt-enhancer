@@ -2,13 +2,6 @@
 import deal
 from dacite import from_dict
 from elastic_transport import ObjectApiResponse
-from elasticsearch import (
-    ApiError,
-    ConnectionError,
-    ConnectionTimeout,
-    NotFoundError,
-    RequestError,
-)
 
 from domain.document_chunk.model.model import DocumentChunk
 from domain.shared.exceptions import DatabaseException, UnexpectedException

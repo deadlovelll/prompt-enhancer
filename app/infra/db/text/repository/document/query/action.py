@@ -1,16 +1,42 @@
 class ActionCreator:
+    """
+    Сервис для формирования действий (actions) для массовой индексации
+    документов в Elasticsearch.
+
+    Создаёт список словарей, которые затем передаются в bulk-вставку.
+    """
     
     def create(
         self,
         document_id: int,
         semantic_chunks: list[tuple[str, str]]
     ) -> list[dict[str, str | dict[str, int | str]]]:
-        
+        """
+        Формирует список действий для bulk-вставки семантических чанков.
+
+        Для каждого чанка создаётся словарь с операцией индексирования,
+        указанием индекса, идентификатора документа и содержимого.
+
+        Args:
+            document_id (int): Идентификатор документа, к которому 
+            относятся чанки.
+            semantic_chunks (list[tuple[str, str]]): Список 
+            семантических чанков в формате `(chunk_id, chunk_text)`.
+
+        Returns:
+            list[dict[str, str | dict[str, int | str]]]: Список действий
+            для bulk-вставки.
+        """
+        # Создаём actions для bulk-вставки
         actions: list[dict[str, str | dict[str, int | str]]] = [
             {
+                 # Тип операции — индексирование
                 "_op_type": "index",
+                # Название индекса
                 "_index": "document",
+                # Идентификатор документа
                 "_id": chunk_id,
+                # Содержимое документа
                 "_source": {
                     "document_id": document_id,
                     "text": content,
