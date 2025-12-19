@@ -1,8 +1,10 @@
+import deal
 from pgvector.psycopg import register_vector_async
 from psycopg.rows import DictRow
 from psycopg_pool import AsyncConnectionPool
 
 from config.settings import settings
+from infra.db.vector.repository.document.exceptions import DATABASE_EXCEPTIONS
 
 
 class VectorDbClient:
@@ -14,6 +16,7 @@ class VectorDbClient:
         self.dsn: str = settings.PGVECTOR_DSN
         self.pool_size: int = 1000
 
+    @deal.raises(*DATABASE_EXCEPTIONS)
     async def startup(self):
         """
         Создает пул и регистрирует адаптеры на первом соединении
@@ -29,31 +32,23 @@ class VectorDbClient:
         )
         await self.pool.open()
 
+    @deal.raises(*DATABASE_EXCEPTIONS)
     async def shutdown(self) -> None:
         if self.pool:
             await self.pool.close()
 
-    async def create(
+    @deal.raises(*DATABASE_EXCEPTIONS)
+    async def create_batch(
         self,
         query: str,
-        document_id: int,
-        chunk_id: str,
-        chunk_text: str,
-        vectors: list[list[float]],
+        values: list[tuple[str, str, str, int]],
     ) -> None:
 
         async with self.pool.connection() as conn:
             async with conn.cursor() as cur:
-                await cur.execute(
-                    query,
-                    (
-                        document_id,
-                        chunk_id,
-                        chunk_text,
-                        vectors,
-                    ),
-                )
+                await cur.executemany(query, values)
 
+    @deal.raises(*DATABASE_EXCEPTIONS)
     async def search(
         self,
         query: str,
@@ -65,6 +60,7 @@ class VectorDbClient:
                 await cur.execute(query)
                 return await cur.fetchall()
 
+    @deal.raises(*DATABASE_EXCEPTIONS)
     async def fetch(
         self,
         table: str,
