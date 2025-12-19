@@ -8,6 +8,20 @@ from infra.utils import Parser
 
 
 class CreateDocumentUseCase:
+    """
+    Use-case для создания документа: парсит исходный документ, 
+    сегментирует текст на семантические чанки и сохраняет их в базу 
+    данных.
+
+    Атрибуты:
+        _parser (Parser): сервис для извлечения текста из документа.
+        _tokenizer (SentenceTokenizer): сервис для разбиения текста на 
+        предложения.
+        _semantic_chunker (SemanticChunker): сервис для разбиения текста
+        на семантические чанки.
+        _chunk_writer (ChunkWriter): сервис для записи чанков в базу 
+        данных.
+    """
     
     # Слоты для экономии памяти 
     __slots__ = (
@@ -24,7 +38,17 @@ class CreateDocumentUseCase:
         semantic_chunker: SemanticChunker,
         chunk_writer: ChunkWriter,
     ) -> None:
-        
+        """
+        Инициализация use-case.
+
+        Args:
+            parser (Parser): экземпляр парсера документа.
+            tokenizer (SentenceTokenizer): экземпляр токенизатора.
+            semantic_chunker (SemanticChunker): экземпляр семантического
+            чанкера.
+            chunk_writer (ChunkWriter): экземпляр сервиса для записи 
+            чанков.
+        """
         # Парсер документов
         self._parser: Parser = parser
         # Токенизатор для текста
@@ -39,6 +63,26 @@ class CreateDocumentUseCase:
         EmptyDocumentException,
     )
     async def execute(self, document: Document) -> None:
+        """
+        Основной метод use-case. Последовательно выполняет следующие 
+        шаги:
+        
+        1. Парсит документ для извлечения текстового контента.
+        2. Разбивает текст на предложения с помощью токенизатора.
+        3. Сегментирует предложения на семантические чанки.
+        4. Сохраняет каждый чанк в базу данных с привязкой к 
+        идентификатору документа.
+
+        Args:
+            document (Document): объект документа, который необходимо 
+            обработать.
+
+        Raises:
+            DatabaseException: если произошла ошибка при записи чанков в
+            базу данных.
+            EmptyDocumentException: если документ пустой или не содержит
+            текста.
+        """
         # Парсим документ 
         content: str  = await self._parser.parse(document)
         # Получаем предложения из текста
