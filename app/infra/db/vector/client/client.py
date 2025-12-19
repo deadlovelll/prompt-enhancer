@@ -51,7 +51,7 @@ class VectorDbClient:
                         chunk_id,
                         chunk_text,
                         vectors,
-                    )
+                    ),
                 )
 
     async def search(

@@ -6,7 +6,6 @@ from infra.utils import SentenceChunker, SentenceEmbedder, SentenceSegmenter
 
 
 class SemanticChunker:
-    
     """
     Сервис для разбиения текста на семантические чанки.
 
@@ -25,9 +24,9 @@ class SemanticChunker:
         _segmenter (SentenceSegmenter): компонент для разбиения текста 
         на чанки.
     """
-    
+
     __slots__ = ('_chunker', '_embedder', '_segmenter')
-    
+
     def __init__(
         self,
         chunker: SentenceChunker,
@@ -44,12 +43,12 @@ class SemanticChunker:
             эмбеддингов предложений.
             segmenter (SentenceSegmenter): компонент для разбиения 
             текста на семантические чанки.
+
         """
-        
         self._chunker: SentenceChunker = chunker
         self._embedder: SentenceEmbedder = embedder
         self._segmenter: SentenceSegmenter = segmenter
-        
+
     def chunk(self, sentences: list[str]) -> list[tuple[str, str]]:
         """
         Разбивает список предложений на семантические чанки и возвращает
@@ -69,14 +68,15 @@ class SemanticChunker:
         Returns:
             list[tuple[str, str]]: список семантических чанков в формате
             (uuid, текст чанка).
+
         """
         # Получаем векторные представления предложений
         embeddings: np.ndarray = self._embedder.embed(sentences)
         # Вычисляем схожесть между соседними предложениями
         similarities = np.sum(
-            embeddings[:-1] * embeddings[1:], axis=1
+            embeddings[:-1] * embeddings[1:], axis=1,
         )
-        # Разбиваем текст на семантические чанки 
+        # Разбиваем текст на семантические чанки
         # и присваиваем каждому UUID
         semantic_chunks: list[tuple[str, str]] = [
             (str(uuid.uuid4()), chunk)
@@ -85,6 +85,6 @@ class SemanticChunker:
                 similarities,
             )
         ]
-        
+
         # Возвращаем результат
         return semantic_chunks

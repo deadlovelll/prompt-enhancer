@@ -44,7 +44,7 @@ class DocumentChunk:
     ce_score: float | None = None
     final_score: float | None = None
 
-    def __lt__(self, other: "DocumentChunk") -> bool:
+    def __lt__(self, other: DocumentChunk) -> bool:
         """
         Сравнивает чанки по финальному скору.
 
@@ -55,7 +55,7 @@ class DocumentChunk:
         """
         return (self.final_score or 0) < (other.final_score or 0)
 
-    def __eq__(self, other: "DocumentChunk") -> bool:
+    def __eq__(self, other: DocumentChunk) -> bool:
         """
         Проверяет равенство чанков по финальному скору.
 

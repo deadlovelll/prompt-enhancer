@@ -1,5 +1,4 @@
 import deal
-
 from extractous import Extractor
 
 from domain.document.model import Document
@@ -13,10 +12,10 @@ class Parser:
     Позволяет обрабатывать файлы, переданные через эндпоинт, 
     в отдельном интерпретаторе (процессе) для неблокирующего выполнения.
     """
-    
+
     # Слоты для экономии памяти
     __slots__ = ('_extractor')
-    
+
     def __init__(
         self,
     ) -> None:
@@ -28,13 +27,13 @@ class Parser:
         """
         # Парсер документов
         self._extractor: Extractor = Extractor()
-    
+
     @deal.raises(
         EmptyDocumentException,
     )
     async def parse(
         self,
-        document: Document, 
+        document: Document,
     ) -> str:
         """
         Асинхронно парсит документ, переданный через UploadFile.
@@ -48,6 +47,7 @@ class Parser:
 
         Returns:
             str: Извлечённый текст документа.
+
         """
         # Получаем байты файла
         file_bytes: bytes = document.content
@@ -55,7 +55,7 @@ class Parser:
         content: str = self._process_file(file_bytes)
         # Возвращаем результат
         return content
-        
+
     @deal.raises(
         EmptyDocumentException,
     )
@@ -71,6 +71,7 @@ class Parser:
 
         Returns:
             str: Извлечённый текст из документа.
+
         """
         extractor: Extractor = Extractor()
         # Кастим байты в bytearray

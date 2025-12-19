@@ -1,9 +1,9 @@
 import deal
 
-from application.documents.services import SemanticChunker, ChunkWriter
+from application.documents.services import ChunkWriter, SemanticChunker
 from domain.document.model import Document
-from domain.shared.services import SentenceTokenizer
 from domain.shared.exceptions import DatabaseException, EmptyDocumentException
+from domain.shared.services import SentenceTokenizer
 from infra.utils import Parser
 
 
@@ -22,15 +22,15 @@ class CreateDocumentUseCase:
         _chunk_writer (ChunkWriter): сервис для записи чанков в базу 
         данных.
     """
-    
-    # Слоты для экономии памяти 
+
+    # Слоты для экономии памяти
     __slots__ = (
-        '_parser', 
-        '_tokenizer', 
-        '_semantic_chunker', 
         '_chunk_writer',
+        '_parser',
+        '_semantic_chunker',
+        '_tokenizer',
     )
-    
+
     def __init__(
         self,
         parser: Parser,
@@ -48,6 +48,7 @@ class CreateDocumentUseCase:
             чанкера.
             chunk_writer (ChunkWriter): экземпляр сервиса для записи 
             чанков.
+
         """
         # Парсер документов
         self._parser: Parser = parser
@@ -57,7 +58,7 @@ class CreateDocumentUseCase:
         self._semantic_chunker: SemanticChunker = semantic_chunker
         # Модуль записи чанков в базы данных
         self._chunk_writer: ChunkWriter = chunk_writer
-    
+
     @deal.raises(
         DatabaseException,
         EmptyDocumentException,
@@ -82,8 +83,9 @@ class CreateDocumentUseCase:
             базу данных.
             EmptyDocumentException: если документ пустой или не содержит
             текста.
+
         """
-        # Парсим документ 
+        # Парсим документ
         content: str  = await self._parser.parse(document)
         # Получаем предложения из текста
         sentences: list[str] = self._tokenizer.tokenize(content)

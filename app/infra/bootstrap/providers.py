@@ -14,12 +14,12 @@ from application.answers.services import (
     VectorSearcher,
 )
 from application.answers.use_cases import GetAnswerUseCase
-from application.documents.use_cases import CreateDocumentUseCase
 from application.documents.services import (
-    ChunkWriter, 
-    SemanticChunker, 
+    ChunkWriter,
+    SemanticChunker,
     VectorCreator,
 )
+from application.documents.use_cases import CreateDocumentUseCase
 from domain.document_chunk.services import (
     DocumentMerger,
     FinalScoreCalculator,
@@ -29,8 +29,8 @@ from domain.document_chunk.services import (
 )
 from domain.shared.services import (
     ResultSorter,
-    TopKSelector,
     SentenceTokenizer,
+    TopKSelector,
 )
 from infra.adapters.answers import GetAnswerAdapter
 from infra.adapters.documents import CreateDocumentAdapter
@@ -40,22 +40,21 @@ from infra.db.text.repository.document.query import SearchQueryBuilder
 from infra.db.vector.client import VectorDbClient
 from infra.db.vector.repository.document import VectorDocumentRepository
 from infra.db.vector.repository.document.query import (
-    ListDocumentsQuery,
     CreateDocumentChunkQuery,
+    ListDocumentsQuery,
 )
-
 from infra.utils import (
-    CrossEncoder, 
-    ObjectMapper, 
-    TextTokenizer, 
-    Vectorizer,
-    FileMapper,
-    Parser,
     ChunkVectorizer,
+    CrossEncoder,
+    FileMapper,
+    ObjectMapper,
+    Parser,
     SentenceChunker,
     SentenceEmbedder,
     SentenceSegmenter,
-    SentenceTranformer
+    SentenceTranformer,
+    TextTokenizer,
+    Vectorizer,
 )
 
 
@@ -146,8 +145,8 @@ class TextDbProvider(Provider):
         client = TextDbClient()
         await client.startup()
         yield client
-        
-        
+
+
 class SentenceTransformerProvider(Provider):
     @provide(scope=Scope.APP)
     def new_transformer(self) -> Iterable[SentenceTranformer]:

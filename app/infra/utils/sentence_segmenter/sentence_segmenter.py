@@ -2,19 +2,19 @@ import numpy as np
 
 
 class SentenceSegmenter:
-    
+
     MIN_SENTENCES = 8
     MIN_CHARS = 300
-    
+
     def segment(
-        self, 
+        self,
         sentences: list[str],
         similarities: np.ndarray,
     ) -> list[str]:
-        
+
         threshold = max(
             np.quantile(similarities, 0.15),
-            similarities.mean() - 0.2 * similarities.std()
+            similarities.mean() - 0.2 * similarities.std(),
         )
 
         chunks: list[str] = []

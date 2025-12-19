@@ -1,9 +1,9 @@
-from fastapi import APIRouter, UploadFile
-from fastapi_msgspec.responses import MsgSpecJSONResponse
 from dishka.integrations.fastapi import (
     FromDishka,
     inject,
 )
+from fastapi import APIRouter, UploadFile
+from fastapi_msgspec.responses import MsgSpecJSONResponse
 
 from api.routers.base.router import BaseRouter
 from core.engine.class_route import route

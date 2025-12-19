@@ -4,15 +4,15 @@ from domain.document_chunk.model.model import DocumentChunk
 from domain.shared.exceptions import DatabaseException
 from infra.db.vector.client import VectorDbClient
 from infra.db.vector.repository.document.query import (
-    ListDocumentsQuery,
     CreateDocumentChunkQuery,
+    ListDocumentsQuery,
 )
 from infra.utils.object_mapper import ObjectMapper
 
 
 class VectorDocumentRepository:
 
-    __slots__ = ('_client', '_list_query', '_object_mapper', '_create_query')
+    __slots__ = ('_client', '_create_query', '_list_query', '_object_mapper')
 
     def __init__(
         self,
@@ -26,7 +26,7 @@ class VectorDocumentRepository:
         self._object_mapper: ObjectMapper = object_mapper
         self._list_query: ListDocumentsQuery = list_query
         self._create_query: CreateDocumentChunkQuery = create_query
-        
+
     async def create(
         self,
         document_id: int,
@@ -34,20 +34,20 @@ class VectorDocumentRepository:
         chunk_text: str,
         vectors: list[list[float]],
     ) -> None:
-        
+
         try:
             # Получаем запрос для записи чанка в базу
             query: str = self._create_query.get()
-            # Выполянем запрос 
+            # Выполянем запрос
             await self._client.create(
-                query, 
-                document_id, 
-                chunk_id, 
-                chunk_text, 
+                query,
+                document_id,
+                chunk_id,
+                chunk_text,
                 vectors,
             )
-        
-        except Exception as e:
+
+        except Exception:
             raise DatabaseException()
 
     async def get(
@@ -82,9 +82,9 @@ class VectorDocumentRepository:
                 )
                 # Добавляем обьект в список
                 domain_documents.append(domain_document)
-                
+
             # Возвращаем результат
             return domain_documents
-        
-        except Exception as e:
+
+        except Exception:
             raise DatabaseException()

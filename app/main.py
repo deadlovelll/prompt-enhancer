@@ -1,16 +1,19 @@
 import asyncio
+import os
 
+import torch
 import uvicorn
 import uvloop
 from dishka import AsyncContainer
 from dishka.integrations.fastapi import setup_dishka
 from fastapi import FastAPI
 
-from core.engine.model import App
 from config.settings import settings
+from core.engine.model import App
 from infra.bootstrap.ioc import create_container
 
 asyncio.set_event_loop_policy(uvloop.EventLoopPolicy())
+torch.set_num_threads(os.cpu_count())
 
 app_instance: App = App()
 app: FastAPI = app_instance.app

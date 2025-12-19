@@ -1,9 +1,8 @@
-from fastapi_msgspec.responses import MsgSpecJSONResponse
 from fastapi import UploadFile
+from fastapi_msgspec.responses import MsgSpecJSONResponse
 
 from application.documents.use_cases import CreateDocumentUseCase
 from domain.document.model import Document
-from domain.shared.exceptions import DatabaseException, EmptyDocumentException
 from infra.utils import FileMapper
 
 
@@ -34,7 +33,7 @@ class CreateDocumentAdapter:
         file: UploadFile,
         file_id: int,
     ) -> MsgSpecJSONResponse:
-        
+
         # try:
         # Мапим техническую модель в доменную
         document: Document = await self._file_mapper.map(file, file_id)
@@ -56,7 +55,7 @@ class CreateDocumentAdapter:
         #         content=result,
         #         status_code=500,
         #     )
-            
+
         # except EmptyDocumentException:
         #     # Формируем сообщение в случае доменной ошибки
         #     result: str = "Пустой документ"

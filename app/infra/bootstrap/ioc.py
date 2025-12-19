@@ -8,10 +8,10 @@ from infra.bootstrap.providers import (
     DomainModuleProvider,
     InfraModulesProvider,
     InfraSingletonProvider,
+    SentenceTransformerProvider,
     TextDbProvider,
     UseCaseProvider,
     VectorDbProvider,
-    SentenceTransformerProvider,
 )
 
 

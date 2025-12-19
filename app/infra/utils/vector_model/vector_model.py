@@ -3,13 +3,13 @@ from fasttext.FastText import _FastText
 
 
 class VectorModel:
-    
+
     def __init__(
         self,
     ) -> None:
-        
+
         self.model: _FastText
-        
+
     def init_model(self) -> None:
         """
         Инициализация векторизатора.

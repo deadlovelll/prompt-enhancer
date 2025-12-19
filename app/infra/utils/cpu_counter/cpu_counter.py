@@ -2,7 +2,7 @@ import psutil
 
 
 class CpuCounter:
-    
+
     def get(self) -> int:
         count: int | None = psutil.cpu_count()
         if not count:
