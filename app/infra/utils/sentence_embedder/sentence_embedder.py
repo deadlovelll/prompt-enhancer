@@ -5,6 +5,12 @@ from infra.utils.sentence_transformer import SentenceTranformer
 
 
 class SentenceEmbedder:
+    """
+    Сервис для получения векторных представлений (эмбеддингов) 
+    предложений с использованием модели SentenceTransformer.
+
+    Позволяет преобразовать список текстов в numpy-массив эмбеддингов.
+    """
 
     # Слоты для экономии памяти
     __slots__ = ("_sentence_transformer")
@@ -13,11 +19,30 @@ class SentenceEmbedder:
         self,
         sentence_transformer: SentenceTranformer,
     ) -> None:
+        """
+        Инициализация эмбеддера предложений.
+
+        Args:
+            sentence_transformer (SentenceTranformer): Инстанс модели 
+            SentenceTransformer.
+        """
 
         # Эмбеддер предложений
         self._sentence_transformer: SentenceTranformer = sentence_transformer
 
     def embed(self, sentences: list[str]) -> np.ndarray:
+        """
+        Получает эмбеддинги для списка предложений.
+
+        Args:
+            sentences (list[str]): Список текстов для преобразования в 
+            эмбеддинги.
+
+        Returns:
+            np.ndarray: Массив эмбеддингов размерностью 
+            `(len(sentences), embedding_dim)`, нормализованных по 
+            L2-норме.
+        """
         # Размер батча для обработки
         batch_size: int = 64
         # Получаем векторные эмбеддинги всего текста
