@@ -1,4 +1,5 @@
 import numpy as np
+import torch
 
 from infra.utils.sentence_transformer import SentenceTranformer
 
@@ -20,12 +21,13 @@ class SentenceEmbedder:
         # Размер батча для обработки
         batch_size: int = 64
         # Получаем векторные эмбеддинги всего текста
-        embeddings: np.ndarray = self._sentence_transformer.model.encode(
-            sentences, 
-            batch_size=batch_size, 
-            convert_to_numpy=True, 
-            show_progress_bar=False, 
-            normalize_embeddings=True,
-        )
+        with torch.inference_mode():
+            embeddings: np.ndarray = self._sentence_transformer.model.encode(
+                sentences, 
+                batch_size=batch_size, 
+                convert_to_numpy=True, 
+                show_progress_bar=False, 
+                normalize_embeddings=True,
+            )
         # Возвращаем результат
         return embeddings
