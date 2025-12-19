@@ -9,6 +9,7 @@ from infra.utils import FileMapper
 
 class CreateDocumentAdapter:
 
+    # Слоты для экономии памяти 
     __slots__ = ("_file_mapper", "_use_case")
 
     def __init__(
@@ -26,7 +27,9 @@ class CreateDocumentAdapter:
             файла в доменную модель.
 
         """
+        # Юзкейс для создания документа в системе
         self._use_case: CreateDocumentUseCase = use_case
+        # Маппер обьектов
         self._file_mapper: FileMapper = file_mapper
 
     async def create_document(
