@@ -11,11 +11,14 @@ from elasticsearch import (
 )
 
 from domain.document_chunk.model.model import DocumentChunk
-from domain.shared.exceptions import DatabaseException
+from domain.shared.exceptions import DatabaseException, UnexpectedException
 from infra.db.text.client import TextDbClient
+from infra.db.text.exceptions import TEXT_DATABASE_EXCEPTIONS
+from infra.logger import Logger 
 from infra.db.text.repository.document.query import (
     ElasticQuery,
     SearchQueryBuilder,
+    ActionCreator,
 )
 
 
@@ -33,12 +36,19 @@ class TextDocumentRepository:
     """
 
     # Слоты для экономии памяти
-    __slots__ = ("_client", "_search_query_builder")
+    __slots__ = (
+        "_client", 
+        "_search_query_builder", 
+        "_action_creator",
+        "_logger",
+    )
 
     def __init__(
         self,
         client: TextDbClient,
         search_query_builder: SearchQueryBuilder,
+        action_creator: ActionCreator,
+        logger: Logger,
     ) -> None:
         """
         Инициализация репозитория полнотекстового поиска.
@@ -54,6 +64,37 @@ class TextDocumentRepository:
         self._client: TextDbClient = client
         # Билдер поискового запроса для базы данных
         self._search_query_builder: SearchQueryBuilder = search_query_builder
+        self._action_creator: ActionCreator = action_creator
+        self._logger: Logger = logger
+    
+    @deal.raises(
+        DatabaseException,
+        UnexpectedException,
+    )
+    async def create(
+        self,
+        document_id: int,
+        semantic_chunks: list[tuple[str, str]],
+    ) -> None:
+        
+        try:
+            actions: list[dict[str, str | dict[str, int | str]]]
+            actions = self._action_creator.create(document_id, semantic_chunks)
+            await self._client.bulk_index(actions)
+        
+        except TEXT_DATABASE_EXCEPTIONS as e:
+            self._logger.error(
+                "Произошла ошибка при записи в базу данных."
+                f"Текст ошибки: {e}"
+            )
+            raise DatabaseException()
+        
+        except UnexpectedException as e:
+            self._logger.exception(
+                "Произошла неождианная ошибка при записи в базу данных."
+                f"Текст ошибки: {e}"
+            )
+            raise UnexpectedException()
 
     @deal.raises(
         DatabaseException,
@@ -114,18 +155,16 @@ class TextDocumentRepository:
 
         # В случае ошибки связанной с базой данных
         # - ререйзим в доменную ошибку
-        except (
-            NotFoundError,
-            RequestError,
-            ApiError,
-            ConnectionError,
-            ConnectionTimeout,
-            ValueError,
-            TypeError,
-        ) as e:
-
-            raise DatabaseException() from e
-
-        # Аналогично с неождианными ошибками
-        except Exception as e:
-            raise DatabaseException() from e
+        except TEXT_DATABASE_EXCEPTIONS as e:
+            self._logger.error(
+                "Произошла ошибка при записи в базу данных."
+                f"Текст ошибки: {e}"
+            )
+            raise DatabaseException()
+        
+        except UnexpectedException as e:
+            self._logger.exception(
+                "Произошла неождианная ошибка при записи в базу данных."
+                f"Текст ошибки: {e}"
+            )
+            raise UnexpectedException()

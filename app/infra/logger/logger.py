@@ -5,9 +5,9 @@ from typing import Any
 
 class Logger:
 
-    def __init__(self, name: str = "app", level: int = logging.INFO) -> None:
-        self.logger = logging.getLogger(name)
-        self.logger.setLevel(level)
+    def __init__(self) -> None:
+        self.logger = logging.getLogger("app")
+        self.logger.setLevel(logging.INFO)
         self.logger.propagate = False
 
         if not self.logger.handlers:

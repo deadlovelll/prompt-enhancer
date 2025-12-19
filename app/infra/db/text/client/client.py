@@ -1,18 +1,13 @@
+from typing import Union, Any
+
 import deal
 from elastic_transport import ObjectApiResponse
-from elasticsearch import (
-    ApiError,
-    AsyncElasticsearch,
-    BadRequestError,
-    ConflictError,
-    ConnectionError,
-    ConnectionTimeout,
-    NotFoundError,
-    RequestError,
-)
+from elasticsearch.helpers import async_bulk
+from elasticsearch import AsyncElasticsearch
 
 from config.settings import settings
 from infra.db.text.repository.document.query import ElasticQuery
+from infra.db.text.exceptions import TEXT_DATABASE_EXCEPTIONS
 
 
 class TextDbClient:
@@ -49,13 +44,7 @@ class TextDbClient:
         )
 
     @deal.raises(
-        NotFoundError,
-        RequestError,
-        ApiError,
-        ConnectionError,
-        ConnectionTimeout,
-        ValueError,
-        TypeError,
+        *TEXT_DATABASE_EXCEPTIONS
     )
     async def search(
         self,
@@ -98,14 +87,7 @@ class TextDbClient:
         )
 
     @deal.raises(
-        RequestError,
-        BadRequestError,
-        NotFoundError,
-        ApiError,
-        ConnectionError,
-        ConnectionTimeout,
-        ValueError,
-        TypeError,
+        *TEXT_DATABASE_EXCEPTIONS
     )
     async def index(
         self,
@@ -139,14 +121,19 @@ class TextDbClient:
             id=id,
             document=doc,
         )
+        
+    @deal.raises(
+        *TEXT_DATABASE_EXCEPTIONS
+    )
+    async def bulk_index(
+        self,
+        actions: list[dict[str, str | dict[str, int | str]]]
+    ) -> tuple[int, Union[int, list[Any]]]:
+        
+        return await async_bulk(self._client, actions)
 
     @deal.raises(
-        NotFoundError,
-        ApiError,
-        ConnectionError,
-        ConnectionTimeout,
-        ValueError,
-        TypeError,
+        *TEXT_DATABASE_EXCEPTIONS
     )
     async def delete(
         self,
@@ -173,14 +160,7 @@ class TextDbClient:
         return await self._client.delete(index=index, id=id)
 
     @deal.raises(
-        NotFoundError,
-        ConflictError,
-        RequestError,
-        ApiError,
-        ConnectionError,
-        ConnectionTimeout,
-        ValueError,
-        TypeError,
+        *TEXT_DATABASE_EXCEPTIONS
     )
     async def update(
         self,

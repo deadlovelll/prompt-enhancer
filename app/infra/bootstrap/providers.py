@@ -18,6 +18,7 @@ from application.documents.services import (
     ChunkWriter,
     SemanticChunker,
     VectorCreator,
+    TextCreator,
 )
 from application.documents.use_cases import CreateDocumentUseCase
 from domain.document_chunk.services import (
@@ -36,13 +37,18 @@ from infra.adapters.answers import GetAnswerAdapter
 from infra.adapters.documents import CreateDocumentAdapter
 from infra.db.text.client import TextDbClient
 from infra.db.text.repository.document import TextDocumentRepository
-from infra.db.text.repository.document.query import SearchQueryBuilder
+from infra.db.text.repository.document.query import (
+    SearchQueryBuilder,
+    ActionCreator,
+)
 from infra.db.vector.client import VectorDbClient
 from infra.db.vector.repository.document import VectorDocumentRepository
 from infra.db.vector.repository.document.query import (
     CreateDocumentChunkQuery,
     ListDocumentsQuery,
+    TupleCreator,
 )
+from infra.logger import Logger
 from infra.utils import (
     ChunkVectorizer,
     CrossEncoder,
@@ -103,6 +109,7 @@ class ApplicationModuleProvider(Provider):
         ResultRanker,
         ChunkWriter,
         SemanticChunker,
+        TextCreator,
     )
 
 
@@ -124,6 +131,8 @@ class InfraModulesProvider(Provider):
         SentenceEmbedder,
         SentenceSegmenter,
         CreateDocumentChunkQuery,
+        TupleCreator,
+        ActionCreator,
     )
 
 
@@ -162,4 +171,5 @@ class InfraSingletonProvider(Provider):
         TextTokenizer,
         Vectorizer,
         CrossEncoder,
+        Logger,
     )
