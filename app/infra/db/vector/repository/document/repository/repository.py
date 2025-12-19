@@ -12,7 +12,7 @@ from infra.utils.object_mapper import ObjectMapper
 
 class VectorDocumentRepository:
 
-    __slots__ = ('_client', '_create_query', '_list_query', '_object_mapper')
+    __slots__ = ("_client", "_create_query", "_list_query", "_object_mapper")
 
     def __init__(
         self,

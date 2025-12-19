@@ -25,19 +25,19 @@ class TestListDocumentsQuery(unittest.TestCase):
 
         sql: str = self.q.get(vectors)
 
-        self.assertIn("('[0.1,0.2,0.3]'::vector)", sql)
+        self.assertIn("("[0.1,0.2,0.3]"::vector)", sql)
 
     def test_multiple_vectors(self):
         vectors: list[list[float]] = [[1, 2], [3, 4], [5, 6]]
 
         sql: str = self.q.get(vectors)
 
-        self.assertIn("('[1,2]'::vector)", sql)
-        self.assertIn("('[3,4]'::vector)", sql)
-        self.assertIn("('[5,6]'::vector)", sql)
+        self.assertIn("("[1,2]"::vector)", sql)
+        self.assertIn("("[3,4]"::vector)", sql)
+        self.assertIn("("[5,6]"::vector)", sql)
 
         self.assertIn(
-            "('[1,2]'::vector),('[3,4]'::vector),('[5,6]'::vector)",
+            "("[1,2]"::vector),("[3,4]"::vector),("[5,6]"::vector)",
             sql.replace(" ", ""),
         )
 

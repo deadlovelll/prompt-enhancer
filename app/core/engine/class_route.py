@@ -17,7 +17,7 @@ def route(
     Args:
         path (str): Относительный путь (URI) к эндпоинту.
         methods (list[str]): Список используемых HTTP-методов 
-            (например, ['GET', 'POST']).
+            (например, ["GET", "POST"]).
         status_code (Optional[int]): Ожидаемый HTTP-статус код ответа.
             По умолчанию None.
         description (Optional[str]): Краткое описание функционала
@@ -36,9 +36,9 @@ def route(
         функции.
         """
         func._route_info = {
-            'path': path,
-            'methods': methods,
-            'response_model': MsgSpecJSONResponse,
+            "path": path,
+            "methods": methods,
+            "response_model": MsgSpecJSONResponse,
         }
         return func
     return decorator

@@ -3,7 +3,7 @@ from .sentece_tokenizer import SentenceTokenizer
 from .top_k_selector import TopKSelector
 
 __all__ = [
-    'ResultSorter',
-    'SentenceTokenizer',
-    'TopKSelector',
+    "ResultSorter",
+    "SentenceTokenizer",
+    "TopKSelector",
 ]

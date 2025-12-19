@@ -29,7 +29,7 @@ class TestMain(unittest.TestCase):
         """
         # # Запускаем main.py через subprocess
         # result = subprocess.run(
-        #     [sys.executable, 'main.py'],
+        #     [sys.executable, "main.py"],
         #     capture_output=True,
         #     text=True,
         # )
@@ -40,7 +40,7 @@ class TestMain(unittest.TestCase):
         #     result.returncode,
         #     0,
         #     (
-        #         f'main.py крашнулся:\nstdout:\n{result.stdout}'
-        #         f'\nstderr:\n{result.stderr}'
+        #         f"main.py крашнулся:\nstdout:\n{result.stdout}"
+        #         f"\nstderr:\n{result.stderr}"
         #     ),
         # )

@@ -33,7 +33,7 @@ class TextDocumentRepository:
     """
 
     # Слоты для экономии памяти
-    __slots__ = ('_client', '_search_query_builder')
+    __slots__ = ("_client", "_search_query_builder")
 
     def __init__(
         self,

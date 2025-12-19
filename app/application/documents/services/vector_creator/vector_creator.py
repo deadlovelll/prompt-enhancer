@@ -7,7 +7,7 @@ from infra.utils import ChunkVectorizer
 class VectorCreator:
 
     # Слоты для экономии памятиg
-    __slots__ = ('_repo', '_vectorizer')
+    __slots__ = ("_repo", "_vectorizer")
 
     def __init__(
         self,

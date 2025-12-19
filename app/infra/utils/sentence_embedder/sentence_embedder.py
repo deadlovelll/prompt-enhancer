@@ -7,7 +7,7 @@ from infra.utils.sentence_transformer import SentenceTranformer
 class SentenceEmbedder:
 
     # Слоты для экономии памяти
-    __slots__ = ('_sentence_transformer')
+    __slots__ = ("_sentence_transformer")
 
     def __init__(
         self,

@@ -6,7 +6,7 @@ from infra.utils.object_mapper import ObjectMapper
 
 class FileMapper:
 
-    __slots__ = ('_object_mapper')
+    __slots__ = ("_object_mapper")
 
     def __init__(
         self,

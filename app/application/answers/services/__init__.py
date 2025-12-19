@@ -4,8 +4,8 @@ from .text_searcher import TextSearcher
 from .vector_searcher import VectorSearcher
 
 __all__ = [
-    'Aggregator',
-    'ResultRanker',
-    'TextSearcher',
-    'VectorSearcher',
+    "Aggregator",
+    "ResultRanker",
+    "TextSearcher",
+    "VectorSearcher",
 ]

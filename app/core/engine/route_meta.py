@@ -1,7 +1,7 @@
 from typing import Any
 
 NO_REGISTER_ROUTES_ERROR: str = (
-    '{} обьект класса не имеет метода `register_routes`.'
+    "{} обьект класса не имеет метода `register_routes`."
 )
 
 
@@ -21,7 +21,7 @@ class RouterMeta(type):
     """
 
     NO_REGISTER_ROUTES_ERROR: str = (
-        '{} класс объекта не имеет `register_routes` метод.'
+        "{} класс объекта не имеет `register_routes` метод."
     )
 
     def __call__(self, *args: Any, **kwargs: Any) -> Any:
@@ -38,7 +38,7 @@ class RouterMeta(type):
         Валидирует существование требуемых методов в производном
         классе.
         """
-        if not hasattr(self, 'register_routes'):
+        if not hasattr(self, "register_routes"):
             cls_name = self.__name__
             err_msg = self.NO_REGISTER_ROUTES_ERROR.format(cls_name)
             raise NoRegisterRoutesError(err_msg)

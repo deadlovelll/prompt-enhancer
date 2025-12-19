@@ -3,7 +3,7 @@ from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
     # Название проекта
-    PROJECT_NAME: str = 'vk-hr-tek-ai-assistant'
+    PROJECT_NAME: str = "vk-hr-tek-ai-assistant"
 
     # Данные для базы elastic
     ELASTISEARCH_URL: str = "http://localhost:9200"

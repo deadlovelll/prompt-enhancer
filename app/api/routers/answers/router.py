@@ -35,12 +35,12 @@ class LLMAnswerRouter(
         """
         super().__init__()
         self.router: APIRouter = APIRouter(
-            tags=['Ответы для LLM-модели'],
+            tags=["Ответы для LLM-модели"],
         )
 
     @route(
-        path='/',
-        methods=['GET'],
+        path="/",
+        methods=["GET"],
     )
     @inject
     async def get(

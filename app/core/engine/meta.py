@@ -101,7 +101,7 @@ class AppMeta(type):
         """
         new_cls = super().__new__(cls, name, bases, namespace)
 
-        app = getattr(new_cls, 'app', None)
+        app = getattr(new_cls, "app", None)
 
         router_classes = cls._create_router_classes()
         for prefix, router_cls in router_classes.items():
@@ -134,7 +134,7 @@ class AppMeta(type):
         2. `prefix_parts` хранит сегменты URL, формируемые по структуре
         папок:
         - Например, для папки `api/routers/users/admin/router.py` это
-        будет `['users', 'admin']`.
+        будет `["users", "admin"]`.
         3. Создаем пустой словарь `classes`, куда будем складывать
         найденные роутеры.
         4. Проходим по всем элементам текущей директории:
@@ -170,8 +170,8 @@ class AppMeta(type):
 
         Returns:
             Dict[str, Type]: словарь вида {
-                '/users': UsersRouter,
-                '/users/admin': AdminRouter,
+                "/users": UsersRouter,
+                "/users/admin": AdminRouter,
             }.
 
         """
@@ -182,7 +182,7 @@ class AppMeta(type):
             # подняться обратно в app/
             top_level_dir = Path(__file__).parent.parent.parent
             # Прописываем директорию где находятся роутеры
-            base_path = top_level_dir / 'api' / 'routers'
+            base_path = top_level_dir / "api" / "routers"
 
         # Список сегментов пути для формирования URL-префикса
         if prefix_parts is None:
@@ -195,15 +195,15 @@ class AppMeta(type):
         for entry in base_path.iterdir():
             # Пропускаем папку с родительским классом роутеров
             # (BaseRouter)
-            if not entry.is_dir() or entry.name == 'base':
+            if not entry.is_dir() or entry.name == "base":
                 continue
             # Каждый роутер в папке должен иметь название router.py
-            router_file = entry / 'router.py'
+            router_file = entry / "router.py"
             if router_file.exists():
                 # Формируем путь модуля для importlib
                 # Например: api.routers.users.router
-                module_path = '.'.join(
-                    ['api', 'routers'] + prefix_parts + [entry.name, 'router'],
+                module_path = ".".join(
+                    ["api", "routers"] + prefix_parts + [entry.name, "router"],
                 )
                 # Импортируем модуль по собранному пути
                 module = importlib.import_module(module_path)
@@ -229,10 +229,10 @@ class AppMeta(type):
                 # Если есть файл но нет роутера - прокидываем ошибку
                 if router_class is None:
                     raise RuntimeError(
-                        f'Моудль {module_path} не имеет роутера',
+                        f"Моудль {module_path} не имеет роутера",
                     )
                 # Собираем url-путь роутера
-                prefix = '/' + '/'.join(prefix_parts + [entry.name])
+                prefix = "/" + "/".join(prefix_parts + [entry.name])
                 # Присваиваем url-путь классу
                 classes[prefix] = router_class
 
@@ -283,16 +283,16 @@ class AppMeta(type):
         """
         # Получаем строку пути маршрута
         path = (
-            getattr(router, 'path', None)
-            or getattr(router, 'path_format', '')
-            or ''
+            getattr(router, "path", None)
+            or getattr(router, "path_format", "")
+            or ""
         )
 
         # Разделяем путь на сегменты, убираем пустые
-        parts = [p for p in path.strip('/').split('/') if p]
+        parts = [p for p in path.strip("/").split("/") if p]
 
         # Считаем динамические сегменты {param}
-        dyn = sum(1 for p in parts if p.startswith('{'))
+        dyn = sum(1 for p in parts if p.startswith("{"))
 
         # Считаем статические сегменты
         static = len(parts) - dyn

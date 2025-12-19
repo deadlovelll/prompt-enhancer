@@ -23,7 +23,7 @@ class TextDbClient:
     удаления и обновления документов.
     """
 
-    __slots__ = ('_client')
+    __slots__ = ("_client")
 
     def __init__(
         self,

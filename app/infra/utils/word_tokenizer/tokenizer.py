@@ -17,7 +17,7 @@ class TextTokenizer:
     Применение:
         >>> tokenizer = TextTokenizer()
         >>> tokenizer.tokenize("Привет, как дела?")
-        ['Привет', 'как', 'дела']
+        ["Привет", "как", "дела"]
 
     Методы:
         tokenize(text: str) -> list[str]:
@@ -61,14 +61,14 @@ class TextTokenizer:
         Пример:
             >>> t = Tokenizer()
             >>> t.tokenize("Привет, как дела?")
-            ['Привет', 'как', 'дела']
+            ["Привет", "как", "дела"]
         """
         # Инцииализируем список токенов
         tokens: list[str] = []
         # Проходимся по всем токенам строки
         for t, _ in self._tokenizer.pre_tokenizer.pre_tokenize_str(text):
             # re.findall вернёт все подстроки, которые полностью слова
-            words: list[str] = re.findall(r'\w+', t, re.UNICODE)
+            words: list[str] = re.findall(r"\w+", t, re.UNICODE)
             # Добавляем токен в спсиок
             tokens.extend(words)
 

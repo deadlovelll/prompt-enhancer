@@ -5,7 +5,7 @@ from infra.utils.sentence_transformer import SentenceTranformer
 
 class ChunkVectorizer:
 
-    __slots__ = ('_sentence_transformer')
+    __slots__ = ("_sentence_transformer")
 
     def __init__(
         self,

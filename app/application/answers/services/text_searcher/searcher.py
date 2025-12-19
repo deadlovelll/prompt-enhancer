@@ -15,7 +15,7 @@ class TextSearcher:
     """
 
     # Слоты для экономии памяти
-    __slots__ = ('_repo')
+    __slots__ = ("_repo")
 
     def __init__(
         self,

@@ -7,7 +7,7 @@ from domain.document_chunk.model.model import DocumentChunk
 class CrossEncoder:
 
     # Слоты для экономии памяти
-    __slots__ = ('_model')
+    __slots__ = ("_model")
 
     def __init__(
         self,

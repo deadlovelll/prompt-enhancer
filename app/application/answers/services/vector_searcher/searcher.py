@@ -17,7 +17,7 @@ class VectorSearcher:
     """
 
     # Слоты для экономии памяти
-    __slots__ = ('_repo', '_vectorizer')
+    __slots__ = ("_repo", "_vectorizer")
 
     def __init__(
         self,

@@ -22,6 +22,6 @@ class Test_SyncHealth(TestCase):
         Элементарный интеграционный тест на отправку запроса на
         сторонний сервис.
         """
-        url = 'https://google.com/'
+        url = "https://google.com/"
         response = requests.get(url)
         self.assertEqual(response.status_code, 200)

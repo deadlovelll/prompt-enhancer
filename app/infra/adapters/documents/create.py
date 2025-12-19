@@ -8,7 +8,7 @@ from infra.utils import FileMapper
 
 class CreateDocumentAdapter:
 
-    __slots__ = ('_file_mapper', '_use_case')
+    __slots__ = ("_file_mapper", "_use_case")
 
     def __init__(
         self,

@@ -5,7 +5,7 @@ from re import Pattern
 class SentenceTokenizer:
 
     def tokenize(self, text: str) -> list[str]:
-        sentence_end_re: Pattern = re.compile(r'([.!?]+)\s+')
+        sentence_end_re: Pattern = re.compile(r"([.!?]+)\s+")
         splits: list[str] = sentence_end_re.split(text)
         sentences: list[str] = []
         for i in range(0, len(splits)-1, 2):

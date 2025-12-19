@@ -26,10 +26,10 @@ class GetAnswerUseCase:
 
     # Слоты для экономии памяти
     __slots__ = (
-        '_aggregator',
-        '_text_searcher',
-        '_tokenizer',
-        '_vector_searcher',
+        "_aggregator",
+        "_text_searcher",
+        "_tokenizer",
+        "_vector_searcher",
     )
 
     def __init__(

@@ -14,7 +14,7 @@ class Parser:
     """
 
     # Слоты для экономии памяти
-    __slots__ = ('_extractor')
+    __slots__ = ("_extractor")
 
     def __init__(
         self,

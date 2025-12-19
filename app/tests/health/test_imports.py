@@ -21,24 +21,24 @@ class TestProjectImports(unittest.TestCase):
     # Отмечаем директории проекта чтобы тест не лез в built-ins
     # и в third-party
     PROJECT_PREFIXES = (
-        'app.',
-        'domain.',
-        'application.',
-        'services.',
-        'api.',
-        'config.',
-        'core.',
-        'infra.',
-        'schemes.',
-        'tests.',
+        "app.",
+        "domain.",
+        "application.",
+        "services.",
+        "api.",
+        "config.",
+        "core.",
+        "infra.",
+        "schemes.",
+        "tests.",
     )
 
     # Инорируем системные модули которые мы не видим
     MODULES_TO_IGNORE = (
-        'tests.unit.helper',
-        'tests.test_platypus_tables',
-        'tests.integration.helper',
-        'tests.helper',
+        "tests.unit.helper",
+        "tests.test_platypus_tables",
+        "tests.integration.helper",
+        "tests.helper",
     )
 
     def setUp(self) -> None:
@@ -67,7 +67,7 @@ class TestProjectImports(unittest.TestCase):
         for root, _, files in os.walk(base_dir):
             for file in files:
                 # Обрабатываем только .py файлы
-                if os.path.splitext(file)[1] == '.py':
+                if os.path.splitext(file)[1] == ".py":
                     # Собираем путь импорта
                     path = os.path.join(root, file)
                     # Добавляем найденные импорты
@@ -89,9 +89,9 @@ class TestProjectImports(unittest.TestCase):
         # Выводим нерабочие импорты чтобы можно было оперативно
         # их исправить
         if missing_imports:
-            print('Нерабочие импорты:')
+            print("Нерабочие импорты:")
             for m in missing_imports:
-                print('  -', m)
+                print("  -", m)
             sys.exit(1)
 
     def _find_imports_in_file(self, path: str) -> list[str]:
@@ -110,14 +110,14 @@ class TestProjectImports(unittest.TestCase):
 
         """
         # Читаем файл
-        with open(path, encoding='utf-8') as f:
+        with open(path, encoding="utf-8") as f:
             content = f.read()
         # Сет для локальных импортов файла
         imports = set()
         # Собираем импорты типа import x
         imports.update(
             re.findall(
-                r'^\s*import ([\w\.]+)',
+                r"^\s*import ([\w\.]+)",
                 content,
                 flags=re.M,
             ),
@@ -125,7 +125,7 @@ class TestProjectImports(unittest.TestCase):
         # Собираем импорты типа from x import ...
         imports.update(
             re.findall(
-                r'^\s*from ([\w\.]+) import',
+                r"^\s*from ([\w\.]+) import",
                 content,
                 flags=re.M,
             ),
@@ -144,20 +144,20 @@ class TestProjectImports(unittest.TestCase):
             bool: True если модуль существует, иначе False.
 
         Исключения:
-            - Пропускаются специальные модули: '__main__', '__future__',
-            '__init__'.
+            - Пропускаются специальные модули: "__main__", "__future__",
+            "__init__".
             - Игнорируются модули из MODULES_TO_IGNORE.
-            - Модули с префиксом 'app.' пропускаются, так как корневой
+            - Модули с префиксом "app." пропускаются, так как корневой
               каталог проекта не является пакетом app.
 
         """
         # Игнорируем исполняемые модули - из-за них получаем ошибку
-        if import_name in ('__main__', '__future__', '__init__'):
+        if import_name in ("__main__", "__future__", "__init__"):
             return True
         # Питон зарезолвит импорт начинающийся с app.
         # Но для нашего приложения app не существует, так как app
         # является корневой директорией проекта
-        if import_name.startswith('app.'):
+        if import_name.startswith("app."):
             return False
         # Игнорируем системные модули
         if import_name in self.MODULES_TO_IGNORE:

@@ -6,7 +6,7 @@ from application.documents.services.vector_creator import VectorCreator
 class ChunkWriter:
 
     # Слоты для экономии памяти
-    __slots__ = ('_vector_creator')
+    __slots__ = ("_vector_creator")
 
     def __init__(
         self,

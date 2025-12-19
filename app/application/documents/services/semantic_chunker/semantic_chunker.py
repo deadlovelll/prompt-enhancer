@@ -25,7 +25,7 @@ class SemanticChunker:
         на чанки.
     """
 
-    __slots__ = ('_chunker', '_embedder', '_segmenter')
+    __slots__ = ("_chunker", "_embedder", "_segmenter")
 
     def __init__(
         self,

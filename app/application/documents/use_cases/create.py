@@ -25,10 +25,10 @@ class CreateDocumentUseCase:
 
     # Слоты для экономии памяти
     __slots__ = (
-        '_chunk_writer',
-        '_parser',
-        '_semantic_chunker',
-        '_tokenizer',
+        "_chunk_writer",
+        "_parser",
+        "_semantic_chunker",
+        "_tokenizer",
     )
 
     def __init__(

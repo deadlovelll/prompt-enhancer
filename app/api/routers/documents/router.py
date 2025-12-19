@@ -25,12 +25,12 @@ class DocumentsRouter(
 
         super().__init__()
         self.router: APIRouter = APIRouter(
-            tags=['Работа с документами'],
+            tags=["Работа с документами"],
         )
 
     @route(
-        path='/{id}/',
-        methods=['POST'],
+        path="/{id}/",
+        methods=["POST"],
     )
     @inject
     async def create(
@@ -43,8 +43,8 @@ class DocumentsRouter(
         return await adapter.create_document(file, file_id)
 
     @route(
-        path='/{id}/',
-        methods=['PATCH'],
+        path="/{id}/",
+        methods=["PATCH"],
     )
     async def update(
         self,

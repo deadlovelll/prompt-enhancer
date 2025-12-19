@@ -44,14 +44,14 @@ class Aggregator:
 
     # Слоты для экономии памяти
     __slots__ = (
-        '_document_merger',
-        '_final_score_calculator',
-        '_result_ranker',
-        '_result_sorter',
-        '_rrf_fuser',
-        '_signal_normalizer',
-        '_top_k_selector',
-        '_vector_distance_similarity',
+        "_document_merger",
+        "_final_score_calculator",
+        "_result_ranker",
+        "_result_sorter",
+        "_rrf_fuser",
+        "_signal_normalizer",
+        "_top_k_selector",
+        "_vector_distance_similarity",
     )
 
     def __init__(

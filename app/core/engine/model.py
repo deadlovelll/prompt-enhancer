@@ -17,7 +17,7 @@ class App(metaclass=AppMeta):
 
     app: FastAPI = FastAPI(
         title=settings.PROJECT_NAME,
-        docs_url='/api/docs',
+        docs_url="/api/docs",
         default_response_class=MsgSpecJSONResponse,
     )
     app.router.route_class = MsgSpecRoute
