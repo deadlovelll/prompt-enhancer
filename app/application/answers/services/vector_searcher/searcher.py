@@ -2,7 +2,7 @@ import asyncio
 
 from domain.document_chunk.model.model import DocumentChunk
 from infra.db.vector.repository.document import VectorDocumentRepository
-from infra.utils.query_vectorizer import Vectorizer
+from infra.utils import ChunkVectorizer
 
 
 class VectorSearcher:
@@ -21,7 +21,7 @@ class VectorSearcher:
 
     def __init__(
         self,
-        vectorizer: Vectorizer,
+        vectorizer: ChunkVectorizer,
         repo: VectorDocumentRepository,
     ) -> None:
         """
@@ -33,7 +33,7 @@ class VectorSearcher:
             векторными документами.
         """
         # Векторизатор токенов
-        self._vectorizer: Vectorizer = vectorizer
+        self._vectorizer: ChunkVectorizer = vectorizer
         # Векторный репозиторий
         self._repo: VectorDocumentRepository = repo
 

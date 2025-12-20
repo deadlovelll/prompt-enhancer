@@ -3,12 +3,11 @@ from .cross_encoder import CrossEncoder
 from .file_mapper import FileMapper
 from .object_mapper import ObjectMapper
 from .parser import Parser
-from .query_vectorizer import Vectorizer
-from .sentence_chunker import SentenceChunker
 from .sentence_embedder import SentenceEmbedder
 from .sentence_segmenter import SentenceSegmenter
 from .sentence_transformer import SentenceTranformer
 from .word_tokenizer import TextTokenizer
+from .similarity_calculator import SimilarityCalculator
 
 __all__ = [
     "ChunkVectorizer",
@@ -16,10 +15,9 @@ __all__ = [
     "FileMapper",
     "ObjectMapper",
     "Parser",
-    "SentenceChunker",
     "SentenceEmbedder",
     "SentenceSegmenter",
     "SentenceTranformer",
     "TextTokenizer",
-    "Vectorizer",
+    "SimilarityCalculator",
 ]

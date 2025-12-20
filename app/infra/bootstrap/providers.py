@@ -55,12 +55,11 @@ from infra.utils import (
     FileMapper,
     ObjectMapper,
     Parser,
-    SentenceChunker,
     SentenceEmbedder,
     SentenceSegmenter,
     SentenceTranformer,
     TextTokenizer,
-    Vectorizer,
+    SimilarityCalculator,
 )
 
 
@@ -127,12 +126,12 @@ class InfraModulesProvider(Provider):
         Parser,
         VectorCreator,
         ChunkVectorizer,
-        SentenceChunker,
         SentenceEmbedder,
         SentenceSegmenter,
         CreateDocumentChunkQuery,
         TupleCreator,
         ActionCreator,
+        SimilarityCalculator,
     )
 
 
@@ -169,7 +168,6 @@ class InfraSingletonProvider(Provider):
     scope = Scope.APP
     modules = provide_all(
         TextTokenizer,
-        Vectorizer,
         CrossEncoder,
         Logger,
     )

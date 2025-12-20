@@ -3,8 +3,8 @@ import numpy as np
 
 class SentenceSegmenter:
 
-    MIN_SENTENCES = 8
-    MIN_CHARS = 300
+    MIN_SENTENCES = 10
+    MIN_CHARS = 400
 
     def segment(
         self,
@@ -14,7 +14,7 @@ class SentenceSegmenter:
 
         threshold = max(
             np.quantile(similarities, 0.15),
-            similarities.mean() - 0.2 * similarities.std(),
+            similarities.mean() - 0.05 * similarities.std() 
         )
 
         chunks: list[str] = []
