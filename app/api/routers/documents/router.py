@@ -2,7 +2,7 @@ from dishka.integrations.fastapi import (
     FromDishka,
     inject,
 )
-from fastapi import APIRouter, UploadFile
+from fastapi import APIRouter, UploadFile, Query, File
 from fastapi_msgspec.responses import MsgSpecJSONResponse
 
 from api.routers.base.router import BaseRouter
@@ -16,7 +16,11 @@ class DocumentsRouter(
     metaclass = RouterMeta,
 ):
     """
-    Роутер для работы с документами
+    Роутер для работы с документами.
+
+    Методы:
+        create(adapter, file_id, file): Создание нового документа.
+        update(): Обновление существующего документа.
     """
 
     def __init__(
@@ -35,11 +39,33 @@ class DocumentsRouter(
     @inject
     async def create(
         self,
-        file_id: int,
-        file: UploadFile,
         adapter: FromDishka[CreateDocumentAdapter],
+        file_id: int = Query(
+            ..., 
+            description="ID файла для связки с документом"
+        ),
+        file: UploadFile = File(..., description="Загружаемый документ"),
     ) -> MsgSpecJSONResponse:
+        """
+        Эндпоинт для создания документа и привязки его к указанному 
+        файлу.
 
+        **Параметры:**
+        - **file_id** (int): Идентификатор файла, с которым связывается 
+        документ.
+        - **file** (UploadFile): Загружаемый документ (PDF, DOCX и др.).
+
+        **Ответ:**
+        - JSON-объект с результатом сохранения документа, включая его 
+        ID и статус.
+
+        Пример запроса:
+        ```
+        POST /documents/1/?file_id=42
+        Content-Type: multipart/form-data
+        file=@document.pdf
+        ```
+        """
         return await adapter.create_document(file, file_id)
 
     @route(

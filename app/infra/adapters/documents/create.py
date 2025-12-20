@@ -70,7 +70,6 @@ class CreateDocumentAdapter:
             )
 
         except Exception as e:
-            print(e)
             # Формируем сообщение в случае неожиданной ошибки
             result: str = "Что то произошло не так при исполнении запроса"
             # Формиурем ответ
