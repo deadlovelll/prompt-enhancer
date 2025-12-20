@@ -165,7 +165,7 @@ class VectorDocumentRepository:
                 doc_id, document_id, content, distance = row
                 # Собираем сырые данные из результаты
                 raw_dict = {
-                    "id": doc_id,
+                    "id": str(doc_id),
                     "document_id": document_id,
                     "text": content,
                     "vec_distance": distance,

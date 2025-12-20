@@ -93,6 +93,11 @@ class DomainModuleProvider(Provider):
         FinalScoreCalculator,
         TopKSelector,
         ResultSorter,
+    )
+    
+class DomainSingletonProvider(Provider):
+    scope = Scope.APP
+    modules = provide_all(
         SentenceTokenizer,
     )
 
