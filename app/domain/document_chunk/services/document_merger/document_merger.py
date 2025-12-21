@@ -14,7 +14,7 @@ class DocumentMerger:
         vector_documents: list[DocumentChunk],
     ) -> list[DocumentChunk]:
         # Формируем мапу со всеми документами
-        all_chunks: dict[int | str, DocumentChunk] = {}
+        all_chunks: dict[str, DocumentChunk] = {}
 
         # Проходимся по всем релевантным документам,
         # полученными полнотекстовым поиском

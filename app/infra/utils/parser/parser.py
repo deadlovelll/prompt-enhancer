@@ -1,5 +1,7 @@
 import re
+from re import Pattern
 
+import fitz
 import deal
 from extractous import Extractor
 
@@ -18,8 +20,8 @@ class Parser:
     # Слоты для экономии памяти
     __slots__ = ("_extractor")
 
-    _NEWLINES_RE = re.compile(r"[\r\n\t]+")
-    _MULTISPACE_RE = re.compile(r"\s{2,}")
+    _NEWLINES_RE: Pattern = re.compile(r"[\r\n\t]+")
+    _MULTISPACE_RE: Pattern = re.compile(r"\s{2,}")
 
     def __init__(
         self,
@@ -41,7 +43,7 @@ class Parser:
         document: Document,
     ) -> str:
         """
-        Асинхронно парсит документ, переданный через UploadFile.
+        Парсит документ, переданный через UploadFile.
 
         Файл читается в память, а парсинг выполняется в отдельном 
         процессе через nterpreterPoolExecutor, чтобы не блокировать 
@@ -58,6 +60,10 @@ class Parser:
         file_bytes: bytes = document.content
         # Получаем содержимое документа
         content: str = self._process_file(file_bytes)
+        # Применяем регулярное выражение для новых строчек
+        content = self._NEWLINES_RE.sub(" ", content)
+        # Применяем регулярное выражение для лишних пробелов
+        content = self._MULTISPACE_RE.sub(" ", content)
         # Возвращаем результат
         return content
 
@@ -78,11 +84,12 @@ class Parser:
             str: Извлечённый текст из документа.
 
         """
-        extractor: Extractor = Extractor()
+        # extractor: Extractor = Extractor()
         # Кастим байты в bytearray
-        buffer = bytearray(file_bytes)
+        buffer: bytearray = bytearray(file_bytes)
+        doc = fitz.open(stream=buffer, filetype="pdf")
         # Производим парсинг документа
-        content, metadata = extractor.extract_bytes_to_string(buffer)
+        content = " ".join(page.get_text() for page in doc)
         if not content:
             raise EmptyDocumentException()
         # Возвращаем результат

@@ -125,7 +125,7 @@ class TextDocumentRepository:
     )
     async def get(
         self,
-        tokens: list[str],
+        text: str,
     ) -> list[DocumentChunk]:
         """
         Выполняет полнотекстовый поиск документов по переданным токенам.
@@ -150,7 +150,7 @@ class TextDocumentRepository:
         """
         try:
             # Формируем поисковой запрос в базу данных
-            query: ElasticQuery = self._search_query_builder.build(tokens)
+            query: ElasticQuery = self._search_query_builder.build(text)
             # Отправляем запрос в базу данных и получаем ответ
             results: ObjectApiResponse = await self._client.search(
                 "document",

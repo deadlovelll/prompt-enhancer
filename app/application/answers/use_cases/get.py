@@ -65,15 +65,13 @@ class GetAnswerUseCase:
             отсортированных по итоговому скору.
 
         """
-        # Получаем токены
-        tokens: list[str] = self._tokenizer.tokenize(text)
         # Получаем результаты текстового поиска
         text_results: list[DocumentChunk] = (
-            await self._text_searcher.retrieve(tokens)
+            await self._text_searcher.retrieve(text)
         )
         # Получаем результаты векторного поиска
         vector_results: list[DocumentChunk] = await (
-            self._vector_searcher.retrieve(tokens)
+            self._vector_searcher.retrieve(text)
         )
         # Получаем агрегированные результаты
         aggregated_results: list[DocumentChunk] = (

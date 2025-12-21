@@ -10,7 +10,7 @@ class SearchQueryBuilder:
 
     def build(
         self,
-        tokens: list[str],
+        text: str,
     ) -> ElasticQuery:
         """
         Формирует Elasticsearch-запрос из списка токенов.
@@ -36,14 +36,12 @@ class SearchQueryBuilder:
                 Если список `tokens` пустой, возвращается запрос 
                 `match_all` с size=5.
         """
-        # Обьдиняем все токены в запрос
-        user_query: str = " ".join(tokens).strip()
-        if not user_query:
+        if not text:
             # Защитный вариант: empty match -> match_all
             return {"query": {"match_all": {}}}
 
         # Получаем количетсво токенов
-        n: int = len(tokens)
+        n: int = len(text.split(' '))
         # Рассчитываем процент совпадения условий
         # на основе количества токенов
         min_should = self._compute_min_should_match(n)
@@ -63,7 +61,7 @@ class SearchQueryBuilder:
                             "match_phrase": {
                                 "text": {
                                      # текст запроса
-                                    "query": user_query,
+                                    "query": text,
                                     # разрешаем, чтобы между
                                     # словами было до 1 лишнего слова
                                     "slop": 1,
@@ -77,7 +75,7 @@ class SearchQueryBuilder:
                             # Multi-match: учитываем совпадения
                             # всех слов в поле text
                             "multi_match": {
-                                "query": user_query,
+                                "query": text,
                                  # выбираем лучшее совпадение
                                  # среди указанных полей
                                 "type": "best_fields",
@@ -96,7 +94,7 @@ class SearchQueryBuilder:
                             # распределение слов по полю,
                             # повышаем recall
                             "multi_match": {
-                                "query": user_query,
+                                "query": text,
                                 # слова могут быть
                                 # распределены по полям
                                 "type": "cross_fields",
@@ -130,7 +128,7 @@ class SearchQueryBuilder:
                     "rescore_query": {
                         "match_phrase": {
                             "text": {
-                                "query": user_query,
+                                "query": text,
                                  # чуть больше гибкости
                                  # для рескора
                                 "slop": 3,

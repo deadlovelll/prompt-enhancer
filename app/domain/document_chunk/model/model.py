@@ -18,7 +18,7 @@ class DocumentChunk:
     """
 
     # Идентификатор чанка
-    id: int | str
+    id: str
 
     # Идентификатор исходного документа
     document_id: int

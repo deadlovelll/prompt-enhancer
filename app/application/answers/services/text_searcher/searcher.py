@@ -34,7 +34,7 @@ class TextSearcher:
     @deal.raises(
         DatabaseException,
     )
-    async def retrieve(self, tokens: list[str]) -> list[DocumentChunk]:
+    async def retrieve(self, text: str) -> list[DocumentChunk]:
         """
         Получает релевантные документы по списку токенов.
 
@@ -47,6 +47,6 @@ class TextSearcher:
             отсортированных по релевантности.
         """
         # Получаем релевантную информацию из базы данных
-        results: list[DocumentChunk] = await self._repo.get(tokens)
+        results: list[DocumentChunk] = await self._repo.get(text)
         # Возвращаем результаты
         return results

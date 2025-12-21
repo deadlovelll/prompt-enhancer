@@ -37,7 +37,7 @@ class VectorSearcher:
         # Векторный репозиторий
         self._repo: VectorDocumentRepository = repo
 
-    async def retrieve(self, tokens: list[str]) -> list[DocumentChunk]:
+    async def retrieve(self, text: str) -> list[DocumentChunk]:
         """
         Получает релевантные документы по векторному представлению 
         токенов.
@@ -54,7 +54,7 @@ class VectorSearcher:
         vector_list: list[list[float]] = await loop.run_in_executor(
             None,
             self._vectorizer.vectorize,
-            tokens,
+            [text],
         )
         # Получаем релевантную информацию из базы данных
         results: list[DocumentChunk] = await self._repo.get(vector_list)
