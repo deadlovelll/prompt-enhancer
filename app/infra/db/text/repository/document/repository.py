@@ -113,7 +113,7 @@ class TextDocumentRepository:
 
         # Логируем неождианную ошибку,
         # и ререйзим ее в доменную
-        except UnexpectedException as e:
+        except Exception as e:
             self._logger.exception(
                 "Произошла неождианная ошибка при записи в базу данных."
                 f"Текст ошибки: {e}",
@@ -122,6 +122,7 @@ class TextDocumentRepository:
 
     @deal.raises(
         DatabaseException,
+        UnexpectedException,
     )
     async def get(
         self,
@@ -188,7 +189,7 @@ class TextDocumentRepository:
 
         # Логируем неождианную ошибку,
         # и ререйзим ее в доменную
-        except UnexpectedException as e:
+        except Exception as e:
             self._logger.exception(
                 "Произошла неождианная ошибка при записи в базу данных."
                 f"Текст ошибки: {e}",
