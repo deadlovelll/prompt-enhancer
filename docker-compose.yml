@@ -23,7 +23,7 @@ services:
       "--max-requests",
       "1000",
       "--max-requests-jitter",
-      "50",
+      "150",
       "--log-level",
       "info",
       "--access-logfile",
