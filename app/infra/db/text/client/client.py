@@ -91,7 +91,7 @@ class TextDbClient:
     )
     async def bulk_index(
         self,
-        actions: list[dict[str, str | dict[str, int | str]]],
+        actions: list[dict[str, str | dict[str, str]]],
     ) -> tuple[int, int | list[Any]]:
         """
         Массовая индексация документов в Elasticsearch.

@@ -3,7 +3,6 @@ from re import Pattern
 
 import fitz
 import deal
-from extractous import Extractor
 
 from domain.document.model import Document
 from domain.shared.exceptions import EmptyDocumentException
@@ -17,23 +16,8 @@ class Parser:
     в отдельном интерпретаторе (процессе) для неблокирующего выполнения.
     """
 
-    # Слоты для экономии памяти
-    __slots__ = ("_extractor")
-
     _NEWLINES_RE: Pattern = re.compile(r"[\r\n\t]+")
     _MULTISPACE_RE: Pattern = re.compile(r"\s{2,}")
-
-    def __init__(
-        self,
-    ) -> None:
-        """
-        Инициализирует экземпляр Parser и создаёт Extractor.
-
-        Extractor используется для извлечения текста и метаданных из 
-        файлов различных форматов (PDF, DOCX, HTML и др.).
-        """
-        # Парсер документов
-        self._extractor: Extractor = Extractor()
 
     @deal.raises(
         EmptyDocumentException,
