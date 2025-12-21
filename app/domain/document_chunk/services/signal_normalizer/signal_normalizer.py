@@ -71,7 +71,6 @@ class SignalNormalizer:
         Returns:
             list[float]: Список нормализованных значений в диапазоне 
             (0, 1).
-
         """
         # Среднее значение списка, используется для расчета Z-score
         mean: float = statistics.mean(values)

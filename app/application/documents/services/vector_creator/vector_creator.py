@@ -1,7 +1,7 @@
 import asyncio
 
 from infra.db.vector.repository.document import VectorDocumentRepository
-from infra.utils import ChunkVectorizer
+from infra.utils import TextVecorizer
 
 
 class VectorCreator:
@@ -11,12 +11,12 @@ class VectorCreator:
 
     def __init__(
         self,
-        vectorizer: ChunkVectorizer,
+        vectorizer: TextVecorizer,
         repo: VectorDocumentRepository,
     ) -> None:
 
         # Эмбеддер для чанков текста
-        self._vectorizer: ChunkVectorizer = vectorizer
+        self._vectorizer: TextVecorizer = vectorizer
         # Репозиторий векторной базы
         self._repo = VectorDocumentRepository = repo
 
