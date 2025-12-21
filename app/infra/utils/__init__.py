@@ -6,7 +6,6 @@ from .parser import Parser
 from .sentence_embedder import SentenceEmbedder
 from .sentence_segmenter import SentenceSegmenter
 from .sentence_transformer import SentenceTranformer
-from .word_tokenizer import TextTokenizer
 from .similarity_calculator import SimilarityCalculator
 
 __all__ = [
@@ -18,6 +17,5 @@ __all__ = [
     "SentenceEmbedder",
     "SentenceSegmenter",
     "SentenceTranformer",
-    "TextTokenizer",
     "SimilarityCalculator",
 ]

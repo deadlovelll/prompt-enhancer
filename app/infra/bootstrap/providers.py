@@ -58,7 +58,6 @@ from infra.utils import (
     SentenceEmbedder,
     SentenceSegmenter,
     SentenceTranformer,
-    TextTokenizer,
     SimilarityCalculator,
 )
 
@@ -172,7 +171,6 @@ class SentenceTransformerProvider(Provider):
 class InfraSingletonProvider(Provider):
     scope = Scope.APP
     modules = provide_all(
-        TextTokenizer,
         CrossEncoder,
         Logger,
     )

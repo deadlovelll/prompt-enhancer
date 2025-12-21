@@ -5,7 +5,6 @@ from application.answers.services.text_searcher import TextSearcher
 from application.answers.services.vector_searcher import VectorSearcher
 from domain.document_chunk.model.model import DocumentChunk
 from domain.shared.exceptions import DatabaseException
-from infra.utils.word_tokenizer import TextTokenizer
 
 
 class GetAnswerUseCase:
@@ -13,11 +12,10 @@ class GetAnswerUseCase:
     Юзкейс для получения релевантных документов по текстовому запросу.
 
     Выполняет следующие шаги:
-        1. Токенизация входного текста с помощью TextTokenizer.
-        2. Поиск релевантных документов с помощью TextSearcher (BM25).
-        3. Поиск релевантных документов с помощью VectorSearcher 
+        1. Поиск релевантных документов с помощью TextSearcher (BM25).
+        2. Поиск релевантных документов с помощью VectorSearcher 
         (семантический поиск).
-        4. Агрегация и ранжирование результатов через Aggregator.
+        3. Агрегация и ранжирование результатов через Aggregator.
 
     Исключения:
         DatabaseException: если произошла ошибка при поиске в источниках
@@ -28,20 +26,16 @@ class GetAnswerUseCase:
     __slots__ = (
         "_aggregator",
         "_text_searcher",
-        "_tokenizer",
         "_vector_searcher",
     )
 
     def __init__(
         self,
-        tokenizer: TextTokenizer,
         text_searcher: TextSearcher,
         vector_searcher: VectorSearcher,
         aggregator: Aggregator,
     ) -> None:
 
-        # Токенизатор
-        self._tokenizer: TextTokenizer = tokenizer
         # Модуль полнотекстового поиска
         self._text_searcher: TextSearcher = text_searcher
         # Модуль векторного поиска
