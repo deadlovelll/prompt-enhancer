@@ -1,10 +1,13 @@
 import deal
 
 from application.answers.services.aggregator import Aggregator
-from application.answers.services.text_searcher import TextSearcher
-from application.answers.services.vector_searcher import VectorSearcher
+from application.answers.services import ChunkRetriever
 from domain.document_chunk.model.model import DocumentChunk
-from domain.shared.exceptions import DatabaseException
+from domain.shared.exceptions import (
+    DatabaseException, 
+    NoRelevantDataException,
+    UnexpectedException,
+)
 
 
 class GetAnswerUseCase:
@@ -20,31 +23,31 @@ class GetAnswerUseCase:
     Исключения:
         DatabaseException: если произошла ошибка при поиске в источниках
         данных.
+        NoRelevantDataException: если релевантная информация не найдена.
+        UnexpectedException: если произошла неождианная ошибка.
     """
 
     # Слоты для экономии памяти
     __slots__ = (
         "_aggregator",
-        "_text_searcher",
-        "_vector_searcher",
+        "_chunk_retriever",
     )
 
     def __init__(
         self,
-        text_searcher: TextSearcher,
-        vector_searcher: VectorSearcher,
+        chunk_retriever: ChunkRetriever,
         aggregator: Aggregator,
     ) -> None:
 
-        # Модуль полнотекстового поиска
-        self._text_searcher: TextSearcher = text_searcher
-        # Модуль векторного поиска
-        self._vector_searcher: VectorSearcher = vector_searcher
         # Аггрегатор результатов
         self._aggregator: Aggregator = aggregator
+        # Ретривер чанков
+        self._chunk_retriever: ChunkRetriever = chunk_retriever
 
     @deal.raises(
         DatabaseException,
+        NoRelevantDataException,
+        UnexpectedException,
     )
     async def execute(self, text: str) -> list[DocumentChunk]:
         """
@@ -59,14 +62,17 @@ class GetAnswerUseCase:
             отсортированных по итоговому скору.
 
         """
-        # Получаем результаты текстового поиска
-        text_results: list[DocumentChunk] = (
-            await self._text_searcher.retrieve(text)
+        vector_results: list[DocumentChunk]
+        text_results: list[DocumentChunk]
+        
+        # Получаем результаты для векторного и
+        # полнотекстового поиска 
+        vector_results, text_results = (
+            await self._chunk_retriever.retrieve(text)
         )
-        # Получаем результаты векторного поиска
-        vector_results: list[DocumentChunk] = await (
-            self._vector_searcher.retrieve(text)
-        )
+        # Если нет результатов - прокидываем ошибку
+        if not text_results and not vector_results:
+            raise NoRelevantDataException()
         # Получаем агрегированные результаты
         aggregated_results: list[DocumentChunk] = (
             await self._aggregator.aggregate_results(

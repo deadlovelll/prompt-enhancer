@@ -6,7 +6,7 @@ from infra.utils.sentence_transformer import SentenceTranformer
 
 class SentenceEmbedder:
     """
-    Сервис для получения векторных представлений (эмбеддингов) 
+    Модуль для получения векторных представлений (эмбеддингов) 
     предложений с использованием модели SentenceTransformer.
 
     Позволяет преобразовать список текстов в numpy-массив эмбеддингов.

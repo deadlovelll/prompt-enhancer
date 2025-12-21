@@ -3,7 +3,11 @@ from fastapi_msgspec.responses import MsgSpecJSONResponse
 from application.answers.dto import GetDocumentDTO
 from application.answers.use_cases import GetAnswerUseCase
 from domain.document_chunk.model import DocumentChunk
-from domain.shared.exceptions import DatabaseException
+from domain.shared.exceptions import (
+    DatabaseException, 
+    UnexpectedException, 
+    NoRelevantDataException,
+)
 from infra.utils import ObjectMapper
 
 
@@ -82,7 +86,8 @@ class GetAnswerAdapter:
                 content=presentation_documents,
                 status_code=200,
             )
-
+        
+        # Отлавливаем ошибки базы данных
         except DatabaseException:
             # Формируем сообщение в случае доменной ошибки
             result: str = "Ошибка запроса, попробуйте позже"
@@ -91,8 +96,20 @@ class GetAnswerAdapter:
                 content=result,
                 status_code=500,
             )
+        
+        # Отлавливаем ошибки, связанные с 
+        # отсутствием релевантной информации
+        except NoRelevantDataException:
+            # Формируем сообщение в случае доменной ошибки
+            result: str = "Не найдено релевантной информации"
+            # Формиурем ответ
+            response: MsgSpecJSONResponse = MsgSpecJSONResponse(
+                content=result,
+                status_code=404,
+            )
 
-        except Exception:
+        # Отлавливаем неождианные ошибки
+        except UnexpectedException:
             # Формируем сообщение в случае неожиданной ошибки
             result: str = "Что то произошло не так при исполнении запроса"
             # Формиурем ответ
