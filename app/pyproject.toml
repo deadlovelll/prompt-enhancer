@@ -1,5 +1,5 @@
 [project]
-name = "app"
+name = "prompt-enhancer"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
@@ -11,17 +11,15 @@ dependencies = [
     "dishka>=1.7.2",
     "elastic-transport>=9.2.0",
     "elasticsearch>=9.2.0",
-    "extractous>=0.3.0",
     "fastapi>=0.123.9",
     "fastapi-msgspec>=0.1.0",
-    "fasttext>=0.9.3",
     "gunicorn>=23.0.0",
-    "hnswlib>=0.8.0",
     "numpy>=2.3.5",
     "pgvector>=0.4.2",
     "psycopg>=3.3.2",
     "psycopg-pool>=3.3.0",
     "pydantic-settings>=2.12.0",
+    "pymupdf>=1.26.7",
     "pytest>=9.0.1",
     "pytest-cov>=7.0.0",
     "python-multipart>=0.0.20",
@@ -100,9 +98,5 @@ known_first_party = [
   "infra", 
   "api", 
   "config", 
-  "schemes", 
-  "scripts", 
-  "services", 
-  "templates", 
   "tests"
 ]

@@ -1,5 +1,5 @@
 {
-  description = "s300-dispatcher";
+  description = "prompt-enhancer";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";

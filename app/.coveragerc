@@ -11,3 +11,4 @@ omit =
     */main.py
     infra/bootstrap/*
     */model.py
+    */exceptions/*
