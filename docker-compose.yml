@@ -45,6 +45,7 @@ services:
       "--tb=short",
       "--disable-warnings",
       "--cov=.",
+      "--cov-fail-under=99",
     ]
     environment:
       - COVERAGE_FILE=/tmp/.coverage
