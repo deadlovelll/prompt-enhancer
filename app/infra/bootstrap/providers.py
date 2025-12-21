@@ -12,6 +12,7 @@ from application.answers.services import (
     ResultRanker,
     TextSearcher,
     VectorSearcher,
+    ChunkRetriever,
 )
 from application.answers.use_cases import GetAnswerUseCase
 from application.documents.services import (
@@ -113,6 +114,7 @@ class ApplicationModuleProvider(Provider):
         ChunkWriter,
         SemanticChunker,
         TextCreator,
+        ChunkRetriever,
     )
 
 
@@ -163,7 +165,6 @@ class SentenceTransformerProvider(Provider):
     @provide(scope=Scope.APP)
     def new_transformer(self) -> Iterable[SentenceTranformer]:
         transformer = SentenceTranformer()
-        transformer.init_model()
         yield transformer
 
 # Зависимости инфраструктурного слоя
