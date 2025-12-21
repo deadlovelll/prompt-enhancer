@@ -1,4 +1,4 @@
-from .chunk_vectorizer import ChunkVectorizer
+from .text_vectorizer import TextVecorizer
 from .cross_encoder import CrossEncoder
 from .file_mapper import FileMapper
 from .object_mapper import ObjectMapper
@@ -8,8 +8,9 @@ from .sentence_segmenter import SentenceSegmenter
 from .sentence_transformer import SentenceTranformer
 from .similarity_calculator import SimilarityCalculator
 
+
 __all__ = [
-    "ChunkVectorizer",
+    "TextVecorizer",
     "CrossEncoder",
     "FileMapper",
     "ObjectMapper",

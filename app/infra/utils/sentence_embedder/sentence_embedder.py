@@ -26,7 +26,6 @@ class SentenceEmbedder:
             sentence_transformer (SentenceTranformer): Инстанс модели 
             SentenceTransformer.
         """
-
         # Эмбеддер предложений
         self._sentence_transformer: SentenceTranformer = sentence_transformer
 

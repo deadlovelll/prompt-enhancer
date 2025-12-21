@@ -50,7 +50,7 @@ from infra.db.vector.repository.document.query import (
 )
 from infra.logger import Logger
 from infra.utils import (
-    ChunkVectorizer,
+    TextVecorizer,
     CrossEncoder,
     FileMapper,
     ObjectMapper,
@@ -129,7 +129,7 @@ class InfraModulesProvider(Provider):
         FileMapper,
         Parser,
         VectorCreator,
-        ChunkVectorizer,
+        TextVecorizer,
         SentenceEmbedder,
         SentenceSegmenter,
         CreateDocumentChunkQuery,

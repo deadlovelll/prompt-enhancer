@@ -3,7 +3,7 @@ import numpy as np
 from infra.utils.sentence_transformer import SentenceTranformer
 
 
-class ChunkVectorizer:
+class TextVecorizer:
     """
     Класс для преобразования текстовых чанков в векторные представления.
 
@@ -20,7 +20,7 @@ class ChunkVectorizer:
         sentence_transformer: SentenceTranformer,
     ) -> None:
         """
-        Инициализация ChunkVectorizer.
+        Инициализация TextVecorizer.
 
         Args:
             sentence_transformer (SentenceTranformer): Экземпляр 
