@@ -49,3 +49,4 @@ services:
     ]
     environment:
       - COVERAGE_FILE=/tmp/.coverage
+      - PYTHONPATH=.

@@ -17,7 +17,7 @@ class Parser:
     """
 
     _NEWLINES_RE: Pattern = re.compile(r"[\r\n\t]+")
-    _MULTISPACE_RE: Pattern = re.compile(r"\s{2,}")
+    _MULTISPACE_RE: Pattern = re.compile(r"\s+")
 
     @deal.raises(
         EmptyDocumentException,
@@ -48,6 +48,8 @@ class Parser:
         content = self._NEWLINES_RE.sub(" ", content)
         # Применяем регулярное выражение для лишних пробелов
         content = self._MULTISPACE_RE.sub(" ", content)
+        # Убираем лишние пробелы
+        content = content.strip()
         # Возвращаем результат
         return content
 
