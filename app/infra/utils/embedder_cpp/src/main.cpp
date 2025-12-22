@@ -11,7 +11,7 @@ class Embedder {
 public:
     // model_path — путь к TorchScript .pt
     // use_cuda — использовать CUDA, если доступна
-    BertEmbedder(
+    Embedder(
         const std::string& model_path = "infra/utils/embedder_cpp/src/all-MiniLM-L6-v2.pt", 
         bool use_cuda = false
     ): device_(
@@ -91,12 +91,15 @@ private:
         auto mean_pooled = sum_hidden.div(lengths);
 
         // Возвращаем батч целиком
-        return {mean_pooled};
+        auto norm = mean_pooled.norm(2, /*dim=*/1, /*keepdim=*/true).clamp_min(1e-12);
+        auto normalized = mean_pooled / norm;
+
+        return {normalized};
     }
 };
 
 // Pybind11 интерфейс
-PYBIND11_MODULE(bert_embedder, m) {
+PYBIND11_MODULE(embedder_cpp, m) {
     m.doc() = R"doc(
 Высокопроизводительный эмбеддер на LibTorch.
 

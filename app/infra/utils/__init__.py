@@ -7,6 +7,8 @@ from .sentence_embedder import SentenceEmbedder
 from .sentence_segmenter import SentenceSegmenter
 from .sentence_transformer import SentenceTranformer
 from .similarity_calculator import SimilarityCalculator
+from .tokenizer import Tokenizer
+from .new_sentence_embedder import NewSentenceEmbedder
 
 
 __all__ = [
@@ -19,4 +21,6 @@ __all__ = [
     "SentenceSegmenter",
     "SentenceTranformer",
     "SimilarityCalculator",
+    "Tokenizer",
+    "NewSentenceEmbedder"
 ]

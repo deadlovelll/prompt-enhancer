@@ -60,7 +60,10 @@ from infra.utils import (
     SentenceSegmenter,
     SentenceTranformer,
     SimilarityCalculator,
+    Tokenizer,
+    NewSentenceEmbedder,
 )
+from infra.utils.embedder_cpp import embedder_cpp
 
 
 # Адаптеры - живут в рамках запроса
@@ -138,6 +141,7 @@ class InfraModulesProvider(Provider):
         TupleCreator,
         ActionCreator,
         SimilarityCalculator,
+        NewSentenceEmbedder
     )
 
 
@@ -166,6 +170,12 @@ class SentenceTransformerProvider(Provider):
     def new_transformer(self) -> Iterable[SentenceTranformer]:
         transformer = SentenceTranformer()
         yield transformer
+        
+class EmbedderProvider(Provider):
+    @provide(scope=Scope.APP)
+    def new_embedder(self) -> Iterable[embedder_cpp.Embedder]:
+        embedder = embedder_cpp.Embedder()
+        yield embedder
 
 # Зависимости инфраструктурного слоя
 # - синглтоны
@@ -174,4 +184,5 @@ class InfraSingletonProvider(Provider):
     modules = provide_all(
         CrossEncoder,
         Logger,
+        Tokenizer,
     )

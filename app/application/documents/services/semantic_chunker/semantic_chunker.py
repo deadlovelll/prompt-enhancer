@@ -3,9 +3,9 @@ import uuid
 import numpy as np
 
 from infra.utils import (
-    SentenceEmbedder, 
     SentenceSegmenter, 
     SimilarityCalculator,
+    NewSentenceEmbedder
 )
 
 
@@ -30,13 +30,13 @@ class SemanticChunker:
         на чанки.
     """
 
-    __slots__ = ("_embedder", "_segmenter", "_similarity_calculator")
+    __slots__ = ("_segmenter", "_similarity_calculator", "_embedder")
 
     def __init__(
         self,
-        embedder: SentenceEmbedder,
         segmenter: SentenceSegmenter,
         similarity_calculator: SimilarityCalculator,
+        embedder: NewSentenceEmbedder,
     ) -> None:
         """
         Инициализация SemanticChunker с необходимыми сервисами.
@@ -49,8 +49,8 @@ class SemanticChunker:
             similarity_calculator (SimilarityCalculator): компонент для 
             вычисления схожести между предложениями.
         """
-        self._embedder: SentenceEmbedder = embedder
         self._segmenter: SentenceSegmenter = segmenter
+        self._embedder: NewSentenceEmbedder = embedder
         self._similarity_calculator: SimilarityCalculator = (
             similarity_calculator
         )
@@ -76,11 +76,10 @@ class SemanticChunker:
             (uuid, текст чанка).
 
         """
-        # Получаем векторные представления предложений
-        embeddings: np.ndarray = self._embedder.embed(sentences)
+        new_embedding: np.ndarray = self._embedder.embed(sentences)
         # Вычисляем схожесть между соседними предложениями
         similarities: np.ndarray = self._similarity_calculator.calculate(
-            embeddings,
+            new_embedding,
         )
         # Разбиваем текст на семантические чанки
         # и присваиваем каждому UUID

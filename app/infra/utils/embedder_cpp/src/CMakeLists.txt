@@ -11,7 +11,7 @@ find_package(Torch REQUIRED)
 
 # Укажем CMake использовать наш Python из venv
 set(PYBIND11_FINDPYTHON ON)
-set(Python_EXECUTABLE "${CMAKE_CURRENT_SOURCE_DIR}/../venv/bin/python")
+set(Python_EXECUTABLE "${CMAKE_CURRENT_SOURCE_DIR}/../../../../venv/bin/python")
 
 find_package(pybind11 REQUIRED)
 
