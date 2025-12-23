@@ -2,7 +2,7 @@ import asyncio
 
 from domain.document_chunk.model.model import DocumentChunk
 from infra.db.vector.repository.document import VectorDocumentRepository
-from infra.utils import TextVecorizer
+from infra.utils import NewSentenceEmbedder
 
 
 class VectorSearcher:
@@ -21,7 +21,7 @@ class VectorSearcher:
 
     def __init__(
         self,
-        vectorizer: TextVecorizer,
+        vectorizer: NewSentenceEmbedder,
         repo: VectorDocumentRepository,
     ) -> None:
         """
@@ -33,7 +33,7 @@ class VectorSearcher:
             векторными документами.
         """
         # Векторизатор токенов
-        self._vectorizer: TextVecorizer = vectorizer
+        self._vectorizer: NewSentenceEmbedder = vectorizer
         # Векторный репозиторий
         self._repo: VectorDocumentRepository = repo
 
@@ -53,8 +53,9 @@ class VectorSearcher:
         # Запускаем подсчет векторов в неблокирующем потоке
         vector_list: list[list[float]] = await loop.run_in_executor(
             None,
-            self._vectorizer.vectorize,
+            self._vectorizer.embed,
             [text],
+            True
         )
         # Получаем релевантную информацию из базы данных
         results: list[DocumentChunk] = await self._repo.get(vector_list)
