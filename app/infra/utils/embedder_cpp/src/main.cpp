@@ -35,8 +35,8 @@ public:
         model_ = torch::jit::optimize_for_inference(model_);
 
         // JIT warmup — убирает первый медленный вызов
-        torch::Tensor input_ids = torch::ones({32, 8}, torch::kInt64).to(device_);
-        torch::Tensor attention_mask = torch::ones({32, 8}, torch::kInt64).to(device_);
+        torch::Tensor input_ids = torch::ones({48, 8}, torch::kInt64).to(device_);
+        torch::Tensor attention_mask = torch::ones({48, 8}, torch::kInt64).to(device_);
         model_.forward({input_ids, attention_mask});
     }
 

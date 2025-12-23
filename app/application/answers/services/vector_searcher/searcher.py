@@ -55,7 +55,7 @@ class VectorSearcher:
             None,
             self._vectorizer.embed,
             [text],
-            True
+            True,
         )
         # Получаем релевантную информацию из базы данных
         results: list[DocumentChunk] = await self._repo.get(vector_list)

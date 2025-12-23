@@ -56,9 +56,7 @@ from infra.utils import (
     FileMapper,
     ObjectMapper,
     Parser,
-    SentenceEmbedder,
     SentenceSegmenter,
-    SentenceTranformer,
     SimilarityCalculator,
     Tokenizer,
     NewSentenceEmbedder,
@@ -163,13 +161,7 @@ class TextDbProvider(Provider):
         client = TextDbClient()
         await client.startup()
         yield client
-
-
-class SentenceTransformerProvider(Provider):
-    @provide(scope=Scope.APP)
-    def new_transformer(self) -> Iterable[SentenceTranformer]:
-        transformer = SentenceTranformer()
-        yield transformer
+        
         
 class EmbedderProvider(Provider):
     @provide(scope=Scope.APP)

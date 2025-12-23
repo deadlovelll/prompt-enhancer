@@ -1,3 +1,4 @@
+from typing import cast
 import uuid
 
 import numpy as np
@@ -76,10 +77,11 @@ class SemanticChunker:
             (uuid, текст чанка).
 
         """
-        new_embedding: np.ndarray = self._embedder.embed(sentences)
+        # Получает векторные эмбеддинги предложений 
+        embeddings: np.ndarray = self._embedder.embed(sentences)
         # Вычисляем схожесть между соседними предложениями
         similarities: np.ndarray = self._similarity_calculator.calculate(
-            new_embedding,
+            embeddings,
         )
         # Разбиваем текст на семантические чанки
         # и присваиваем каждому UUID
