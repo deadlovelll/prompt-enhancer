@@ -5,6 +5,10 @@ from infra.utils import NewSentenceEmbedder
 
 
 class VectorCreator:
+    """
+    Сервис для создания векторных представлений семантических чанков
+    документа и сохранения их в векторной базе данных.
+    """
 
     # Слоты для экономии памяти
     __slots__ = ("_repo", "_new_embedder")
@@ -14,7 +18,15 @@ class VectorCreator:
         new_embedder: NewSentenceEmbedder,
         repo: VectorDocumentRepository,
     ) -> None:
+        """
+        Инициализация сервиса.
 
+        Args:
+            new_embedder (NewSentenceEmbedder): Компонент для получения
+                эмбеддингов текстовых чанков.
+            repo (VectorDocumentRepository): Репозиторий для работы
+                с векторной базой данных.
+        """
         # Репозиторий векторной базы
         self._repo = VectorDocumentRepository = repo
         self._new_embedder: NewSentenceEmbedder = new_embedder
@@ -24,7 +36,30 @@ class VectorCreator:
         document_id: int,
         semantic_chunks: list[tuple[str, str]],
     ) -> None:
+        """
+        Создаёт векторные представления семантических чанков и
+        сохраняет их в векторную базу данных.
 
+        На основе переданных чанков:
+        - формируются векторы через NewSentenceEmbedder,
+        - выполняется вставка через репозиторий 
+        VectorDocumentRepository.
+
+        Args:
+            document_id (int): Идентификатор документа, к которому
+            относятся чанки.
+            semantic_chunks (list[tuple[str, str]]): Список 
+            семантических чанков в формате `(chunk_id, chunk_text)`.
+
+        Returns:
+            None
+
+        Raises:
+            DatabaseException: В случае ошибки при записи в базу данных
+            через репозиторий.
+            UnexpectedException: В случае неожиданной ошибки при 
+            обработке данных.
+        """
         # Распаковываем текста чанков
         text_chunks: list[str] = [chunk[1] for chunk in semantic_chunks]
         # Получаем действующий луп

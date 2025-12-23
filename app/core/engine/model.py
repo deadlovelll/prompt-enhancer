@@ -14,7 +14,7 @@ class App(metaclass=AppMeta):
 
     Использует метакласс AppMeta для дополнительной логики приложения.
     """
-
+    # Инстанс фастапи-приложения
     app: FastAPI = FastAPI(
         title=settings.PROJECT_NAME,
         docs_url="/api/docs",

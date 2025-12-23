@@ -158,8 +158,9 @@ class TextDbProvider(Provider):
         client = TextDbClient()
         await client.startup()
         yield client
-        
-        
+
+# Зависимость cpp эмбеддера
+# - должен быть синглтоном    
 class EmbedderProvider(Provider):
     @provide(scope=Scope.APP)
     def new_embedder(self) -> Iterable[embedder_cpp.Embedder]:

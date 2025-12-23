@@ -67,13 +67,3 @@ class DocumentsRouter(
         ```
         """
         return await adapter.create_document(file, file_id)
-
-    @route(
-        path="/{id}/",
-        methods=["PATCH"],
-    )
-    async def update(
-        self,
-    ) -> MsgSpecJSONResponse:
-
-        return MsgSpecJSONResponse(content="mock")

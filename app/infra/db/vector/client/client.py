@@ -30,7 +30,19 @@ class VectorDbClient:
     @deal.raises(*DATABASE_EXCEPTIONS)
     async def startup(self):
         """
-        Создает пул и регистрирует адаптеры на первом соединении
+        Инициализирует пул соединений с PostgreSQL и регистрирует 
+        адаптеры pgvector.
+
+        На первом соединении выполняется регистрация векторного типа 
+        через `register_vector_async`, что позволяет работать с типом 
+        `vector` в PostgreSQL.
+
+        После вызова этого метода клиент готов к выполнению запросов к 
+        базе данных.
+
+        Raises:
+            DATABASE_EXCEPTIONS: В случае ошибок при создании пула или 
+            регистрации адаптеров в базе данных.
         """
         async def configure(conn):
             await register_vector_async(conn)
@@ -46,7 +58,16 @@ class VectorDbClient:
     @deal.raises(*DATABASE_EXCEPTIONS)
     async def shutdown(self) -> None:
         """
-        Закрывает пул соединений.
+        Закрывает пул соединений с базой данных.
+
+        Этот метод корректно завершает все открытые соединения и 
+        освобождает ресурсы.
+        После его вызова клиент больше не может выполнять запросы до 
+        нового вызова `startup`.
+
+        Raises:
+            DATABASE_EXCEPTIONS: В случае ошибок при закрытии пула 
+            соединений.
         """
         if self.pool:
             await self.pool.close()
@@ -70,7 +91,6 @@ class VectorDbClient:
 
         Raises:
             DATABASE_EXCEPTIONS: В случае ошибок работы с базой данных.
-
         """
         async with self.pool.connection() as conn:
             async with conn.cursor() as cur:
@@ -94,7 +114,6 @@ class VectorDbClient:
 
         Raises:
             DATABASE_EXCEPTIONS: В случае ошибок работы с базой данных.
-
         """
         async with self.pool.connection() as conn:
             async with conn.cursor() as cur:

@@ -3,8 +3,8 @@ from domain.document_chunk.model import DocumentChunk
 
 class ResultSorter:
     """
-    Сортирует список объектов DocumentChunk по их окончательному 
-    скору (final_score) по убыванию.
+    Модуль для сортировки списка объектов DocumentChunk по их 
+    окончательному скору (final_score) по убыванию.
     """
 
     def sort(
@@ -22,7 +22,6 @@ class ResultSorter:
         Returns:
             list[DocumentChunk]: Отсортированный список чанков 
             документов с наивысшим `final_score` первым.
-
         """
         # Используем стандартную функцию sorted с reverse=True
         # Предполагается, что в DocumentChunk определён

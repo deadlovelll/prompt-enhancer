@@ -3,7 +3,7 @@ from domain.document_chunk.model import DocumentChunk
 
 class VectorDistanceSimilarity:
     """
-    Конвертирует расстояния векторов в коэффициенты похожести.
+    Модуль для конвертации расстояния векторов в коэффициенты похожести.
     """
 
     def retrieve(
@@ -18,7 +18,6 @@ class VectorDistanceSimilarity:
 
         Args:
             all_chunks (list[DocumentChunk]): Список чанков документов.
-
         """
         for chunk in all_chunks:
             if chunk.vec_distance is not None:

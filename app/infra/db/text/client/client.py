@@ -53,7 +53,7 @@ class TextDbClient:
         size: int = 10,
     ) -> ObjectApiResponse:
         """
-        Поиск документов в указанном индексе.
+        Производит поиск документов в указанном индексе.
 
         Args:
             index (str): Название индекса.
@@ -134,7 +134,7 @@ class TextDbClient:
         fields: dict,
     ) -> ObjectApiResponse:
         """
-        Частичное обновление документа.
+        Производит частичное обновление документа.
 
         Args:
             index (str): Название индекса.

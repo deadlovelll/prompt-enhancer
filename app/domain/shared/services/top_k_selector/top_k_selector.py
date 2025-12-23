@@ -3,7 +3,7 @@ from domain.document_chunk.model import DocumentChunk
 
 class TopKSelector:
     """
-    Выбирает топ-K чанков документов по их объединённой оценке 
+    Модуль для выборки топ-K чанков документов по их объединённой оценке 
     `fused_score`.
     """
 
