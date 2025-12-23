@@ -51,7 +51,6 @@ from infra.db.vector.repository.document.query import (
 )
 from infra.logger import Logger
 from infra.utils import (
-    TextVecorizer,
     CrossEncoder,
     FileMapper,
     ObjectMapper,
@@ -132,8 +131,6 @@ class InfraModulesProvider(Provider):
         FileMapper,
         Parser,
         VectorCreator,
-        TextVecorizer,
-        SentenceEmbedder,
         SentenceSegmenter,
         CreateDocumentChunkQuery,
         TupleCreator,
