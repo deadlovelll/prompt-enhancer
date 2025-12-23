@@ -31,7 +31,11 @@ class NewSentenceEmbedder:
         self._embedder: embedder_cpp.Embedder = embedder
         self._tokenizer: Tokenizer = tokenizer
 
-    def embed(self, sentences: list[str]) -> np.ndarray:
+    def embed(
+        self, 
+        sentences: list[str],
+        to_list: bool = False,
+    ) -> list[list[float]] | np.ndarray:
         """
         Получает эмбеддинги для списка предложений.
 
@@ -84,5 +88,9 @@ class NewSentenceEmbedder:
         # Переносим тензор на CPU и конвертируем в numpy-массив
         # Это нужно, чтобы удобно работать с эмбеддингами в Python
         all_embeddings_numpy = all_embeddings_tensor.cpu().numpy()
-        # Возвращаем numpy-массив с эмбеддингами всех предложений
-        return all_embeddings_numpy
+        if not to_list:
+            # Возвращаем numpy-массив с эмбеддингами всех предложений
+            return all_embeddings_numpy
+        else:
+            embedding_list: list[list[float]] = all_embeddings_numpy.tolist()
+            return embedding_list
