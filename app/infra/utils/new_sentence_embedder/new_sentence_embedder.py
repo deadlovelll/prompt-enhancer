@@ -58,7 +58,7 @@ class NewSentenceEmbedder:
             # добавляем паддинг до одинаковой длины
             truncation=True,
             # максимальная длина предложения
-            max_length=64,
+            max_length=48,
             # возвращаем тензоры PyTorch
             return_tensors="pt"
         )
