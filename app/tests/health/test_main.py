@@ -1,4 +1,7 @@
+import os
 import unittest
+import subprocess
+import sys
 
 
 class TestMain(unittest.TestCase):
@@ -27,20 +30,21 @@ class TestMain(unittest.TestCase):
         Используется для проверки целостности и корректного старта
         приложения.
         """
-        # # Запускаем main.py через subprocess
-        # result = subprocess.run(
-        #     [sys.executable, "main.py"],
-        #     capture_output=True,
-        #     text=True,
-        # )
-        # # Проверяем что main запустился без ошибок
-        # # returncode - 0 значит main запустился
-        # # Если 1 - ошибка
-        # self.assertEqual(
-        #     result.returncode,
-        #     0,
-        #     (
-        #         f"main.py крашнулся:\nstdout:\n{result.stdout}"
-        #         f"\nstderr:\n{result.stderr}"
-        #     ),
-        # )
+        os.environ['MODE'] = 'TEST'
+        # Запускаем main.py через subprocess
+        result = subprocess.run(
+            [sys.executable, "main.py"],
+            capture_output=True,
+            text=True,
+        )
+        # Проверяем что main запустился без ошибок
+        # returncode - 0 значит main запустился
+        # Если 1 - ошибка
+        self.assertEqual(
+            result.returncode,
+            0,
+            (
+                f"main.py крашнулся:\nstdout:\n{result.stdout}"
+                f"\nstderr:\n{result.stderr}"
+            ),
+        )
