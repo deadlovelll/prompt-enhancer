@@ -16,6 +16,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential \
         libssl-dev \
         pkg-config \
+        cmake \
+        wget \
+        unzip \
+        pybind11-dev \
     && rm -rf /var/lib/apt/lists/*
 
 RUN --mount=type=cache,target=/root/.cache/uv \
@@ -25,6 +29,22 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 COPY . /app
 
+WORKDIR /app/infra/utils/embedder_cpp/src
+RUN wget https://download.pytorch.org/libtorch/cpu/libtorch-shared-with-deps-2.9.1%2Bcpu.zip \
+    && unzip libtorch-shared-with-deps-2.9.1+cpu.zip -d ./ \
+    && rm libtorch-shared-with-deps-2.9.1+cpu.zip
+
+RUN mkdir -p build && cd build && \
+    cmake .. \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DPython_EXECUTABLE=/venv/bin/python \
+          -DTorch_DIR=/app/infra/utils/embedder_cpp/libtorch/share/cmake/Torch && \
+    make -j$(nproc)
+
+RUN ls build
+RUN mv /app/infra/utils/embedder_cpp/src/build/*.so /app/infra/utils/embedder_cpp/
+
+WORKDIR /app
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv build --wheel && \
     uv pip install --no-deps dist/*.whl

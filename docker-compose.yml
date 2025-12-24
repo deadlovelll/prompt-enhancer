@@ -5,6 +5,7 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8111:8111"
+    platform: linux/amd64
     command: [
       "gunicorn",
       "main:app",
