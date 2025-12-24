@@ -12,3 +12,4 @@ omit =
     infra/bootstrap/*
     */model.py
     */exceptions/*
+    */dto/*
