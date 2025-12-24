@@ -1,6 +1,6 @@
 import unittest
 
-from infra.db.vector.repository.document.query import TupleCreator
+from infra.db.vector.query import TupleCreator
 
 
 class TestTupleCreator(unittest.TestCase):

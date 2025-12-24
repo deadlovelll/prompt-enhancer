@@ -4,7 +4,7 @@ from psycopg.rows import DictRow
 from psycopg_pool import AsyncConnectionPool
 
 from config.settings import settings
-from infra.db.vector.repository.document.exceptions import DATABASE_EXCEPTIONS
+from infra.db.vector.exceptions import DATABASE_EXCEPTIONS
 
 
 class VectorDbClient:

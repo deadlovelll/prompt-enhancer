@@ -1,6 +1,6 @@
 import unittest
 
-from infra.db.vector.repository.document.query import ListDocumentsQuery
+from infra.db.vector.query import ListDocumentsQuery
 
 
 class TestListDocumentsQuery(unittest.TestCase):
