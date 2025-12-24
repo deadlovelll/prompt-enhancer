@@ -1,4 +1,4 @@
-from .repository.repository import VectorDocumentRepository
+from .repository import VectorDocumentRepository
 
 __all__ = [
     "VectorDocumentRepository",

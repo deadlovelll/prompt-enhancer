@@ -4,8 +4,8 @@ from psycopg.rows import DictRow
 from domain.document_chunk.model.model import DocumentChunk
 from domain.shared.exceptions import DatabaseException, UnexpectedException
 from infra.db.vector.client import VectorDbClient
-from infra.db.vector.repository.document.exceptions import DATABASE_EXCEPTIONS
-from infra.db.vector.repository.document.query import (
+from infra.db.vector.exceptions import DATABASE_EXCEPTIONS
+from infra.db.vector.query import (
     CreateDocumentChunkQuery,
     ListDocumentsQuery,
     TupleCreator,
