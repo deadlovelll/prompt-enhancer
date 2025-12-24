@@ -4,7 +4,7 @@ from psycopg.rows import DictRow
 from psycopg_pool import AsyncConnectionPool
 
 from config.settings import settings
-from infra.db.vector.exceptions import DATABASE_EXCEPTIONS
+from infra.db.vector.exceptions import VECTOR_DATABASE_EXCEPTIONS
 
 
 class VectorDbClient:
@@ -27,7 +27,7 @@ class VectorDbClient:
         self.dsn: str = settings.PGVECTOR_DSN
         self.pool_size: int = 1000
 
-    @deal.raises(*DATABASE_EXCEPTIONS)
+    @deal.raises(*VECTOR_DATABASE_EXCEPTIONS)
     async def startup(self):
         """
         Инициализирует пул соединений с PostgreSQL и регистрирует 
@@ -41,7 +41,7 @@ class VectorDbClient:
         базе данных.
 
         Raises:
-            DATABASE_EXCEPTIONS: В случае ошибок при создании пула или 
+            VECTOR_DATABASE_EXCEPTIONS: В случае ошибок при создании пула или 
             регистрации адаптеров в базе данных.
         """
         async def configure(conn):
@@ -55,7 +55,7 @@ class VectorDbClient:
         )
         await self.pool.open()
 
-    @deal.raises(*DATABASE_EXCEPTIONS)
+    @deal.raises(*VECTOR_DATABASE_EXCEPTIONS)
     async def shutdown(self) -> None:
         """
         Закрывает пул соединений с базой данных.
@@ -66,13 +66,13 @@ class VectorDbClient:
         нового вызова `startup`.
 
         Raises:
-            DATABASE_EXCEPTIONS: В случае ошибок при закрытии пула 
+            VECTOR_DATABASE_EXCEPTIONS: В случае ошибок при закрытии пула 
             соединений.
         """
         if self.pool:
             await self.pool.close()
 
-    @deal.raises(*DATABASE_EXCEPTIONS)
+    @deal.raises(*VECTOR_DATABASE_EXCEPTIONS)
     async def create_batch(
         self,
         query: str,
@@ -90,13 +90,13 @@ class VectorDbClient:
             None
 
         Raises:
-            DATABASE_EXCEPTIONS: В случае ошибок работы с базой данных.
+            VECTOR_DATABASE_EXCEPTIONS: В случае ошибок работы с базой данных.
         """
         async with self.pool.connection() as conn:
             async with conn.cursor() as cur:
                 await cur.executemany(query, values)
 
-    @deal.raises(*DATABASE_EXCEPTIONS)
+    @deal.raises(*VECTOR_DATABASE_EXCEPTIONS)
     async def search(
         self,
         query: str,
@@ -113,7 +113,7 @@ class VectorDbClient:
             list[DictRow]: Список строк результата запроса.
 
         Raises:
-            DATABASE_EXCEPTIONS: В случае ошибок работы с базой данных.
+            VECTOR_DATABASE_EXCEPTIONS: В случае ошибок работы с базой данных.
         """
         async with self.pool.connection() as conn:
             async with conn.cursor() as cur:

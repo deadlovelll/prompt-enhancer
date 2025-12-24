@@ -1,5 +1,5 @@
-from .exceptions import DATABASE_EXCEPTIONS
+from .exceptions import VECTOR_DATABASE_EXCEPTIONS
 
 __all__ = [
-    "DATABASE_EXCEPTIONS",
+    "VECTOR_DATABASE_EXCEPTIONS",
 ]

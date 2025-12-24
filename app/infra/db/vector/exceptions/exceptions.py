@@ -7,7 +7,7 @@ from psycopg.errors import (
     ProgrammingError,
 )
 
-DATABASE_EXCEPTIONS = (
+VECTOR_DATABASE_EXCEPTIONS = (
     OperationalError,
     ProgrammingError,
     DataError,

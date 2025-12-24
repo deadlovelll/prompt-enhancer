@@ -4,7 +4,7 @@ from psycopg.rows import DictRow
 from domain.document_chunk.model.model import DocumentChunk
 from domain.shared.exceptions import DatabaseException, UnexpectedException
 from infra.db.vector.client import VectorDbClient
-from infra.db.vector.exceptions import DATABASE_EXCEPTIONS
+from infra.db.vector.exceptions import VECTOR_DATABASE_EXCEPTIONS
 from infra.db.vector.query import (
     CreateDocumentChunkQuery,
     ListDocumentsQuery,
@@ -110,7 +110,7 @@ class VectorDocumentRepository:
 
         # Логируем ошибку, связанные с базой данных,
         # и ререйзим ее в доменную
-        except DATABASE_EXCEPTIONS as e:
+        except VECTOR_DATABASE_EXCEPTIONS as e:
             self._logger.error(
                 "Произошла ошибка при записи в базу данных."
                 f"Текст ошибки: {e}",
@@ -186,7 +186,7 @@ class VectorDocumentRepository:
 
         # Логируем ошибку, связанные с базой данных,
         # и ререйзим ее в доменную
-        except DATABASE_EXCEPTIONS as e:
+        except VECTOR_DATABASE_EXCEPTIONS as e:
             self._logger.error(
                 "Произошла ошибка при чтении из базы данных."
                 f"Текст ошибки: {e}",
