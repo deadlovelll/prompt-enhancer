@@ -1,4 +1,4 @@
-from infra.db.text.repository.document.query.model import ElasticQuery
+from infra.db.text.query.model import ElasticQuery
 
 
 class SearchQueryBuilder:

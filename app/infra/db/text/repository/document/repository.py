@@ -7,7 +7,7 @@ from domain.document_chunk.model.model import DocumentChunk
 from domain.shared.exceptions import DatabaseException, UnexpectedException
 from infra.db.text.client import TextDbClient
 from infra.db.text.exceptions import TEXT_DATABASE_EXCEPTIONS
-from infra.db.text.repository.document.query import (
+from infra.db.text.query import (
     ActionCreator,
     ElasticQuery,
     SearchQueryBuilder,
@@ -70,6 +70,7 @@ class TextDocumentRepository:
         self,
         document_id: int,
         semantic_chunks: list[tuple[str, str]],
+        index: str = "documents"
     ) -> None:
         """
         Создаёт семантические чанки документа и сохраняет их в базу 
@@ -98,7 +99,11 @@ class TextDocumentRepository:
             # Обьявляем тип actions
             actions: list[dict[str, str | dict[str, int | str]]]
             # Получаем действия для базы данных
-            actions = self._action_creator.create(document_id, semantic_chunks)
+            actions = self._action_creator.create(
+                document_id, 
+                semantic_chunks,
+                index,
+            )
             # Вставляем данные батчем
             await self._client.bulk_index(actions)
 
@@ -127,6 +132,7 @@ class TextDocumentRepository:
     async def get(
         self,
         text: str,
+        index: str = "document",
     ) -> list[DocumentChunk]:
         """
         Выполняет полнотекстовый поиск документов по переданным токенам.
@@ -154,7 +160,7 @@ class TextDocumentRepository:
             query: ElasticQuery = self._search_query_builder.build(text)
             # Отправляем запрос в базу данных и получаем ответ
             results: ObjectApiResponse = await self._client.search(
-                "document",
+                index,
                 query,
             )
             # Создаем список для аутпута

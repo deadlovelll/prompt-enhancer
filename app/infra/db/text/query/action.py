@@ -10,6 +10,7 @@ class ActionCreator:
         self,
         document_id: int,
         semantic_chunks: list[tuple[str, str]],
+        index: str,
     ) -> list[dict[str, str | dict[str, int | str]]]:
         """
         Формирует список действий для bulk-вставки семантических чанков.
@@ -34,7 +35,7 @@ class ActionCreator:
                  # Тип операции — индексирование
                 "_op_type": "index",
                 # Название индекса
-                "_index": "document",
+                "_index": index,
                 # Идентификатор документа
                 "_id": chunk_id,
                 # Содержимое документа

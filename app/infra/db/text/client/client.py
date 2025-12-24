@@ -7,7 +7,7 @@ from elasticsearch.helpers import async_bulk
 
 from config.settings import settings
 from infra.db.text.exceptions import TEXT_DATABASE_EXCEPTIONS
-from infra.db.text.repository.document.query import ElasticQuery
+from infra.db.text.query import ElasticQuery
 
 
 class TextDbClient:
@@ -49,7 +49,7 @@ class TextDbClient:
     async def search(
         self,
         index: str,
-        query: ElasticQuery,
+        query: TextDatabaseQuery,
         size: int = 10,
     ) -> ObjectApiResponse:
         """
@@ -79,7 +79,7 @@ class TextDbClient:
             # Сам запрос в базу данных
             query=query["query"],
             # Количество требуемых реузльтатов - 5
-            size=5,
+            size=size,
             # Ставим максимально допустимое время на запрос
             timeout="200ms",
             # Отключает подсчет найденных документов
