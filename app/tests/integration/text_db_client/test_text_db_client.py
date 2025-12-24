@@ -3,7 +3,7 @@ import unittest
 from elastic_transport import ObjectApiResponse
 
 from infra.db.text.client import TextDbClient
-from infra.db.text.repository.document.query import ElasticQuery
+from infra.db.text.query import ElasticQuery
 
 
 class TestTextDbClientIntegration(unittest.IsolatedAsyncioTestCase):

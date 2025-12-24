@@ -1,5 +1,5 @@
 import unittest
-from infra.db.text.repository.document.query import ActionCreator
+from infra.db.text.query import ActionCreator
 
 class TestActionCreator(unittest.TestCase):
 
@@ -12,7 +12,11 @@ class TestActionCreator(unittest.TestCase):
         ]
 
     def test_create_returns_correct_structure(self):
-        actions = self.creator.create(self.document_id, self.semantic_chunks)
+        actions = self.creator.create(
+            self.document_id, 
+            self.semantic_chunks,
+            "document",
+        )
         self.assertEqual(len(actions), len(self.semantic_chunks))
 
         for action, (chunk_id, text) in zip(actions, self.semantic_chunks):
@@ -30,5 +34,5 @@ class TestActionCreator(unittest.TestCase):
             self.assertEqual(source["text"], text)
 
     def test_create_with_empty_chunks(self):
-        actions = self.creator.create(self.document_id, [])
+        actions = self.creator.create(self.document_id, [], "document")
         self.assertEqual(actions, [])

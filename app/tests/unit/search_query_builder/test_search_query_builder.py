@@ -1,7 +1,7 @@
 import unittest
 
-from infra.db.text.repository.document.query.builder import SearchQueryBuilder
-from infra.db.text.repository.document.query.model import ElasticQuery
+from infra.db.text.query.builder import SearchQueryBuilder
+from infra.db.text.query.model import ElasticQuery
 
 
 class TestSearchQueryBuilder(unittest.TestCase):

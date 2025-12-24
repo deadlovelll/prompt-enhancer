@@ -8,7 +8,7 @@ from domain.document_chunk.model import DocumentChunk
 from domain.shared.exceptions import DatabaseException, UnexpectedException
 from infra.db.text.repository.document.repository import TextDocumentRepository
 from infra.db.text.client import TextDbClient
-from infra.db.text.repository.document.query import (
+from infra.db.text.query import (
     ActionCreator, 
     SearchQueryBuilder,
 )

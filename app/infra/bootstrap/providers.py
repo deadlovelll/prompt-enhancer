@@ -38,7 +38,7 @@ from infra.adapters.answers import GetAnswerAdapter
 from infra.adapters.documents import CreateDocumentAdapter
 from infra.db.text.client import TextDbClient
 from infra.db.text.repository.document import TextDocumentRepository
-from infra.db.text.repository.document.query import (
+from infra.db.text.query import (
     ActionCreator,
     SearchQueryBuilder,
 )
