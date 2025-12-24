@@ -44,7 +44,7 @@ from infra.db.text.query import (
 )
 from infra.db.vector.client import VectorDbClient
 from infra.db.vector.repository.document import VectorDocumentRepository
-from infra.db.vector.repository.document.query import (
+from infra.db.vector.query import (
     CreateDocumentChunkQuery,
     ListDocumentsQuery,
     TupleCreator,

@@ -2,10 +2,8 @@ import re
 from re import Pattern
 
 import fitz
-import deal
 
 from domain.document.model import Document
-from domain.shared.exceptions import EmptyDocumentException
 
 
 class Parser:
@@ -19,9 +17,6 @@ class Parser:
     _NEWLINES_RE: Pattern = re.compile(r"[\r\n\t]+")
     _MULTISPACE_RE: Pattern = re.compile(r"\s+")
 
-    @deal.raises(
-        EmptyDocumentException,
-    )
     async def parse(
         self,
         document: Document,
@@ -53,9 +48,6 @@ class Parser:
         # Возвращаем результат
         return content
 
-    @deal.raises(
-        EmptyDocumentException,
-    )
     def _process_file(self, file_bytes: bytes) -> str:
         """
         Синхронно обрабатывает байты файла через Extractor.
@@ -76,7 +68,5 @@ class Parser:
         doc = fitz.open(stream=buffer, filetype="pdf")
         # Производим парсинг документа
         content = " ".join(page.get_text() for page in doc)
-        if not content:
-            raise EmptyDocumentException()
         # Возвращаем результат
         return content

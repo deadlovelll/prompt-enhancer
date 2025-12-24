@@ -87,6 +87,9 @@ class CreateDocumentUseCase:
         """
         # Парсим документ
         content: str  = await self._parser.parse(document)
+        # Если документ пустой - прокидываем исключение
+        if not content:
+            raise EmptyDocumentException()
         # Получаем предложения из текста
         sentences: list[str] = self._tokenizer.tokenize(content)
         # Получаем семантические чанки текста

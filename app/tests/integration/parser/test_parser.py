@@ -5,7 +5,6 @@ from unittest.mock import patch, MagicMock
 import fitz
 
 from domain.document.model import Document
-from domain.shared.exceptions import EmptyDocumentException
 from infra.utils import Parser
 
 
@@ -23,15 +22,6 @@ class TestParser(unittest.TestCase):
 
         result = self.parser._process_file(pdf_bytes)
         self.assertIn("Hello PDF", result)
-
-    def test_process_file_empty_raises(self):
-        empty_pdf = fitz.open()
-        empty_pdf.new_page()  # пустая страница
-        pdf_bytes = empty_pdf.write()
-        empty_pdf.close()
-
-        with self.assertRaises(EmptyDocumentException):
-            self.parser._process_file(pdf_bytes)
 
     def test_parse_async_cleans_text(self):
         doc_bytes = fitz.open()

@@ -74,7 +74,7 @@ class TestVectorDocumentRepository(unittest.IsolatedAsyncioTestCase):
     async def test_create_database_db_exception(self):
         random_vector_database_exception_idx: int = random.randint(
             0, 
-            len(VECTOR_DATABASE_EXCEPTIONS),
+            len(VECTOR_DATABASE_EXCEPTIONS)-1,
         )
         exception: Exception = VECTOR_DATABASE_EXCEPTIONS[
             random_vector_database_exception_idx
@@ -120,7 +120,7 @@ class TestVectorDocumentRepository(unittest.IsolatedAsyncioTestCase):
     async def test_get_database_db_exception(self):
         random_vector_database_exception_idx: int = random.randint(
             0, 
-            len(VECTOR_DATABASE_EXCEPTIONS),
+            len(VECTOR_DATABASE_EXCEPTIONS)-1,
         )
         exception: Exception = VECTOR_DATABASE_EXCEPTIONS[
             random_vector_database_exception_idx
