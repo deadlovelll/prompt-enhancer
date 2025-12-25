@@ -3,6 +3,7 @@ services:
     build:
       context: app
       dockerfile: Dockerfile
+    image: app:latest
     ports:
       - "8111:8111"
     platform: linux/amd64

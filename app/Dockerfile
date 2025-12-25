@@ -36,13 +36,11 @@ RUN wget https://download.pytorch.org/libtorch/cpu/libtorch-shared-with-deps-2.9
 
 RUN mkdir -p build && cd build && \
     cmake .. \
-          -DCMAKE_BUILD_TYPE=Release \
-          -DPython_EXECUTABLE=/venv/bin/python \
-          -DTorch_DIR=/app/infra/utils/embedder_cpp/libtorch/share/cmake/Torch && \
-    make -j$(nproc)
-
-RUN ls build
-RUN mv /app/infra/utils/embedder_cpp/src/build/*.so /app/infra/utils/embedder_cpp/
+      -DCMAKE_BUILD_TYPE=Release \
+      -DPython_EXECUTABLE=/venv/bin/python \
+      -DTorch_DIR=/app/infra/utils/embedder_cpp/libtorch/share/cmake/Torch && \
+    make -j$(nproc) && \
+    cp *.so /app/infra/utils/embedder_cpp/
 
 WORKDIR /app
 RUN --mount=type=cache,target=/root/.cache/uv \
@@ -63,5 +61,9 @@ ENV PATH=/venv/bin:/home/appuser/.local/bin:$PATH \
     PYTHONDONTWRITEBYTECODE=1
 
 COPY --chown=appuser:appuser . .
+
+COPY --from=builder \
+  /app/infra/utils/embedder_cpp/embedder_cpp.cpython-314-*.so \
+  /app/infra/utils/embedder_cpp/
 
 USER appuser
