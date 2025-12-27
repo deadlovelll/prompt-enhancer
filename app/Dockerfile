@@ -1,118 +1,96 @@
-# Используем официальный образ Python 3.14 на slim версии как базовый для сборки
+# === Stage 1: builder ===
+
+# Базовый образ Python 3.14 slim для сборки
 FROM python:3.14-slim AS builder
 
-# Настройка переменных окружения для uv (Astral-Sh UV) и виртуального окружения
-# Добавляем виртуальное окружение в PATH
-ENV PATH="/venv/bin:$PATH" \   
-    # Путь к виртуальному окружению       
-    VIRTUAL_ENV="/venv" \  
-    # Режим копирования для uv          
-    UV_LINK_MODE=copy \     
-    # Компилируем байткод Python        
-    UV_COMPILE_BYTECODE=1 \    
-    # Отключаем скачивание Python через uv      
-    UV_PYTHON_DOWNLOADS=0 \     
-    # Указываем uv использовать виртуальное окружение     
-    UV_PROJECT_ENVIRONMENT=/venv     
+# Настройка виртуального окружения и параметров UV
+ENV PATH="/venv/bin:$PATH" \
+    VIRTUAL_ENV="/venv" \
+    UV_LINK_MODE=copy \
+    UV_COMPILE_BYTECODE=1 \
+    UV_PYTHON_DOWNLOADS=0 \
+    UV_PROJECT_ENVIRONMENT=/venv
 
-# Копируем утилиты uv из prebuilt образа
+# Копируем uv и uvx из внешнего образа
 COPY --from=ghcr.io/astral-sh/uv:0.8.13 /uv /uvx /usr/local/bin/
 
 # Устанавливаем рабочую директорию
 WORKDIR /app
 
-# Установка необходимых системных пакетов и библиотек для сборки
+# Устанавливаем системные зависимости для сборки C++ и Python пакетов
+# Удаляем кэш apt для уменьшения размера образа
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        # Библиотеки для работы с PostgreSQL
-        libpq-dev \    
-        # GCC, make и другие инструменты для сборки        
-        build-essential \ 
-        # SSL библиотеки     
-        libssl-dev \   
-        # Утилита pkg-config для поиска библиотек        
-        pkg-config \   
-        # CMake для сборки C++ проектов        
-        cmake \    
-        # wget для загрузки файлов            
-        wget \      
-        # unzip для распаковки архива libtorch           
-        unzip \        
-        # dev headers для pybind11 (C++/Python bindings)       
-        pybind11-dev \     
-    # Чистим кеш apt для уменьшения размера образа   
-    && rm -rf /var/lib/apt/lists/*   
+        libpq-dev \
+        build-essential \
+        libssl-dev \
+        pkg-config \
+        cmake \
+        wget \
+        unzip \
+        pybind11-dev \
+    && rm -rf /var/lib/apt/lists/*
 
-# Установка зависимостей проекта через uv с использованием кэширования и блокировки
-# Кэш uv для ускорения повторной сборки
-RUN --mount=type=cache,target=/root/.cache/uv \   
-    # Блокировка версий зависимостей
-    --mount=type=bind,source=uv.lock,target=uv.lock \ 
-    # pyproject.toml для зависимостей
-    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \ 
-    # Синхронизируем зависимости без установки проекта
-    uv sync --locked --no-install-project        
+# Синхронизируем зависимости Python через UV с кэшированием
+RUN --mount=type=cache,target=/root/.cache/uv \
+    --mount=type=bind,source=uv.lock,target=uv.lock \
+    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
+    uv sync --locked --no-install-project
 
-# Копируем весь код проекта внутрь контейнера
+# Копируем весь исходный код проекта в контейнер
 COPY . /app
 
-# Сборка C++ части (LibTorch Embedder)
+# Переходим в директорию C++ биндера
 WORKDIR /app/infra/utils/embedder_cpp/src
 
-# Загружаем LibTorch (CPU) и распаковываем
-RUN wget https://download.pytorch.org/libtorch/cpu/libtorch-shared-with-deps-2.9.1%2Bcpu.zip \
-    && unzip libtorch-shared-with-deps-2.9.1+cpu.zip -d ./ \
-    && rm libtorch-shared-with-deps-2.9.1+cpu.zip
+# Скачиваем LibTorch для CPU, распаковываем и удаляем архив
+RUN wget https://download.pytorch.org/libtorch/cpu/libtorch-shared-with-deps-2.9.1%2Bcpu.zip && \
+    unzip libtorch-shared-with-deps-2.9.1+cpu.zip -d ./ && \
+    rm libtorch-shared-with-deps-2.9.1+cpu.zip
 
-# Создаем build директорию, собираем C++ биндинг и копируем .so в исходники
+# Создаем директорию build, собираем C++ биндинг с помощью CMake и копируем .so файлы
 RUN mkdir -p build && cd build && \
     cmake .. \
-      # Режим Release для оптимизированной сборки
-      -DCMAKE_BUILD_TYPE=Release \      
-      # Указываем Python из виртуального окружения               
-      -DPython_EXECUTABLE=/venv/bin/python \            
+      -DCMAKE_BUILD_TYPE=Release \
+      -DPython_EXECUTABLE=/venv/bin/python \
       -DTorch_DIR=/app/infra/utils/embedder_cpp/libtorch/share/cmake/Torch && \
-    # Параллельная сборка по количеству CPU
-    make -j$(nproc) \         
-    # Копируем собранный shared object                         
-    cp *.so /app/infra/utils/embedder_cpp/            
+    make -j$(nproc) && \
+    cp *.so /app/infra/utils/embedder_cpp/
 
-# Возвращаемся в корень приложения
+# Возвращаемся в корень проекта
 WORKDIR /app
 
-# Собираем wheel и устанавливаем проект через uv
+# Собираем wheel пакет проекта и устанавливаем его в виртуальное окружение
 RUN --mount=type=cache,target=/root/.cache/uv \
-    # Собираем wheel пакет
-    uv build --wheel \               
-    # Устанавливаем wheel без зависимостей (они уже установлены)
-    && uv pip install --no-deps dist/*.whl 
+    uv build --wheel && \
+    uv pip install --no-deps dist/*.whl
 
-# Второй этап: финальный образ
+# === Stage 2: runtime ===
+
+# Базовый легковесный Python образ для продакшн-контейнера
 FROM python:3.14-slim
 
 # Устанавливаем рабочую директорию
 WORKDIR /app
 
-# Создаем непривилегированного пользователя для безопасности
-RUN groupadd --gid 1000 appuser \
- && useradd --uid 1000 --gid appuser --shell /usr/sbin/nologin --create-home appuser
+# Создаем пользователя без shell для безопасного запуска приложения
+RUN groupadd --gid 1000 appuser && \
+    useradd --uid 1000 --gid appuser --shell /usr/sbin/nologin --create-home appuser
 
-# Копируем виртуальное окружение из builder-а
+# Копируем виртуальное окружение из билд-стейджа
 COPY --from=builder /venv /venv
 
-# Настройка переменных окружения
-# Отключаем буферизацию stdout/stderr
-# И не генериуем pyc файлы
+# Настройка окружения Python: путь к виртуальному окружению, отключение буферизации и создания pyc файлов
 ENV PATH=/venv/bin:/home/appuser/.local/bin:$PATH \
-    PYTHONUNBUFFERED=1 \           
-    PYTHONDONTWRITEBYTECODE=1   
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
 
-# Копируем весь исходный код и даем права пользователю
+# Копируем исходники приложения с установкой владельца
 COPY --chown=appuser:appuser . .
 
-# Копируем C++ биндинг
+# Копируем скомпилированный C++ биндинг из билд-стейджа
 COPY --from=builder \
   /app/infra/utils/embedder_cpp/embedder_cpp.cpython-314-*.so \
   /app/infra/utils/embedder_cpp/
 
-# Переключаемся на непривилегированного пользователя
+# Переключаемся на неправавого пользователя для безопасности
 USER appuser
