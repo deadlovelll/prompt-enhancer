@@ -49,7 +49,7 @@ class TextDbClient:
     async def search(
         self,
         index: str,
-        query: TextDatabaseQuery,
+        query: ElasticQuery,
         size: int = 10,
     ) -> ObjectApiResponse:
         """
