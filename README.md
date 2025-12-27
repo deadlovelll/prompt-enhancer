@@ -17,29 +17,25 @@
 
 ## Маршрутизация по документации
 
-### Application Layer
-- **Документы**
-  - [README](app/application/documents/README.md)
-  - [Сервисы](app/application/documents/services/README.md)
-  - [Use-case](app/application/documents/use_cases/README.md)
-- **Ответы**
-  - [README](app/application/answers/README.md)
-  - [Сервисы](app/application/answers/services/README.md)
-  - [Use-case](app/application/answers/use_cases/README.md)
+- [**Application Layer**](app/application/README.md)
+  - [Документы](app/application/documents/README.md)
+    - [Сервисы](app/application/documents/services/README.md)
+    - [Use-case](app/application/documents/use_cases/README.md)
+  - [Ответы](app/application/answers/README.md)
+    - [Сервисы](app/application/answers/services/README.md)
+    - [Use-case](app/application/answers/use_cases/README.md)
+    - [DTO](app/application/answers/dto/README.md)
 
-### Domain Layer
-- [Обзор домена](app/domain/README.md)
-- [Документы](app/domain/document/README.md)
-- [Чанки документов](app/domain/document_chunk/README.md)
-- [Shared](app/domain/shared/README.md)
+- [**Domain Layer**](app/domain/README.md)
+  - [Документы](app/domain/document/README.md)
+  - [Чанки документов](app/domain/document_chunk/README.md)
+  - [Shared](app/domain/shared/README.md)
 
-### Infrastructure Layer
-- [Обзор инфраструктуры](app/infra/README.md)
-- [Базы данных](app/infra/db/README.md)
-- [Утилиты](app/infra/utils/README.md)
+- [**Infrastructure Layer**](app/infra/README.md)
+  - [Базы данных](app/infra/db/README.md)
+  - [Утилиты](app/infra/utils/README.md)
 
-### Tests
-- [Структура тестов](app/tests/README.md)
+- [**Tests**](app/tests/README.md)
 
 ## Описание
 
