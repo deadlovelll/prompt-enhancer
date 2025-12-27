@@ -1,6 +1,6 @@
-import unittest
 import asyncio
-from unittest.mock import patch, MagicMock
+import unittest
+from unittest.mock import MagicMock, patch
 
 import fitz
 
@@ -9,10 +9,10 @@ from infra.utils import Parser
 
 
 class TestParser(unittest.TestCase):
-    
+
     def setUp(self):
         self.parser = Parser()
-    
+
     def test_process_file_extracts_text(self):
         doc_bytes = fitz.open()
         page = doc_bytes.new_page()
@@ -29,11 +29,11 @@ class TestParser(unittest.TestCase):
         page.insert_text((72, 72), "Hello World !")
         pdf_bytes = doc_bytes.write()
         doc_bytes.close()
-        
+
         document = Document(
-            id=1, 
-            content=pdf_bytes, 
-            content_type="pdf", 
+            id=1,
+            content=pdf_bytes,
+            content_type="pdf",
             name="file",
         )
 

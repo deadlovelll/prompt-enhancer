@@ -1,10 +1,11 @@
 import unittest
 from io import BytesIO
+
 from fastapi import UploadFile
 
 from domain.document.model import Document
-from infra.utils.object_mapper import ObjectMapper
 from infra.utils.file_mapper import FileMapper
+from infra.utils.object_mapper import ObjectMapper
 
 
 class DummyObjectMapper(ObjectMapper):
@@ -22,8 +23,8 @@ class TestFileMapper(unittest.IsolatedAsyncioTestCase):
     async def test_file_mapping(self):
         file_content: bytes = b"Hello, world!"
         upload_file: UploadFile = UploadFile(
-            filename="test.txt", 
-            file=BytesIO(file_content)
+            filename="test.txt",
+            file=BytesIO(file_content),
         )
 
         object_mapper: DummyObjectMapper = DummyObjectMapper()

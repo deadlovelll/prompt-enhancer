@@ -1,18 +1,19 @@
 import unittest
 from unittest.mock import AsyncMock, Mock
 
-from elasticsearch import BadRequestError
 from elastic_transport._models import ApiResponseMeta, HttpHeaders, NodeConfig
+from elasticsearch import BadRequestError
 
 from domain.document_chunk.model import DocumentChunk
 from domain.shared.exceptions import DatabaseException, UnexpectedException
-from infra.db.text.repository.document.repository import TextDocumentRepository
 from infra.db.text.client import TextDbClient
 from infra.db.text.query import (
-    ActionCreator, 
+    ActionCreator,
     SearchQueryBuilder,
 )
+from infra.db.text.repository.document.repository import TextDocumentRepository
 from infra.logger import Logger
+
 
 class TestTextDocumentRepository(unittest.IsolatedAsyncioTestCase):
 
@@ -25,7 +26,7 @@ class TestTextDocumentRepository(unittest.IsolatedAsyncioTestCase):
             client=self.mock_client,
             search_query_builder=self.mock_query_builder,
             action_creator=self.mock_action_creator,
-            logger=self.mock_logger
+            logger=self.mock_logger,
         )
 
     async def test_create_raises_database_exception(self):
@@ -38,13 +39,13 @@ class TestTextDocumentRepository(unittest.IsolatedAsyncioTestCase):
                 http_version="http/1.1",
                 duration=1.0,
                 headers=HttpHeaders(),
-                node=NodeConfig(scheme="", host="", port=111000)
-            )
+                node=NodeConfig(scheme="", host="", port=111000),
+            ),
         )
         with self.assertRaises(DatabaseException):
             await self.repo.create(
-                document_id=1, 
-                semantic_chunks=[("1", "text")]
+                document_id=1,
+                semantic_chunks=[("1", "text")],
             )
         self.mock_logger.error.assert_called_once()
 
@@ -57,22 +58,22 @@ class TestTextDocumentRepository(unittest.IsolatedAsyncioTestCase):
 
     async def test_get_returns_chunks(self):
         hits: dict[
-            str, 
-            dict[str, list[dict[str, str | float | dict[str, str| int]]]]
+            str,
+            dict[str, list[dict[str, str | float | dict[str, str| int]]]],
         ]
         hits = {
             "hits": {
                 "hits": [
                     {
-                        "_id": "1", 
+                        "_id": "1",
                         "_source": {
-                            "document_id": 1, 
-                            "text": "hello"
-                        }, 
+                            "document_id": 1,
+                            "text": "hello",
+                        },
                         "_score": 1.0,
-                    }
-                ]
-            }
+                    },
+                ],
+            },
         }
         self.mock_query_builder.build.return_value = {}
         self.mock_client.search.return_value = hits

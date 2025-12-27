@@ -2,14 +2,14 @@ import unittest
 
 from elastic_transport import ObjectApiResponse
 
+from domain.document_chunk.model.model import DocumentChunk
 from infra.db.text.client.client import TextDbClient
-from infra.db.text.repository.document.repository import TextDocumentRepository
 from infra.db.text.query import (
-    ActionCreator, 
+    ActionCreator,
     SearchQueryBuilder,
 )
+from infra.db.text.repository.document.repository import TextDocumentRepository
 from infra.logger import Logger
-from domain.document_chunk.model.model import DocumentChunk
 
 
 class TestTextDocumentRepositoryIntegration(unittest.IsolatedAsyncioTestCase):
@@ -18,25 +18,25 @@ class TestTextDocumentRepositoryIntegration(unittest.IsolatedAsyncioTestCase):
         self.client: TextDbClient = TextDbClient()
         await self.client.startup()
         self.index: str = "document_test"
-        
+
         if not await self.client._client.indices.exists(index=self.index):
             await self.client._client.indices.create(index=self.index)
-        
+
         self.logger: Logger = Logger()
         self.action_creator: ActionCreator = ActionCreator()
         self.query_builder: SearchQueryBuilder = SearchQueryBuilder()
-        
+
         self.repo: TextDocumentRepository = TextDocumentRepository(
             client=self.client,
             search_query_builder=self.query_builder,
             action_creator=self.action_creator,
-            logger=self.logger
+            logger=self.logger,
         )
 
         await self.client._client.index(
             index=self.index,
             id="1",
-            document={"document_id": 1, "text": "This is a test document"}
+            document={"document_id": 1, "text": "This is a test document"},
         )
         await self.client._client.indices.refresh(index=self.index)
 
@@ -58,9 +58,9 @@ class TestTextDocumentRepositoryIntegration(unittest.IsolatedAsyncioTestCase):
         chunks: list[tuple[str, str]] = [("1", "Some text for chunk")]
 
         await self.repo.create(
-            document_id=2, 
+            document_id=2,
             semantic_chunks=chunks,
-            index="document_test"
+            index="document_test",
         )
         await self.client._client.indices.refresh(index=self.index)
 
@@ -71,8 +71,8 @@ class TestTextDocumentRepositoryIntegration(unittest.IsolatedAsyncioTestCase):
                     "must": [
                         {"term": {"document_id": 2}},
                         {"match": {"text": "Some text for chunk"}},
-                    ]
-                }
+                    ],
+                },
             },
         )
 

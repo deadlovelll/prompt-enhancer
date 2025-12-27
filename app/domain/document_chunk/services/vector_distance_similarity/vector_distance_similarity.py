@@ -18,6 +18,7 @@ class VectorDistanceSimilarity:
 
         Args:
             all_chunks (list[DocumentChunk]): Список чанков документов.
+
         """
         for chunk in all_chunks:
             if chunk.vec_distance is not None:

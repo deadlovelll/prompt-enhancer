@@ -18,7 +18,7 @@ class TestSentenceTokenizer(unittest.TestCase):
         result = self.tokenizer.tokenize(text)
         self.assertEqual(
             result,
-            ["Hello world.", "How are you?", "I'm fine!"]
+            ["Hello world.", "How are you?", "I'm fine!"],
         )
 
     def test_multiple_punctuation(self):
@@ -26,7 +26,7 @@ class TestSentenceTokenizer(unittest.TestCase):
         result = self.tokenizer.tokenize(text)
         self.assertEqual(
             result,
-            ["What?!", "Are you serious!!!", "Yes."]
+            ["What?!", "Are you serious!!!", "Yes."],
         )
 
     def test_no_space_after_punctuation(self):
@@ -38,7 +38,7 @@ class TestSentenceTokenizer(unittest.TestCase):
         # Это фиксируем тестом, чтобы поведение было явным.
         self.assertEqual(
             result,
-            ["Hello world.How are you?"]
+            ["Hello world.How are you?"],
         )
 
     def test_trailing_text_without_punctuation(self):
@@ -46,7 +46,7 @@ class TestSentenceTokenizer(unittest.TestCase):
         result = self.tokenizer.tokenize(text)
         self.assertEqual(
             result,
-            ["Hello world.", "This is last sentence"]
+            ["Hello world.", "This is last sentence"],
         )
 
     def test_only_whitespace(self):
@@ -64,5 +64,5 @@ class TestSentenceTokenizer(unittest.TestCase):
         result = self.tokenizer.tokenize(text)
         self.assertEqual(
             result,
-            ["Hello world.", "How are you?", "I'm fine."]
+            ["Hello world.", "How are you?", "I'm fine."],
         )

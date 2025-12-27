@@ -18,6 +18,7 @@ class Document:
         на уровне домена, без привязки к конкретной инфраструктуре
         хранения или API.
     """
+
     id: int
     name: str
     content: bytes

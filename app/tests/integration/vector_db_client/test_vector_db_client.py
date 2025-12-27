@@ -29,7 +29,7 @@ class TestVectorDbClientIntegration(unittest.IsolatedAsyncioTestCase):
         INSERT INTO test_documents (id, content, embedding, document_id)
         VALUES (%s, %s, %s, %s)
         """
-        
+
         first_id: str = str(uuid.uuid4())
         second_id: str = str(uuid.uuid4())
 
@@ -50,7 +50,7 @@ class TestVectorDbClientIntegration(unittest.IsolatedAsyncioTestCase):
 
         await self.client.create_batch(insert_query, values)
         rows: list[DictRow] = await self.client.search(
-            "SELECT id, content, document_id FROM test_documents ORDER BY id"
+            "SELECT id, content, document_id FROM test_documents ORDER BY id",
         )
 
         self.assertEqual(len(rows), 2)
@@ -61,7 +61,7 @@ class TestVectorDbClientIntegration(unittest.IsolatedAsyncioTestCase):
 
     async def test_search_returns_empty_when_no_rows(self):
         rows: list[DictRow] = await self.client.search(
-            "SELECT * FROM test_documents"
+            "SELECT * FROM test_documents",
         )
         self.assertEqual(rows, [])
 

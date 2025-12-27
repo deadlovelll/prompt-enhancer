@@ -1,5 +1,6 @@
 import unittest
-from infra.utils.tokenizer import Tokenizer 
+
+from infra.utils.tokenizer import Tokenizer
 
 
 class TestTokenizerIntegration(unittest.TestCase):
@@ -13,6 +14,6 @@ class TestTokenizerIntegration(unittest.TestCase):
 
         self.assertIn("input_ids", tokens)
         self.assertTrue(
-            len(tokens["input_ids"]) > 0, 
+            len(tokens["input_ids"]) > 0,
             "Токенизация вернула пустой результат",
         )

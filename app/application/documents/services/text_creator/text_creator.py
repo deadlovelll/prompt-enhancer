@@ -50,6 +50,7 @@ class TextCreator:
             через репозиторий.
             UnexpectedException: В случае неожиданной ошибки при 
             обработке данных.
+
         """
         # Сохраняем чанки в репозитории
         await self._repo.create(document_id, semantic_chunks)

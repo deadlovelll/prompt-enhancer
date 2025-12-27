@@ -1,17 +1,16 @@
 import asyncio
 from asyncio import Task
 
-from domain.document_chunk.model import DocumentChunk
-
 from application.answers.services.text_searcher import TextSearcher
 from application.answers.services.vector_searcher import VectorSearcher
+from domain.document_chunk.model import DocumentChunk
 
 
 class ChunkRetriever:
-    
-    # Слоты для экономии памяти 
-    __slots__ = ("_vector_searcher", "_text_searcher")
-    
+
+    # Слоты для экономии памяти
+    __slots__ = ("_text_searcher", "_vector_searcher")
+
     def __init__(
         self,
         vector_searcher: VectorSearcher,
@@ -25,14 +24,15 @@ class ChunkRetriever:
             поиска.
             text_searcher (TextSearcher): Сервис для полнотекстового 
             поиска.
+
         """
         # Модуль векторного поиска
         self._vector_searcher: VectorSearcher = vector_searcher
         # Модуль полнотекстового поиска
         self._text_searcher: TextSearcher = text_searcher
-        
+
     async def retrieve(self, text: str) -> tuple[
-        list[DocumentChunk], 
+        list[DocumentChunk],
         list[DocumentChunk],
     ]:
         """
@@ -50,21 +50,22 @@ class ChunkRetriever:
             tuple[list[DocumentChunk], list[DocumentChunk]]:
                 - vector_documents: Результаты векторного поиска.
                 - text_documents: Результаты полнотекстового поиска.
+
         """
         # Асинхронная задача для параллельного выполнения поисков
         async with asyncio.TaskGroup() as tg:
             # Создаём задачу для полнотекстового поиска
             text_task: Task = tg.create_task(
-                self._text_searcher.retrieve(text)
+                self._text_searcher.retrieve(text),
             )
             # Создаём задачу для векторного поиска
             vector_task: Task = tg.create_task(
-                self._vector_searcher.retrieve(text)
+                self._vector_searcher.retrieve(text),
             )
 
         # Получаем результаты после завершения задач
         text_documents: list[DocumentChunk] = text_task.result()
         vector_documents: list[DocumentChunk] = vector_task.result()
-        
+
         # Возвращаем векторные и текстовые документы
         return vector_documents, text_documents

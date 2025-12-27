@@ -26,13 +26,14 @@ class NewSentenceEmbedder:
         Args:
             tokenizer (Tokenizer): Экземпляр токенизатора Hugging Face.
             embedder (embedder_cpp.Embedder): Экземпляр C++ эмбеддера.
+
         """
         # Эмбеддер предложений
         self._embedder: embedder_cpp.Embedder = embedder
         self._tokenizer: Tokenizer = tokenizer
 
     def embed(
-        self, 
+        self,
         sentences: list[str],
         to_list: bool = False,
     ) -> list[list[float]] | np.ndarray:
@@ -46,6 +47,7 @@ class NewSentenceEmbedder:
         Returns:
             np.ndarray: Массив эмбеддингов размером (num_sentences, 
             embedding_dim).
+
         """
         # Создаем список для тензоров
         all_embeddings = []
@@ -60,13 +62,13 @@ class NewSentenceEmbedder:
             # максимальная длина предложения
             max_length=48,
             # возвращаем тензоры PyTorch
-            return_tensors="pt"
+            return_tensors="pt",
         )
-        # Извлекаем тензоры input_ids и 
+        # Извлекаем тензоры input_ids и
         # attention_mask из токенизатора
         input_ids = encodings["input_ids"]
         attention_mask = encodings["attention_mask"]
-        
+
         # Обработка предложений батчами
         for i in range(0, len(sentences), batch_size):
             # Берём подбатч из input_ids
@@ -76,13 +78,13 @@ class NewSentenceEmbedder:
 
             # Инференс через C++ эмбеддер
             batch_embeddings = self._embedder.infer(
-                batch_input_ids, 
-                batch_attention_mask
+                batch_input_ids,
+                batch_attention_mask,
             )
             # Добавляем эмбеддинги батча в общий список
             all_embeddings.extend(batch_embeddings)
-            
-        # Объединяем все тензоры батчей в 
+
+        # Объединяем все тензоры батчей в
         # один тензор по нулевой оси (батч-ось)
         all_embeddings_tensor = torch.cat(all_embeddings, dim=0)
         # Переносим тензор на CPU и конвертируем в numpy-массив

@@ -4,9 +4,9 @@ from application.answers.dto import GetDocumentDTO
 from application.answers.use_cases import GetAnswerUseCase
 from domain.document_chunk.model import DocumentChunk
 from domain.shared.exceptions import (
-    DatabaseException, 
-    UnexpectedException, 
+    DatabaseException,
     NoRelevantDataException,
+    UnexpectedException,
 )
 from infra.utils import ObjectMapper
 
@@ -86,7 +86,7 @@ class GetAnswerAdapter:
                 content=presentation_documents,
                 status_code=200,
             )
-        
+
         # Отлавливаем ошибки базы данных
         except DatabaseException:
             # Формируем сообщение в случае доменной ошибки
@@ -96,8 +96,8 @@ class GetAnswerAdapter:
                 content=result,
                 status_code=500,
             )
-        
-        # Отлавливаем ошибки, связанные с 
+
+        # Отлавливаем ошибки, связанные с
         # отсутствием релевантной информации
         except NoRelevantDataException:
             # Формируем сообщение в случае доменной ошибки

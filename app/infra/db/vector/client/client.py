@@ -43,6 +43,7 @@ class VectorDbClient:
         Raises:
             VECTOR_DATABASE_EXCEPTIONS: В случае ошибок при создании пула или 
             регистрации адаптеров в базе данных.
+
         """
         async def configure(conn):
             await register_vector_async(conn)
@@ -68,6 +69,7 @@ class VectorDbClient:
         Raises:
             VECTOR_DATABASE_EXCEPTIONS: В случае ошибок при закрытии пула 
             соединений.
+
         """
         if self.pool:
             await self.pool.close()
@@ -91,6 +93,7 @@ class VectorDbClient:
 
         Raises:
             VECTOR_DATABASE_EXCEPTIONS: В случае ошибок работы с базой данных.
+
         """
         async with self.pool.connection() as conn:
             async with conn.cursor() as cur:
@@ -114,6 +117,7 @@ class VectorDbClient:
 
         Raises:
             VECTOR_DATABASE_EXCEPTIONS: В случае ошибок работы с базой данных.
+
         """
         async with self.pool.connection() as conn:
             async with conn.cursor() as cur:

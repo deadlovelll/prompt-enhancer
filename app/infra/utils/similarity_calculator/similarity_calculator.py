@@ -23,7 +23,7 @@ class SimilarityCalculator:
     Класс не нормализует векторы и не проверяет входные данные —
     предполагается, что эмбеддинги уже приведены к нужному виду.
     """
-    
+
     def calculate(self, embeddings: np.ndarray) -> np.ndarray:
         """
         Рассчитывает локальные значения схожести для последовательности
@@ -42,6 +42,7 @@ class SimilarityCalculator:
 
                 Если количество эмбеддингов меньше размера окна,
                 возвращается пустой массив.
+
         """
         # Размер скользящего окна.
         # Используются два перекрывающихся подокна длины window - 1.
@@ -52,7 +53,7 @@ class SimilarityCalculator:
         # 2. усредняем embeddings[i + 1 : i + window]
         # 3. считаем скалярное произведение средних векторов
         similarities: np.ndarray = np.array([
-            np.dot(embeddings[i:i+window-1].mean(axis=0), 
+            np.dot(embeddings[i:i+window-1].mean(axis=0),
             embeddings[i+1:i+window].mean(axis=0))
             for i in range(len(embeddings) - window + 1)
         ])

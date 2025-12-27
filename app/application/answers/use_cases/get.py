@@ -1,10 +1,10 @@
 import deal
 
-from application.answers.services.aggregator import Aggregator
 from application.answers.services import ChunkRetriever
+from application.answers.services.aggregator import Aggregator
 from domain.document_chunk.model.model import DocumentChunk
 from domain.shared.exceptions import (
-    DatabaseException, 
+    DatabaseException,
     NoRelevantDataException,
     UnexpectedException,
 )
@@ -64,9 +64,9 @@ class GetAnswerUseCase:
         """
         vector_results: list[DocumentChunk]
         text_results: list[DocumentChunk]
-        
+
         # Получаем результаты для векторного и
-        # полнотекстового поиска 
+        # полнотекстового поиска
         vector_results, text_results = (
             await self._chunk_retriever.retrieve(text)
         )

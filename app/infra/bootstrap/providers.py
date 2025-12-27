@@ -9,10 +9,10 @@ from dishka import (
 
 from application.answers.services import (
     Aggregator,
+    ChunkRetriever,
     ResultRanker,
     TextSearcher,
     VectorSearcher,
-    ChunkRetriever,
 )
 from application.answers.use_cases import GetAnswerUseCase
 from application.documents.services import (
@@ -37,28 +37,28 @@ from domain.shared.services import (
 from infra.adapters.answers import GetAnswerAdapter
 from infra.adapters.documents import CreateDocumentAdapter
 from infra.db.text.client import TextDbClient
-from infra.db.text.repository.document import TextDocumentRepository
 from infra.db.text.query import (
     ActionCreator,
     SearchQueryBuilder,
 )
+from infra.db.text.repository.document import TextDocumentRepository
 from infra.db.vector.client import VectorDbClient
-from infra.db.vector.repository.document import VectorDocumentRepository
 from infra.db.vector.query import (
     CreateDocumentChunkQuery,
     ListDocumentsQuery,
     TupleCreator,
 )
+from infra.db.vector.repository.document import VectorDocumentRepository
 from infra.logger import Logger
 from infra.utils import (
     CrossEncoder,
     FileMapper,
+    NewSentenceEmbedder,
     ObjectMapper,
     Parser,
     SentenceSegmenter,
     SimilarityCalculator,
     Tokenizer,
-    NewSentenceEmbedder,
 )
 from infra.utils.embedder_cpp import embedder_cpp
 
@@ -94,7 +94,7 @@ class DomainModuleProvider(Provider):
         TopKSelector,
         ResultSorter,
     )
-    
+
 class DomainSingletonProvider(Provider):
     scope = Scope.APP
     modules = provide_all(
@@ -136,7 +136,7 @@ class InfraModulesProvider(Provider):
         TupleCreator,
         ActionCreator,
         SimilarityCalculator,
-        NewSentenceEmbedder
+        NewSentenceEmbedder,
     )
 
 
@@ -160,7 +160,7 @@ class TextDbProvider(Provider):
         yield client
 
 # Зависимость cpp эмбеддера
-# - должен быть синглтоном    
+# - должен быть синглтоном
 class EmbedderProvider(Provider):
     @provide(scope=Scope.APP)
     def new_embedder(self) -> Iterable[embedder_cpp.Embedder]:

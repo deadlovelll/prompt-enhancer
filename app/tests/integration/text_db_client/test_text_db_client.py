@@ -19,7 +19,7 @@ class TestTextDbClientIntegration(unittest.IsolatedAsyncioTestCase):
         await self.client._client.index(
             index=self.index,
             id="1",
-            document={"field": "value"}
+            document={"field": "value"},
         )
         await self.client._client.indices.refresh(index=self.index)
 
@@ -30,7 +30,7 @@ class TestTextDbClientIntegration(unittest.IsolatedAsyncioTestCase):
     async def test_search(self):
         query: ElasticQuery = ElasticQuery({"query": {"match_all": {}}})
         response: ObjectApiResponse = await self.client.search(
-            self.index, 
+            self.index,
             query,
         )
         self.assertGreaterEqual(len(response["hits"]["hits"]), 1)
@@ -39,11 +39,11 @@ class TestTextDbClientIntegration(unittest.IsolatedAsyncioTestCase):
         response: ObjectApiResponse = await self.client.update(
             index=self.index,
             id="1",
-            fields={"field": "new_value"}
+            fields={"field": "new_value"},
         )
         self.assertIn("_shards", response)
         doc: ObjectApiResponse = await self.client._client.get(
-            index=self.index, 
+            index=self.index,
             id="1",
         )
         self.assertEqual(doc["_source"]["field"], "new_value")
@@ -51,17 +51,17 @@ class TestTextDbClientIntegration(unittest.IsolatedAsyncioTestCase):
     async def test_bulk_index(self):
         actions: list[dict[str, str | dict[str, str]]] = [
             {
-                "_op_type": "index", 
-                "_index": self.index, 
-                "_id": "2", 
-                "_source": {"field": "bulk"}
+                "_op_type": "index",
+                "_index": self.index,
+                "_id": "2",
+                "_source": {"field": "bulk"},
             },
             {
-                "_op_type": "index", 
-                "_index": self.index, 
-                "_id": "3", 
-                "_source": {"field": "bulk"}
-            }
+                "_op_type": "index",
+                "_index": self.index,
+                "_id": "3",
+                "_source": {"field": "bulk"},
+            },
         ]
         success, errors = await self.client.bulk_index(actions)
         self.assertEqual(success, 2)
@@ -69,7 +69,7 @@ class TestTextDbClientIntegration(unittest.IsolatedAsyncioTestCase):
 
         await self.client._client.indices.refresh(index=self.index)
         doc2: ObjectApiResponse = await self.client._client.get(
-            index=self.index, 
+            index=self.index,
             id="2",
         )
         self.assertEqual(doc2["_source"]["field"], "bulk")

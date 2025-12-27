@@ -6,13 +6,13 @@ from infra.bootstrap.providers import (
     AdapterProvider,
     ApplicationModuleProvider,
     DomainModuleProvider,
+    DomainSingletonProvider,
+    EmbedderProvider,
     InfraModulesProvider,
     InfraSingletonProvider,
     TextDbProvider,
     UseCaseProvider,
     VectorDbProvider,
-    DomainSingletonProvider,
-    EmbedderProvider,
 )
 
 

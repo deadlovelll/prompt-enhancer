@@ -1,12 +1,13 @@
 import unittest
 from unittest.mock import AsyncMock, MagicMock
+
+from application.documents.use_cases import CreateDocumentUseCase
 from domain.document.model import Document
 from domain.shared.exceptions import DatabaseException, EmptyDocumentException
-from application.documents.use_cases import CreateDocumentUseCase
 
 
 class TestCreateDocumentUseCaseIntegrationMocks(
-    unittest.IsolatedAsyncioTestCase
+    unittest.IsolatedAsyncioTestCase,
 ):
 
     def setUp(self):
@@ -26,14 +27,14 @@ class TestCreateDocumentUseCaseIntegrationMocks(
             id=1,
             name="doc.txt",
             content=b"Some content",
-            content_type="text/plain"
+            content_type="text/plain",
         )
 
     async def test_execute_success(self):
         self.parser.parse.return_value = "Parsed text"
         self.tokenizer.tokenize.return_value = ["Sentence 1", "Sentence 2"]
         self.chunker.chunk.return_value = [
-            ("Sentence 1", "chunk1"), 
+            ("Sentence 1", "chunk1"),
             ("Sentence 2", "chunk2"),
         ]
 
@@ -44,7 +45,7 @@ class TestCreateDocumentUseCaseIntegrationMocks(
         self.chunker.chunk.assert_called_once_with(["Sentence 1", "Sentence 2"])
         self.writer.write.assert_awaited_once_with(
             self.doc.id,
-            [("Sentence 1", "chunk1"), ("Sentence 2", "chunk2")]
+            [("Sentence 1", "chunk1"), ("Sentence 2", "chunk2")],
         )
 
     async def test_execute_empty_document(self):

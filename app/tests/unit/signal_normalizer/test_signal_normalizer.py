@@ -1,6 +1,6 @@
-import unittest
 import math
 import statistics
+import unittest
 
 from domain.document_chunk.model import DocumentChunk
 from domain.document_chunk.services import SignalNormalizer

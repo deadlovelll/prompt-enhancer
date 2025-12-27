@@ -28,6 +28,7 @@ class FileMapper:
         Args:
             object_mapper (ObjectMapper): Сервис для маппинга словаря в 
             объектную модель.
+
         """
         # Мапппер
         self._object_mapper: ObjectMapper = object_mapper
@@ -47,6 +48,7 @@ class FileMapper:
         Returns:
             Document: Экземпляр модели Document, содержащий данные 
             файла.
+
         """
         # Читаем содержимое файла
         upload_file: bytes = await file.read()

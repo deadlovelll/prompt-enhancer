@@ -1,19 +1,18 @@
 import unittest
 from unittest.mock import AsyncMock
 
-from fastapi_msgspec.responses import MsgSpecJSONResponse
 import msgspec
-
 from fastapi_msgspec.responses import MsgSpecJSONResponse
-from infra.adapters.answers import GetAnswerAdapter
+
 from application.answers.dto import GetDocumentDTO
 from application.answers.use_cases import GetAnswerUseCase
 from domain.document_chunk.model import DocumentChunk
 from domain.shared.exceptions import (
     DatabaseException,
-    UnexpectedException,
     NoRelevantDataException,
+    UnexpectedException,
 )
+from infra.adapters.answers import GetAnswerAdapter
 from infra.utils import ObjectMapper
 
 
@@ -31,19 +30,19 @@ class TestGetAnswerAdapter(unittest.IsolatedAsyncioTestCase):
             use_case=self.use_case,
             object_mapper=self.object_mapper,
         )
-        
+
     async def _decode_response(self, response: MsgSpecJSONResponse):
         return msgspec.json.decode(response.body)
 
     async def test_successful_mapping(self) -> None:
         documents: list[DocumentChunk] = [
             DocumentChunk(
-                id="1", 
-                document_id=10, 
-                text="hello", 
-                bm25_score=0.5, 
-                bm25_rank=1
-            )
+                id="1",
+                document_id=10,
+                text="hello",
+                bm25_score=0.5,
+                bm25_rank=1,
+            ),
         ]
         self.use_case.execute.return_value = documents
 
@@ -84,6 +83,6 @@ class TestGetAnswerAdapter(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(response.status_code, 500)
         self.assertEqual(
-            body, 
-            "Что то произошло не так при исполнении запроса"
+            body,
+            "Что то произошло не так при исполнении запроса",
         )

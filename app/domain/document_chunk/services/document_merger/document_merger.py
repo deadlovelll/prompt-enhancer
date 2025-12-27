@@ -32,6 +32,7 @@ class DocumentMerger:
             list[DocumentChunk]: Список объединённых документов с 
             актуальными векторными оценками и исходными текстовыми 
             данными.
+
         """
         # Формируем мапу со всеми документами
         all_chunks: dict[str, DocumentChunk] = {}

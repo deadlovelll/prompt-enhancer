@@ -2,7 +2,7 @@ from dishka.integrations.fastapi import (
     FromDishka,
     inject,
 )
-from fastapi import APIRouter, UploadFile, Query, File
+from fastapi import APIRouter, File, Query, UploadFile
 from fastapi_msgspec.responses import MsgSpecJSONResponse
 
 from api.routers.base.router import BaseRouter
@@ -41,8 +41,8 @@ class DocumentsRouter(
         self,
         adapter: FromDishka[CreateDocumentAdapter],
         file_id: int = Query(
-            ..., 
-            description="ID файла для связки с документом"
+            ...,
+            description="ID файла для связки с документом",
         ),
         file: UploadFile = File(..., description="Загружаемый документ"),
     ) -> MsgSpecJSONResponse:

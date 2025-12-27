@@ -1,4 +1,5 @@
 import unittest
+
 import numpy as np
 
 from infra.utils import SentenceSegmenter
@@ -12,7 +13,7 @@ class TestSentenceSegmenter(unittest.TestCase):
     def test_basic_segmentation(self):
         sentences: list[str] = [f"Sentence {i} " + "x"*50 for i in range(15)]
         similarities: np.ndarray  = np.ones(14)
-        similarities[9] = -1.0  
+        similarities[9] = -1.0
 
         chunks: list[str] = self.segmenter.segment(sentences, similarities)
         self.assertGreaterEqual(len(chunks), 2)
@@ -29,7 +30,7 @@ class TestSentenceSegmenter(unittest.TestCase):
 
     def test_last_chunk_always_added(self):
         sentences: list[str] = [f"Sentence {i}" for i in range(12)]
-        similarities: np.ndarray = np.ones(11) 
+        similarities: np.ndarray = np.ones(11)
 
         chunks: list[str] = self.segmenter.segment(sentences, similarities)
 
@@ -39,7 +40,7 @@ class TestSentenceSegmenter(unittest.TestCase):
     def test_threshold_behavior(self):
         sentences: list[str] = [f"Sentence {i} " + "y"*50 for i in range(20)]
         similarities: np.ndarray = np.ones(19)
-        similarities[10] = -1.0 
+        similarities[10] = -1.0
 
         chunks: list[str] = self.segmenter.segment(sentences, similarities)
 
@@ -47,15 +48,15 @@ class TestSentenceSegmenter(unittest.TestCase):
         self.assertGreaterEqual(first_chunk_len, 10)
 
         total_sentences: int = sum(
-            self.count_sentences(c, sentences) 
+            self.count_sentences(c, sentences)
             for c in chunks
         )
         self.assertEqual(total_sentences, len(sentences))
-        
+
     def count_sentences(
-        self, 
-        chunk: str, 
+        self,
+        chunk: str,
         original_sentences: list[str],
     ) -> int:
-        
+
         return sum(1 for s in original_sentences if s in chunk)

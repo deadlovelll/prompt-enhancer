@@ -1,7 +1,7 @@
 import os
-import unittest
 import subprocess
 import sys
+import unittest
 
 
 class TestMain(unittest.TestCase):

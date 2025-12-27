@@ -1,5 +1,7 @@
 import unittest
+
 from infra.db.text.query import ActionCreator
+
 
 class TestActionCreator(unittest.TestCase):
 
@@ -13,7 +15,7 @@ class TestActionCreator(unittest.TestCase):
 
     def test_create_returns_correct_structure(self):
         actions = self.creator.create(
-            self.document_id, 
+            self.document_id,
             self.semantic_chunks,
             "document",
         )

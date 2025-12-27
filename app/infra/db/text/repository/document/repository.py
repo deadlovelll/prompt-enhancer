@@ -70,7 +70,7 @@ class TextDocumentRepository:
         self,
         document_id: int,
         semantic_chunks: list[tuple[str, str]],
-        index: str = "documents"
+        index: str = "documents",
     ) -> None:
         """
         Создаёт семантические чанки документа и сохраняет их в базу 
@@ -100,7 +100,7 @@ class TextDocumentRepository:
             actions: list[dict[str, str | dict[str, int | str]]]
             # Получаем действия для базы данных
             actions = self._action_creator.create(
-                document_id, 
+                document_id,
                 semantic_chunks,
                 index,
             )

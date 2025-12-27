@@ -27,15 +27,15 @@ class TestTupleCreator(unittest.TestCase):
 
     def test_multiple_chunks(self) -> None:
         semantic_chunks: list[tuple[str, str]] = [
-            ("c1", "Hello"), 
+            ("c1", "Hello"),
             ("c2", "World"),
         ]
         embeddings: list[list[float]] = [[0.1, 0.2], [0.3, 0.4]]
         document_id: int = 7
 
         result: list[tuple[str, str, str, int]] = self.creator.create(
-            semantic_chunks, 
-            embeddings, 
+            semantic_chunks,
+            embeddings,
             document_id,
         )
         expected: list[tuple[str, str, str, int]] = [
@@ -50,8 +50,8 @@ class TestTupleCreator(unittest.TestCase):
         document_id: int = 99
 
         result: list[tuple[str, str, str, int]] = self.creator.create(
-            semantic_chunks, 
-            embeddings, 
+            semantic_chunks,
+            embeddings,
             document_id,
         )
         self.assertIsInstance(result[0][2], str)

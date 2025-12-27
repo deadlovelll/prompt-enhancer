@@ -11,7 +11,7 @@ class VectorCreator:
     """
 
     # Слоты для экономии памяти
-    __slots__ = ("_repo", "_new_embedder")
+    __slots__ = ("_new_embedder", "_repo")
 
     def __init__(
         self,
@@ -26,6 +26,7 @@ class VectorCreator:
                 эмбеддингов текстовых чанков.
             repo (VectorDocumentRepository): Репозиторий для работы
                 с векторной базой данных.
+
         """
         # Репозиторий векторной базы
         self._repo = VectorDocumentRepository = repo
@@ -59,6 +60,7 @@ class VectorCreator:
             через репозиторий.
             UnexpectedException: В случае неожиданной ошибки при 
             обработке данных.
+
         """
         # Распаковываем текста чанков
         text_chunks: list[str] = [chunk[1] for chunk in semantic_chunks]
@@ -69,8 +71,8 @@ class VectorCreator:
             None,
             self._new_embedder.embed,
             text_chunks,
-            True
+            True,
         )
-        vector_list: list[list[float]] = vector_list_raw 
+        vector_list: list[list[float]] = vector_list_raw
         # Записываем чанк в базу данных
         await self._repo.create(document_id, semantic_chunks, vector_list)

@@ -1,6 +1,7 @@
-import unittest
 import random
+import unittest
 
+from application.answers.services import Aggregator, ResultRanker
 from domain.document_chunk.model.model import DocumentChunk
 from domain.document_chunk.services import (
     DocumentMerger,
@@ -10,7 +11,6 @@ from domain.document_chunk.services import (
     VectorDistanceSimilarity,
 )
 from domain.shared.services import ResultSorter, TopKSelector
-from application.answers.services import ResultRanker, Aggregator
 from infra.utils import CrossEncoder
 
 
@@ -45,10 +45,10 @@ class TestAggregatorIntegration(unittest.IsolatedAsyncioTestCase):
 
         self.text_docs: list[DocumentChunk] = [
             DocumentChunk(
-                id=i, 
-                document_id=i, 
-                text=f"Text doc {i}", 
-                bm25_score=random.random()
+                id=i,
+                document_id=i,
+                text=f"Text doc {i}",
+                bm25_score=random.random(),
             )
             for i in range(5)
         ]
@@ -57,7 +57,7 @@ class TestAggregatorIntegration(unittest.IsolatedAsyncioTestCase):
                 id=i+5,
                 document_id=i+5,
                 text=f"Vector doc {i}",
-                vec_similarity=random.random(), 
+                vec_similarity=random.random(),
             )
             for i in range(5)
         ]
@@ -65,14 +65,14 @@ class TestAggregatorIntegration(unittest.IsolatedAsyncioTestCase):
     async def test_aggregate_results(self):
         query = "Test query"
         results = await self.aggregator.aggregate_results(
-            self.text_docs, 
-            self.vector_docs, 
+            self.text_docs,
+            self.vector_docs,
             query,
         )
 
         self.assertTrue(all(isinstance(doc, DocumentChunk) for doc in results))
         scores: list[float] = [
-            getattr(doc, "final_score", 0.0) 
+            getattr(doc, "final_score", 0.0)
             for doc in results
         ]
         self.assertEqual(scores, sorted(scores, reverse=True))

@@ -1,17 +1,17 @@
 import unittest
 from unittest.mock import AsyncMock, MagicMock
 
+import msgspec
 from fastapi import UploadFile
 from fastapi_msgspec.responses import MsgSpecJSONResponse
-import msgspec
 
-from infra.adapters.documents.create import CreateDocumentAdapter
 from domain.document.model import Document
 from domain.shared.exceptions import (
     DatabaseException,
     EmptyDocumentException,
     UnexpectedException,
 )
+from infra.adapters.documents.create import CreateDocumentAdapter
 
 
 class TestCreateDocumentAdapterUnit(unittest.IsolatedAsyncioTestCase):

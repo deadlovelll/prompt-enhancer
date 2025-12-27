@@ -12,6 +12,7 @@ class CrossEncoder:
 
     Attributes:
         _model: экземпляр модели CrossEncoder.
+
     """
 
     # Слоты для экономии памяти
@@ -45,6 +46,7 @@ class CrossEncoder:
         Returns:
             list[float]: список оценок релевантности (float) для каждого
             документа.
+
         """
         # Получаем тексты полученной информации
         vec_texts: list[str] = [doc.text for doc in vector_documents]

@@ -1,4 +1,5 @@
 import unittest
+
 import numpy as np
 
 from infra.utils import SimilarityCalculator
@@ -20,7 +21,7 @@ class TestSimilarityCalculator(unittest.TestCase):
         ])
 
         expected = np.array([
-            np.dot([0.5, 0.5], [0.5, 1.0])
+            np.dot([0.5, 0.5], [0.5, 1.0]),
         ])
 
         result = self.calc.calculate(embeddings)

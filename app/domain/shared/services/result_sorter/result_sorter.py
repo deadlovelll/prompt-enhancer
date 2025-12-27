@@ -22,6 +22,7 @@ class ResultSorter:
         Returns:
             list[DocumentChunk]: Отсортированный список чанков 
             документов с наивысшим `final_score` первым.
+
         """
         # Используем стандартную функцию sorted с reverse=True
         # Предполагается, что в DocumentChunk определён

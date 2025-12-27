@@ -19,6 +19,7 @@ class SentenceSegmenter:
     - сегментации на шуме
     - разрывов внутри логически цельных блоков
     """
+
     # Минимальное количество предложений в одном чанке
     MIN_SENTENCES = 10
     # Минимальная суммарная длина чанка в символах
@@ -50,9 +51,9 @@ class SentenceSegmenter:
             list[str]:
                 Список текстовых чанков, каждый из которых представляет
                 собой объединение нескольких предложений.
+
         """
-        
-        # Если нет сходств - собираем 
+        # Если нет сходств - собираем
         # все предложения в один чанк
         if similarities.size == 0:
             return [" ".join(sentences)]
@@ -66,7 +67,7 @@ class SentenceSegmenter:
         # не реагируя на общий шум.
         threshold = max(
             np.quantile(similarities, 0.15),
-            similarities.mean() - 0.05 * similarities.std() 
+            similarities.mean() - 0.05 * similarities.std(),
         )
 
         # Список результирующих чанков

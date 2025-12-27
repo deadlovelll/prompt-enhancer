@@ -1,4 +1,5 @@
 import unittest
+
 from infra.db.vector.query import CreateDocumentChunkQuery
 
 

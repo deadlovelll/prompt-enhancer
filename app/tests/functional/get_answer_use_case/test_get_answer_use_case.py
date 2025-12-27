@@ -1,14 +1,15 @@
 import unittest
 from unittest.mock import AsyncMock
+
+from application.answers.services import ChunkRetriever
+from application.answers.services.aggregator import Aggregator
+from application.answers.use_cases import GetAnswerUseCase
 from domain.document_chunk.model.model import DocumentChunk
 from domain.shared.exceptions import (
-    DatabaseException, 
-    NoRelevantDataException, 
+    DatabaseException,
+    NoRelevantDataException,
     UnexpectedException,
 )
-from application.answers.use_cases import GetAnswerUseCase
-from application.answers.services.aggregator import Aggregator
-from application.answers.services import ChunkRetriever
 
 
 class TestGetAnswerUseCase(unittest.IsolatedAsyncioTestCase):
@@ -23,23 +24,23 @@ class TestGetAnswerUseCase(unittest.IsolatedAsyncioTestCase):
             aggregator=self.mock_aggregator,
         )
         self.text_chunk: DocumentChunk = DocumentChunk(
-            id=1, 
-            document_id=1, 
+            id=1,
+            document_id=1,
             text="text chunk",
         )
         self.vector_chunk: DocumentChunk = DocumentChunk(
-            id=2, 
-            document_id=2, 
+            id=2,
+            document_id=2,
             text="vector chunk",
         )
 
     async def test_execute_returns_aggregated_results(self):
         self.mock_chunk_retriever.retrieve.return_value = (
-            [self.vector_chunk], 
+            [self.vector_chunk],
             [self.text_chunk],
         )
         self.mock_aggregator.aggregate_results.return_value = [
-            self.vector_chunk, 
+            self.vector_chunk,
             self.text_chunk,
         ]
         result = await self.use_case.execute("test query")
@@ -49,7 +50,7 @@ class TestGetAnswerUseCase(unittest.IsolatedAsyncioTestCase):
         self.mock_aggregator.aggregate_results.assert_awaited_once_with(
             [self.text_chunk],
             [self.vector_chunk],
-            "test query"
+            "test query",
         )
         self.assertEqual(result, [self.vector_chunk, self.text_chunk])
 
