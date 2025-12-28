@@ -159,3 +159,40 @@ class TextDbClient:
             id=id,
             doc=fields,
         )
+
+    @deal.raises(
+        *TEXT_DATABASE_EXCEPTIONS,
+    )
+    async def delete(
+        self,
+        index: str,
+        field: str,
+        value: str | int | bool,
+    ) -> ObjectApiResponse:
+        """
+        Удаляет документы из Elasticsearch по значению поля.
+
+        Args:
+            index (str): Название индекса.
+            field (str): Имя поля.
+            value (str | int | bool): Значение поля.
+
+        Returns:
+            ObjectApiResponse: Результат операции delete_by_query.
+
+        Raises:
+            NotFoundError: Если индекс не найден.
+            RequestError: Некорректный запрос.
+            ApiError: Другие ошибки Elasticsearch.
+            ConnectionError, ConnectionTimeout: Ошибки сети.
+        """
+        return await self._client.delete_by_query(
+            index=index,
+            query={
+                "term": {
+                    field: value,
+                }
+            },
+            refresh=True,
+            conflicts="proceed",
+        )

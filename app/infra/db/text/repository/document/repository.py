@@ -201,3 +201,52 @@ class TextDocumentRepository:
                 f"Текст ошибки: {e}",
             )
             raise UnexpectedException()
+
+    @deal.raises(
+        DatabaseException,
+        UnexpectedException,
+    )
+    async def delete(
+        self,
+        document_id: int,
+        index: str = "document",
+    ) -> None:
+        """
+        Удаляет все документы (чанки), связанные с документом,
+        по значению поля `document_id`.
+
+        Args:
+            document_id (int): Идентификатор документа,
+                по которому удаляются связанные записи.
+            index (str, optional): Название индекса Elasticsearch.
+                Defaults to "document".
+
+        Raises:
+            DatabaseException: Ошибки Elasticsearch или сети.
+            UnexpectedException: Любые непредвиденные ошибки.
+        """
+        try:
+            # Удаляем все чанки из базы данных,
+            # связанные с документом
+            await self._client.delete(
+                index,
+                "document_id",
+                document_id,
+            )
+        # В случае ошибки связанной с базой данных
+        # - ререйзим в доменную ошибку
+        except TEXT_DATABASE_EXCEPTIONS as e:
+            self._logger.error(
+                "Произошла ошибка при записи в базу данных."
+                f"Текст ошибки: {e}",
+            )
+            raise DatabaseException()
+
+        # Логируем неождианную ошибку,
+        # и ререйзим ее в доменную
+        except Exception as e:
+            self._logger.exception(
+                "Произошла неождианная ошибка при записи в базу данных."
+                f"Текст ошибки: {e}",
+            )
+            raise UnexpectedException()

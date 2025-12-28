@@ -67,3 +67,27 @@ class DocumentsRouter(
         ```
         """
         return await adapter.create_document(file, file_id)
+    
+    @route(
+        path="/",
+        methods=["GET"],
+    )
+    @inject
+    async def list(
+        self,
+        adapter: FromDishka[CreateDocumentAdapter],
+    ) -> MsgSpecJSONResponse:
+        
+        pass
+    
+    @route(
+        path="/{id}/",
+        methods=["DELETE"],
+    )
+    @inject
+    async def delete(
+        self,
+        adapter: FromDishka[CreateDocumentAdapter],
+    ) -> MsgSpecJSONResponse:
+        
+        pass
