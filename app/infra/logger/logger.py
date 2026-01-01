@@ -1,3 +1,4 @@
+import sys
 import logging
 from logging import Logger, StreamHandler, Formatter
 from typing import Any
@@ -18,7 +19,7 @@ class Logger:
         self.logger.propagate = False
 
         if not self.logger.handlers:
-            handler: StreamHandler: Formatter = StreamHandler(sys.stdout)
+            handler: StreamHandler = StreamHandler(sys.stdout)
             formatter: Formatter = Formatter(
                 "[%(asctime)s] [%(levelname)s] [%(name)s] %(message)s",
                 datefmt="%Y-%m-%d %H:%M:%S",
