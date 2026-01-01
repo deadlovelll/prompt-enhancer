@@ -24,6 +24,10 @@ class BadKeysRouter(BaseRouter):
 async def endpoint():
     return {}
 
+async def ws_endpoint(ws):
+    await ws.accept()
+    await ws.close()
+
 
 class TestBaseRouter(unittest.TestCase):
     
@@ -44,10 +48,6 @@ class TestBaseRouter(unittest.TestCase):
 
     def test_register_websocket_route(self):
         r: SimpleRouter = self.SimpleRouter()
-
-        async def ws_endpoint(ws):
-            await ws.accept()
-            await ws.close()
 
         ws_endpoint._route_info = {
             "path": "/ws", 
