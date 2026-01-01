@@ -32,7 +32,7 @@ class ActionCreator:
         # Создаём actions для bulk-вставки
         actions: list[dict[str, str | dict[str, int | str]]] = [
             {
-                 # Тип операции — индексирование
+                # Тип операции — индексирование
                 "_op_type": "index",
                 # Название индекса
                 "_index": index,

@@ -18,7 +18,9 @@ class ChunkDeleter:
         vector_repo: VectorDocumentRepository,
     ) -> None:
         
+        # Репозиторий полнотекстовой базы
         self._text_repo: TextDocumentRepository = text_repo
+        # Репозиторий векторной базы
         self._vector_repo: VectorDocumentRepository = vector_repo
 
     @deal.raises(

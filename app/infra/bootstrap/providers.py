@@ -48,6 +48,7 @@ from infra.db.vector.query import (
     CreateDocumentChunkQuery,
     ListDocumentsQuery,
     TupleCreator,
+    DeleteQuery,
 )
 from infra.db.vector.repository.document import VectorDocumentRepository
 from infra.logger import Logger
@@ -136,6 +137,7 @@ class InfraModulesProvider(Provider):
         VectorCreator,
         SentenceSegmenter,
         CreateDocumentChunkQuery,
+        DeleteQuery,
         TupleCreator,
         ActionCreator,
         SimilarityCalculator,

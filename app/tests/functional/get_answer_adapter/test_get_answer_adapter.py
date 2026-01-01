@@ -28,7 +28,6 @@ class TestGetPromptAdapter(unittest.IsolatedAsyncioTestCase):
         )
         self.adapter: GetPromptAdapter = GetPromptAdapter(
             use_case=self.use_case,
-            object_mapper=self.object_mapper,
         )
 
     async def _decode_response(self, response: MsgSpecJSONResponse):
@@ -52,9 +51,8 @@ class TestGetPromptAdapter(unittest.IsolatedAsyncioTestCase):
         body = await self._decode_response(response)
 
         self.assertEqual(response.status_code, 200)
-        self.assertIsInstance(body, list)
-        self.assertIsInstance(body[0], dict)
-        self.assertEqual(body[0]["text"], "hello")
+        self.assertIsInstance(body, dict)
+        self.assertTrue('llm_prompt' in body.keys())
 
     async def test_database_exception_returns_500(self) -> None:
         self.use_case.execute.side_effect = DatabaseException()

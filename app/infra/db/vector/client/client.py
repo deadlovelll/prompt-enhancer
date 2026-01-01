@@ -41,8 +41,8 @@ class VectorDbClient:
         базе данных.
 
         Raises:
-            VECTOR_DATABASE_EXCEPTIONS: В случае ошибок при создании пула или 
-            регистрации адаптеров в базе данных.
+            VECTOR_DATABASE_EXCEPTIONS: В случае ошибок при создании 
+            пула или регистрации адаптеров в базе данных.
 
         """
         async def configure(conn):
@@ -67,8 +67,8 @@ class VectorDbClient:
         нового вызова `startup`.
 
         Raises:
-            VECTOR_DATABASE_EXCEPTIONS: В случае ошибок при закрытии пула 
-            соединений.
+            VECTOR_DATABASE_EXCEPTIONS: В случае ошибок при закрытии 
+            пула соединений.
 
         """
         if self.pool:
@@ -92,7 +92,8 @@ class VectorDbClient:
             None
 
         Raises:
-            VECTOR_DATABASE_EXCEPTIONS: В случае ошибок работы с базой данных.
+            VECTOR_DATABASE_EXCEPTIONS: В случае ошибок работы с базой 
+            данных.
 
         """
         async with self.pool.connection() as conn:
@@ -116,10 +117,42 @@ class VectorDbClient:
             list[DictRow]: Список строк результата запроса.
 
         Raises:
-            VECTOR_DATABASE_EXCEPTIONS: В случае ошибок работы с базой данных.
+            VECTOR_DATABASE_EXCEPTIONS: В случае ошибок работы с базой 
+            данных.
 
         """
         async with self.pool.connection() as conn:
             async with conn.cursor() as cur:
                 await cur.execute(query)
                 return await cur.fetchall()
+            
+            
+    @deal.raises(*VECTOR_DATABASE_EXCEPTIONS)
+    async def delete(
+        self,
+        query: str,
+        *params,
+    ) -> None:
+        """
+        Выполняет SQL-запрос на удаление данных из базы PostgreSQL.
+
+        Метод предназначен для выполнения операций `DELETE` (а также
+        других модифицирующих запросов), которые не возвращают 
+        результат. После выполнения запроса изменения фиксируются с 
+        помощью `commit`.
+
+        Args:
+            query (str): SQL-запрос на удаление данных.
+            *params: Параметры запроса, подставляемые в SQL-выражение.
+
+        Returns:
+            None
+
+        Raises:
+            VECTOR_DATABASE_EXCEPTIONS: В случае ошибок выполнения
+            SQL-запроса, работы с соединением или фиксации транзакции.
+        """
+        async with self.pool.connection() as conn:
+            async with conn.cursor() as cur:
+                await cur.execute(query, params)
+                await conn.commit()

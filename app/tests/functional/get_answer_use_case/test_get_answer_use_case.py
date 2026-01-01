@@ -1,10 +1,11 @@
 import unittest
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, MagicMock
 
 from application.prompts.services import ChunkRetriever
 from application.prompts.services.aggregator import Aggregator
 from application.prompts.use_cases import GetAnswerUseCase
 from domain.document_chunks.model.model import DocumentChunk
+from domain.prompts.services import PromptFormatter, TextSanitizer
 from domain.shared.exceptions import (
     DatabaseException,
     NoRelevantDataException,
@@ -19,30 +20,36 @@ class TestGetAnswerUseCase(unittest.IsolatedAsyncioTestCase):
             spec=ChunkRetriever,
         )
         self.mock_aggregator: AsyncMock = AsyncMock(spec=Aggregator)
+        self.mock_fmt: MagicMock = MagicMock(spec=PromptFormatter)
         self.use_case: GetAnswerUseCase = GetAnswerUseCase(
             chunk_retriever=self.mock_chunk_retriever,
             aggregator=self.mock_aggregator,
+            prompt_formatter=self.mock_fmt,
         )
         self.text_chunk: DocumentChunk = DocumentChunk(
-            id=1,
+            id="1",
             document_id=1,
             text="text chunk",
         )
         self.vector_chunk: DocumentChunk = DocumentChunk(
-            id=2,
+            id="2",
             document_id=2,
             text="vector chunk",
         )
 
     async def test_execute_returns_aggregated_results(self):
+        aggreagtor_return_value = [
+            self.vector_chunk,
+            self.text_chunk,
+        ]
         self.mock_chunk_retriever.retrieve.return_value = (
             [self.vector_chunk],
             [self.text_chunk],
         )
-        self.mock_aggregator.aggregate_results.return_value = [
-            self.vector_chunk,
-            self.text_chunk,
-        ]
+        self.mock_aggregator.aggregate_results.return_value = (
+            aggreagtor_return_value
+        )
+        self.mock_fmt.fmt.return_value = "TEST LLM-QUERY"
         result = await self.use_case.execute("test query")
         self.mock_chunk_retriever.retrieve.assert_awaited_once_with(
             "test query",
@@ -52,7 +59,8 @@ class TestGetAnswerUseCase(unittest.IsolatedAsyncioTestCase):
             [self.vector_chunk],
             "test query",
         )
-        self.assertEqual(result, [self.vector_chunk, self.text_chunk])
+        self.mock_fmt.fmt.assert_called_once_with(aggreagtor_return_value)
+        self.assertEqual(result, "TEST LLM-QUERY")
 
     async def test_execute_raises_no_relevant_data(self):
         self.mock_chunk_retriever.retrieve.return_value = ([], [])

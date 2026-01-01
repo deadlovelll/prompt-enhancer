@@ -9,6 +9,7 @@ from infra.db.vector.query import (
     CreateDocumentChunkQuery,
     ListDocumentsQuery,
     TupleCreator,
+    DeleteQuery,
 )
 from infra.logger import Logger
 from infra.utils.object_mapper import ObjectMapper
@@ -39,6 +40,7 @@ class VectorDocumentRepository:
         "_client",
         "_create_query",
         "_list_query",
+        "_delete_query",
         "_logger",
         "_object_mapper",
         "_tuple_creator",
@@ -50,6 +52,7 @@ class VectorDocumentRepository:
         object_mapper: ObjectMapper,
         list_query: ListDocumentsQuery,
         create_query: CreateDocumentChunkQuery,
+        delete_query: DeleteQuery,
         tuple_creator: TupleCreator,
         logger: Logger,
     ) -> None:
@@ -62,6 +65,8 @@ class VectorDocumentRepository:
         self._list_query: ListDocumentsQuery = list_query
         # Класс для получения запроса записи
         self._create_query: CreateDocumentChunkQuery = create_query
+        # Класс для получения запрос удаления
+        self._delete_query: DeleteQuery = delete_query
         # Класс для преобразования данных
         # в требуемый формат для базы
         self._tuple_creator: TupleCreator = tuple_creator
@@ -154,7 +159,7 @@ class VectorDocumentRepository:
 
         """
         try:
-            # Получаем запрос для получение релевантных чанков
+            # Получаем запрос для получения релевантных чанков
             query: str = self._list_query.get(vectors)
             # Получаем результаты из базы
             rows: list[DictRow] = await self._client.search(query)
@@ -198,6 +203,60 @@ class VectorDocumentRepository:
         except Exception as e:
             self._logger.exception(
                 "Произошла неождианная ошибка при чтении из базы данных."
+                f"Текст ошибки: {e}",
+            )
+            raise UnexpectedException()
+
+    @deal.raises(
+        DatabaseException,
+        UnexpectedException,
+    )
+    async def delete(
+        self,
+        document_id: int,
+    ) -> None:
+        """
+        Удаляет все семантические чанки, связанные с указанным 
+        документом, из векторной базы данных.
+
+        Метод выполняет каскадное удаление всех записей, относящихся
+        к документу с заданным `document_id`. Используется, например,
+        при удалении или переиндексации документа.
+
+        Args:
+            document_id (int): Идентификатор документа, для которого
+            необходимо удалить все связанные чанки.
+
+        Returns:
+            None
+
+        Raises:
+            DatabaseException: Если произошла ошибка на уровне базы
+            данных при выполнении операции удаления.
+            UnexpectedException: Если возникла непредвиденная ошибка
+            при работе с базой данных.
+        """
+        try:
+            # Получаем запрос для удаления всех чанков, 
+            # связанных с документом
+            query: str = self._delete_query.get()
+            # Удаляем все чанки из базы
+            await self._client.delete(query, document_id)
+            
+        # Логируем ошибку, связанные с базой данных,
+        # и ререйзим ее в доменную
+        except VECTOR_DATABASE_EXCEPTIONS as e:
+            self._logger.error(
+                "Произошла ошибка при удалении из базы данных."
+                f"Текст ошибки: {e}",
+            )
+            raise DatabaseException()
+
+        # Логируем неождианную ошибку,
+        # и ререйзим ее в доменную
+        except Exception as e:
+            self._logger.exception(
+                "Произошла неождианная ошибка при удалении из базы данных."
                 f"Текст ошибки: {e}",
             )
             raise UnexpectedException()

@@ -10,6 +10,7 @@ from infra.db.vector.query import (
     CreateDocumentChunkQuery,
     ListDocumentsQuery,
     TupleCreator,
+    DeleteQuery,
 )
 from infra.db.vector.repository.document.repository import (
     VectorDocumentRepository,
@@ -29,6 +30,7 @@ class TestVectorDocumentRepository(unittest.IsolatedAsyncioTestCase):
         )
         self.mock_tuple_creator: MagicMock = MagicMock(spec=TupleCreator)
         self.mock_logger: MagicMock = MagicMock(spec=Logger)
+        self.delete_query: MagicMock = MagicMock(spec=DeleteQuery)
 
         self.repo: VectorDocumentRepository = VectorDocumentRepository(
             client=self.mock_client,
@@ -36,6 +38,7 @@ class TestVectorDocumentRepository(unittest.IsolatedAsyncioTestCase):
             list_query=self.mock_list_query,
             create_query=self.mock_create_query,
             tuple_creator=self.mock_tuple_creator,
+            delete_query=self.delete_query,
             logger=self.mock_logger,
         )
 
@@ -130,3 +133,35 @@ class TestVectorDocumentRepository(unittest.IsolatedAsyncioTestCase):
 
         with self.assertRaises(DatabaseException):
             await self.repo.get(vectors=[[0.1, 0.2]])
+
+    async def test_delete_success(self):
+        self.delete_query.get.return_value = "DELETE ... FROM test"
+
+        await self.repo.delete(document_id=2)
+
+        self.delete_query.get.assert_called_once()
+        self.mock_client.delete.assert_awaited_once_with(
+            "DELETE ... FROM test",
+            2,
+        )
+        
+    async def test_delete_database_unexcpected_exception(self):
+        self.delete_query.get.return_value = "DELETE ... FROM test"
+        self.mock_client.delete.side_effect = Exception("DB error")
+
+        with self.assertRaises(UnexpectedException):
+            await self.repo.delete(2)
+            
+    async def test_delete_database_exception(self):
+        random_vector_database_exception_idx: int = random.randint(
+            0,
+            len(VECTOR_DATABASE_EXCEPTIONS)-1,
+        )
+        exception: Exception = VECTOR_DATABASE_EXCEPTIONS[
+            random_vector_database_exception_idx
+        ]
+        self.delete_query.get.return_value = "DELETE ... FROM test"
+        self.mock_client.delete.side_effect = exception
+
+        with self.assertRaises(DatabaseException):
+            await self.repo.delete(2)
