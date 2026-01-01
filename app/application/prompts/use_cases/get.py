@@ -13,7 +13,8 @@ from domain.shared.exceptions import (
 
 class GetAnswerUseCase:
     """
-    Юзкейс для получения релевантных документов по текстовому запросу.
+    Юзкейс для получения llm-промпта, содержащего чанки с реелвантной 
+    информацией
 
     Выполняет следующие шаги:
         1. Поиск релевантных документов с помощью TextSearcher (BM25).
@@ -32,6 +33,7 @@ class GetAnswerUseCase:
     __slots__ = (
         "_aggregator",
         "_chunk_retriever",
+        "_prompt_formatter",
     )
 
     def __init__(
@@ -55,8 +57,8 @@ class GetAnswerUseCase:
     )
     async def execute(self, text: str) -> str:
         """
-        Выполняет поиск и ранжирование релевантных документов по 
-        заданному запросу.
+        Выполняет поиск, ранжирование релевантных документов по 
+        заданному запросу и формирование llm-промпта.
 
         Args:
             text (str): Текстовый запрос пользователя.
