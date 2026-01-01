@@ -14,7 +14,8 @@ class FinalScoreCalculator:
         chunks: list[DocumentChunk],
         w_ce=0.7,
         w_fused=0.2,
-        w_bm25=0.1,
+        w_bm25=0.05,
+        w_vec=0.05,
     ) -> None:
         """
         Вычисляет `final_score` для каждого элемента в `chunks` и 
@@ -37,7 +38,8 @@ class FinalScoreCalculator:
         """
         for c in chunks:
             c.final_score = (
-                w_ce * (c.ce_score or 0.0)
-                + w_fused * (c.fused_score or 0.0)
-                + w_bm25 * (c.bm25_norm or 0.0)
+                w_ce * (c.ce_score or 0.0) +
+                w_fused * (c.fused_score or 0.0) +
+                w_bm25 * (c.bm25_norm or 0.0) +
+                w_vec * (c.vec_norm or 0.0)
             )
