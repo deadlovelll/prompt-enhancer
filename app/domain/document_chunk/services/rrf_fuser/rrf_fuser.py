@@ -1,3 +1,6 @@
+import math
+import statistics
+
 from domain.document_chunk.model import DocumentChunk
 
 
@@ -25,15 +28,33 @@ class RRFFuser:
             None. Значение `fused_score` присваивается на месте каждому 
             объекту.
         """
-        # Глобальная константа RRF для сглаживания
+        # константа для RRF сглаживания
         K: int = 60
+        # список raw RRF для последующей нормализации
+        rrf_scores: list[float] = []
+
+        # Считаем raw RRF для каждого чанка
         for c in chunks:
-            score: float = 0.0
+            score = 0.0
             # Добавляем вклад BM25, если есть ранг
             if c.bm25_rank is not None:
                 score += 1 / (K + c.bm25_rank)
             # Добавляем вклад векторного ранга, если есть ранг
             if c.vec_rank is not None:
                 score += 1 / (K + c.vec_rank)
-            # Сохраняем итоговый fused_score
+            # Сохраняем raw RRF в объекте и в списке для нормализации
             c.fused_score = score
+            rrf_scores.append(score)
+
+        # Нормализация через Z-score + сигмоиду
+        if rrf_scores:
+            # среднее значение списка
+            mean = statistics.mean(rrf_scores)
+            # std, защищаем от деления на ноль
+            std = statistics.stdev(rrf_scores) if len(rrf_scores) > 1 else 1.0
+            # Нормализация каждого fused_score
+            for c in chunks:
+                # Z-score
+                z = (c.fused_score - mean) / std
+                # сигмоида → диапазон (0,1)
+                c.fused_score = 1 / (1 + math.exp(-z))
