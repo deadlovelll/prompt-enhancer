@@ -1,3 +1,5 @@
+import math
+
 from domain.document_chunk.model import DocumentChunk
 
 
@@ -23,4 +25,4 @@ class VectorDistanceSimilarity:
         for chunk in all_chunks:
             if chunk.vec_distance is not None:
                 # Преобразуем расстояние в векторное сходство
-                chunk.vec_similarity = 1.0 / (1.0 + chunk.vec_distance)
+                chunk.vec_similarity = math.exp(-chunk.vec_distance)
