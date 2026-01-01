@@ -2,6 +2,18 @@ import re
 
 
 class TextSanitizer:
+    """
+    Санитизатор пользовательского текста.
+
+    Модуль выполняет защитную обработку входного текста перед дальнейшим
+    использованием.
+
+    Основные задачи:
+    - Удаление управляющих ASCII-символов
+    - Нормализация пробелов
+    - Маскирование строк, похожих на команды или инструкции
+    - Ограничение длины текста без обрезания слов
+    """
     
     # Максимальная длина текста фрагмента 
     # при подстановке (символы)
@@ -76,7 +88,22 @@ class TextSanitizer:
         text: str, 
         max_chars: int = DEFAULT_MAX_CHUNK_CHARS,
     ) -> str:
-        
+        """
+        Санитизирует входной текст.
+
+        Последовательно выполняет:
+        1. Удаление управляющих символов
+        2. Маскирование строк с потенциально опасными командами
+        3. Нормализацию пробелов
+        4. Ограничение длины текста
+
+        Args:
+            text: Исходный текст для обработки.
+            max_chars: Максимальная длина результирующего текста.
+
+        Returns:
+            Санитизированный и безопасный для использования текст.
+        """
         # Если нет текста возвращаем пустую строку
         if not text:
             return ""
@@ -85,6 +112,8 @@ class TextSanitizer:
         # и приводим пробелы в порядок
         s = text.replace("\r", " ").replace("\t", " ")
         s = self._CONTROL_CHARS_RE.sub(" ", s)
+        
+        # Маскируем инструктивные строки 
         safe_lines = []
         for line in s.splitlines():
             if self._INSTRUCTION_LINE_RE.match(line):
@@ -92,16 +121,9 @@ class TextSanitizer:
             else:
                 safe_lines.append(line)
         s = "\n".join(safe_lines)
+        
+        # Нормализация пробелов
         s = self._MULTIPLE_SPACES_RE.sub(" ", s).strip()
-
-        # Маскируем строки, которые явно выглядят как команды/инструкции
-        safe_lines = []
-        for line in s.splitlines():
-            if self._INSTRUCTION_LINE_RE.match(line):
-                safe_lines.append("[REDACTED INSTRUCTION]")
-            else:
-                safe_lines.append(line)
-        s = "\n".join(safe_lines)
 
         # Тримим длинные фрагменты аккуратно
         if len(s) > max_chars:
