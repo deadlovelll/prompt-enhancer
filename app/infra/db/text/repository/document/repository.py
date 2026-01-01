@@ -3,6 +3,7 @@ import deal
 from dacite import from_dict
 from elastic_transport import ObjectApiResponse
 
+from config.settings import settings
 from domain.document_chunks.model.model import DocumentChunk
 from domain.shared.exceptions import DatabaseException, UnexpectedException
 from infra.db.text.client import TextDbClient
@@ -70,7 +71,7 @@ class TextDocumentRepository:
         self,
         document_id: int,
         semantic_chunks: list[tuple[str, str]],
-        index: str = "documents",
+        index: str = settings.ELASTISEARCH_INDEX,
     ) -> None:
         """
         Создаёт семантические чанки документа и сохраняет их в базу 
@@ -132,7 +133,7 @@ class TextDocumentRepository:
     async def get(
         self,
         text: str,
-        index: str = "document",
+        index: str = settings.ELASTISEARCH_INDEX,
     ) -> list[DocumentChunk]:
         """
         Выполняет полнотекстовый поиск документов по переданным токенам.
@@ -209,7 +210,7 @@ class TextDocumentRepository:
     async def delete(
         self,
         document_id: int,
-        index: str = "document",
+        index: str = settings.ELASTISEARCH_INDEX,
     ) -> None:
         """
         Удаляет все документы (чанки), связанные с документом,
