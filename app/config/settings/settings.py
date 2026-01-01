@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     ELASTISEARCH_URL: str = "http://localhost:9200"
     ELASTISEARCH_USERNAME: str = "elastic"
     ELASTISEARCH_PASSWORD: str = "changeme"
+    ELASTISEARCH_INDEX: str = "document_test"
 
     # Данные для базы pgvector
     PGVECTOR_DSN: str = "postgresql://postgres:postgres@localhost:5432/app"
