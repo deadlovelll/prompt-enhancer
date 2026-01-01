@@ -1,4 +1,4 @@
-from domain.document_chunk.model import DocumentChunk
+from domain.document_chunks.model import DocumentChunk
 
 
 class TopKSelector:

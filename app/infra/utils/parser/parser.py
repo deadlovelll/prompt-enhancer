@@ -3,7 +3,7 @@ from re import Pattern
 
 import fitz
 
-from domain.document.model import Document
+from domain.documents.model import Document
 
 
 class Parser:

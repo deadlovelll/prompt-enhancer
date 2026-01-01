@@ -1,6 +1,6 @@
 from fastapi import UploadFile
 
-from domain.document.model import Document
+from domain.documents.model import Document
 from infra.utils.object_mapper import ObjectMapper
 
 

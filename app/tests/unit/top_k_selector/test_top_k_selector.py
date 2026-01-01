@@ -1,6 +1,6 @@
 import unittest
 
-from domain.document_chunk.model import DocumentChunk
+from domain.document_chunks.model import DocumentChunk
 from domain.shared.services import TopKSelector
 
 

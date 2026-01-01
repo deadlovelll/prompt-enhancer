@@ -1,6 +1,6 @@
 import unittest
 
-from domain.answer.services.text_sanitizer import TextSanitizer
+from domain.prompts.services.text_sanitizer import TextSanitizer
 
 
 class TestTextSanitizer(unittest.TestCase):

@@ -2,7 +2,7 @@ import unittest
 
 from elastic_transport import ObjectApiResponse
 
-from domain.document_chunk.model.model import DocumentChunk
+from domain.document_chunks.model.model import DocumentChunk
 from infra.db.text.client.client import TextDbClient
 from infra.db.text.query import (
     ActionCreator,

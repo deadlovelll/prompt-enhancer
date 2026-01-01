@@ -8,7 +8,7 @@ from fastapi_msgspec.responses import MsgSpecJSONResponse
 from api.routers.base.router import BaseRouter
 from core.engine.class_route import route
 from core.engine.route_meta import RouterMeta
-from infra.adapters.answers import GetAnswerAdapter
+from infra.adapters.prompts import GetPromptAdapter
 
 
 class LLMAnswerRouter(
@@ -45,7 +45,7 @@ class LLMAnswerRouter(
     @inject
     async def get(
         self,
-        adapter: FromDishka[GetAnswerAdapter],
+        adapter: FromDishka[GetPromptAdapter],
         prompt: str = Query(
             default=None,
             description="Текст запроса пользователя",

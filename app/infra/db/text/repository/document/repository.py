@@ -3,7 +3,7 @@ import deal
 from dacite import from_dict
 from elastic_transport import ObjectApiResponse
 
-from domain.document_chunk.model.model import DocumentChunk
+from domain.document_chunks.model.model import DocumentChunk
 from domain.shared.exceptions import DatabaseException, UnexpectedException
 from infra.db.text.client import TextDbClient
 from infra.db.text.exceptions import TEXT_DATABASE_EXCEPTIONS

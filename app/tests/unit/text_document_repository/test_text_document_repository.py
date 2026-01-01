@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, Mock
 from elastic_transport._models import ApiResponseMeta, HttpHeaders, NodeConfig
 from elasticsearch import BadRequestError
 
-from domain.document_chunk.model import DocumentChunk
+from domain.document_chunks.model import DocumentChunk
 from domain.shared.exceptions import DatabaseException, UnexpectedException
 from infra.db.text.client import TextDbClient
 from infra.db.text.query import (

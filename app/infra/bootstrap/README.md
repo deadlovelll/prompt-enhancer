@@ -68,7 +68,7 @@ DI-контейнер создаётся один раз при старте п�
 
 **Состав:**
 
-- GetAnswerAdapter
+- GetPromptAdapter
 - CreateDocumentAdapter
 
 ---

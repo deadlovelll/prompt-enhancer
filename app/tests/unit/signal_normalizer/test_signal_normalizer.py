@@ -2,8 +2,8 @@ import math
 import statistics
 import unittest
 
-from domain.document_chunk.model import DocumentChunk
-from domain.document_chunk.services import SignalNormalizer
+from domain.document_chunks.model import DocumentChunk
+from domain.document_chunks.services import SignalNormalizer
 
 
 class TestSignalNormalizer(unittest.TestCase):

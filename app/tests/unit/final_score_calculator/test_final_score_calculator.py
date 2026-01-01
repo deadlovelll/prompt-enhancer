@@ -1,7 +1,7 @@
 import unittest
 
-from domain.document_chunk.model import DocumentChunk
-from domain.document_chunk.services import FinalScoreCalculator
+from domain.document_chunks.model import DocumentChunk
+from domain.document_chunks.services import FinalScoreCalculator
 
 
 class TestFinalScoreCalculator(unittest.TestCase):

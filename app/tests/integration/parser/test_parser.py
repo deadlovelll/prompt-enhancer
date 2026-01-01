@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 
 import fitz
 
-from domain.document.model import Document
+from domain.documents.model import Document
 from infra.utils import Parser
 
 

@@ -1,8 +1,8 @@
 import unittest
 
-from domain.document_chunk.model import DocumentChunk
-from domain.answer.services.text_sanitizer import TextSanitizer
-from domain.answer.services.prompt_formatter import PromptFormatter
+from domain.document_chunks.model import DocumentChunk
+from domain.prompts.services.text_sanitizer import TextSanitizer
+from domain.prompts.services.prompt_formatter import PromptFormatter
 
 
 class TestPromptFormatter(unittest.TestCase):

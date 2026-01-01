@@ -1,9 +1,9 @@
 import random
 import unittest
 
-from application.answers.services import Aggregator, ResultRanker
-from domain.document_chunk.model.model import DocumentChunk
-from domain.document_chunk.services import (
+from application.prompts.services import Aggregator, ResultRanker
+from domain.document_chunks.model.model import DocumentChunk
+from domain.document_chunks.services import (
     DocumentMerger,
     FinalScoreCalculator,
     RRFFuser,

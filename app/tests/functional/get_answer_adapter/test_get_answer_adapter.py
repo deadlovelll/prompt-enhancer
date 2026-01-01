@@ -4,19 +4,19 @@ from unittest.mock import AsyncMock
 import msgspec
 from fastapi_msgspec.responses import MsgSpecJSONResponse
 
-from application.answers.dto import GetDocumentDTO
-from application.answers.use_cases import GetAnswerUseCase
-from domain.document_chunk.model import DocumentChunk
+from application.prompts.dto import GetDocumentDTO
+from application.prompts.use_cases import GetAnswerUseCase
+from domain.document_chunks.model import DocumentChunk
 from domain.shared.exceptions import (
     DatabaseException,
     NoRelevantDataException,
     UnexpectedException,
 )
-from infra.adapters.answers import GetAnswerAdapter
+from infra.adapters.prompts import GetPromptAdapter
 from infra.utils import ObjectMapper
 
 
-class TestGetAnswerAdapter(unittest.IsolatedAsyncioTestCase):
+class TestGetPromptAdapter(unittest.IsolatedAsyncioTestCase):
 
     async def asyncSetUp(self):
         self.use_case: AsyncMock = AsyncMock(spec=GetAnswerUseCase)
@@ -26,7 +26,7 @@ class TestGetAnswerAdapter(unittest.IsolatedAsyncioTestCase):
                 text=domain_obj.text,
             )
         )
-        self.adapter: GetAnswerAdapter = GetAnswerAdapter(
+        self.adapter: GetPromptAdapter = GetPromptAdapter(
             use_case=self.use_case,
             object_mapper=self.object_mapper,
         )

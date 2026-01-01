@@ -1,7 +1,7 @@
 import deal
 
 from application.documents.services import ChunkWriter, SemanticChunker
-from domain.document.model import Document
+from domain.documents.model import Document
 from domain.shared.exceptions import DatabaseException, EmptyDocumentException
 from domain.shared.services import SentenceTokenizer
 from infra.utils import Parser

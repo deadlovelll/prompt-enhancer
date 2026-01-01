@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import AsyncMock, MagicMock
 
 from application.documents.use_cases import CreateDocumentUseCase
-from domain.document.model import Document
+from domain.documents.model import Document
 from domain.shared.exceptions import DatabaseException, EmptyDocumentException
 
 

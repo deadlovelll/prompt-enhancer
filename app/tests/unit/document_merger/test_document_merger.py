@@ -1,7 +1,7 @@
 import unittest
 
-from domain.document_chunk.model.model import DocumentChunk
-from domain.document_chunk.services import DocumentMerger
+from domain.document_chunks.model.model import DocumentChunk
+from domain.document_chunks.services import DocumentMerger
 
 
 class TestDocumentMerger(unittest.TestCase):

@@ -5,7 +5,7 @@ import msgspec
 from fastapi import UploadFile
 from fastapi_msgspec.responses import MsgSpecJSONResponse
 
-from domain.document.model import Document
+from domain.documents.model import Document
 from domain.shared.exceptions import (
     DatabaseException,
     EmptyDocumentException,

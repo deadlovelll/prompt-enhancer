@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import AsyncMock
 
-from application.answers.services.chunk_retriever import ChunkRetriever
-from domain.document_chunk.model import DocumentChunk
+from application.prompts.services.chunk_retriever import ChunkRetriever
+from domain.document_chunks.model import DocumentChunk
 
 
 class TestChunkRetriever(unittest.IsolatedAsyncioTestCase):

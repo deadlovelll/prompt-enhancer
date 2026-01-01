@@ -7,14 +7,14 @@ from dishka import (
     provide_all,
 )
 
-from application.answers.services import (
+from application.prompts.services import (
     Aggregator,
     ChunkRetriever,
     ResultRanker,
     TextSearcher,
     VectorSearcher,
 )
-from application.answers.use_cases import GetAnswerUseCase
+from application.prompts.use_cases import GetAnswerUseCase
 from application.documents.services import (
     ChunkWriter,
     SemanticChunker,
@@ -22,7 +22,7 @@ from application.documents.services import (
     VectorCreator,
 )
 from application.documents.use_cases import CreateDocumentUseCase
-from domain.document_chunk.services import (
+from domain.document_chunks.services import (
     DocumentMerger,
     FinalScoreCalculator,
     RRFFuser,
@@ -34,7 +34,8 @@ from domain.shared.services import (
     SentenceTokenizer,
     TopKSelector,
 )
-from infra.adapters.answers import GetAnswerAdapter
+from domain.prompts.services import PromptFormatter, TextSanitizer
+from infra.adapters.prompts import GetPromptAdapter
 from infra.adapters.documents import CreateDocumentAdapter
 from infra.db.text.client import TextDbClient
 from infra.db.text.query import (
@@ -67,7 +68,7 @@ from infra.utils.embedder_cpp import embedder_cpp
 class AdapterProvider(Provider):
     scope = Scope.REQUEST
     adapters = provide_all(
-        GetAnswerAdapter,
+        GetPromptAdapter,
         CreateDocumentAdapter,
     )
 
@@ -93,12 +94,14 @@ class DomainModuleProvider(Provider):
         FinalScoreCalculator,
         TopKSelector,
         ResultSorter,
+        PromptFormatter,
     )
 
 class DomainSingletonProvider(Provider):
     scope = Scope.APP
     modules = provide_all(
         SentenceTokenizer,
+        TextSanitizer,
     )
 
 

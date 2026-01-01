@@ -1,7 +1,7 @@
 import deal
 from psycopg.rows import DictRow
 
-from domain.document_chunk.model.model import DocumentChunk
+from domain.document_chunks.model.model import DocumentChunk
 from domain.shared.exceptions import DatabaseException, UnexpectedException
 from infra.db.vector.client import VectorDbClient
 from infra.db.vector.exceptions import VECTOR_DATABASE_EXCEPTIONS

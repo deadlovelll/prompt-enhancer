@@ -1,10 +1,10 @@
 import unittest
 from unittest.mock import AsyncMock
 
-from application.answers.services import ChunkRetriever
-from application.answers.services.aggregator import Aggregator
-from application.answers.use_cases import GetAnswerUseCase
-from domain.document_chunk.model.model import DocumentChunk
+from application.prompts.services import ChunkRetriever
+from application.prompts.services.aggregator import Aggregator
+from application.prompts.use_cases import GetAnswerUseCase
+from domain.document_chunks.model.model import DocumentChunk
 from domain.shared.exceptions import (
     DatabaseException,
     NoRelevantDataException,
