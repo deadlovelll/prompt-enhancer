@@ -26,36 +26,34 @@ class SignalNormalizer:
         """
         # Составляем списки значений для нормализации
         bm25_vals: list[float] = [
-            c.bm25_score for c
+            (c, c.bm25_score) for c
             in chunks if c.bm25_score
             is not None
         ]
         vec_vals: list[float] = [
-            c.vec_similarity for c
+            (c, c.vec_similarity) for c
             in chunks if c.vec_similarity
             is not None
         ]
 
-        # Применяем Z-score и сигмоиду к каждому сигналу
-        bm25_norm: list[float] = (
-            self._zscore_sigmoid(bm25_vals)
-            if bm25_vals else []
-        )
-        vec_norm: list[float] = (
-            self._zscore_sigmoid(vec_vals)
-            if vec_vals else []
-        )
-
-        # Распределяем нормализованные значения обратно в объекты
-        i: int = 0
-        j: int = 0
-        for c in chunks:
-            if c.bm25_score is not None:
-                c.bm25_norm = bm25_norm[i]
-                i += 1
-            if c.vec_similarity is not None:
-                c.vec_norm = vec_norm[j]
-                j += 1
+        # Если есть значения BM25 — нормализуем их через Z-score + сигмоиду
+        if bm25_vals:
+            # Берём только числовые значения для нормализации
+            bm25_norm_values = self._zscore_sigmoid(
+                [v for _, v in bm25_vals]
+            )
+            # Распределяем нормализованные значения обратно 
+            # в соответствующие объекты
+            for (chunk, _), norm_val in zip(bm25_vals, bm25_norm_values):
+                # сохраняем нормализованный BM25
+                chunk.bm25_norm = norm_val
+                
+        # Если есть значения векторного сходства — нормализуем так же
+        if vec_vals:
+            vec_norm_values = self._zscore_sigmoid([v for _, v in vec_vals])
+            for (chunk, _), norm_val in zip(vec_vals, vec_norm_values):
+                # сохраняем нормализованное векторное сходство
+                chunk.vec_norm = norm_val
 
     def _zscore_sigmoid(
         self,
@@ -82,9 +80,9 @@ class SignalNormalizer:
         # Инициализируем список для результатов
         result: list[float] = []
         for v in values:
-             # Z-score
+            # Z-score
             z: float = (v - mean) / std
-             # Сигмоида
+            # Сигмоида
             result.append(1 / (1 + math.exp(-z)))
         # Возвращаем результаты
         return result
