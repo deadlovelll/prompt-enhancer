@@ -1,3 +1,6 @@
+import math
+import statistics
+
 from domain.document_chunk.model.model import DocumentChunk
 from infra.utils.cross_encoder import CrossEncoder
 
@@ -53,3 +56,14 @@ class ResultRanker:
             # Присваиваем документу финальную оценку
             for i, doc in enumerate(document_chunks):
                 doc.ce_score = scores[i]
+
+            # Вычисляем среднее и стандартное 
+            # отклонение для нормализации
+            mean = statistics.mean(scores)
+            std = statistics.stdev(scores) if len(scores) > 1 else 1.0
+
+            # Нормализуем ce_score через Z-score и сигмоидную функцию
+            # чтобы привести все значения к диапазону (0, 1)
+            for i, doc in enumerate(document_chunks):
+                z = (doc.ce_score - mean) / std
+                doc.ce_score = 1 / (1 + math.exp(-z))
