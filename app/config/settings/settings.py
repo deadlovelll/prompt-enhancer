@@ -13,7 +13,7 @@ class Settings(BaseSettings):
 
     # Данные для базы pgvector
     PGVECTOR_DSN: str = "postgresql://postgres:postgres@localhost:5432/app"
-    
+
     # Ссылка на сервис авторизации
     AUTH_URL: str = "http://auth_service:8090"
 

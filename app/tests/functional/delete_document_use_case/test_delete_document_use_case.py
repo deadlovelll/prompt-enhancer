@@ -1,27 +1,27 @@
 import unittest
-from uuid import uuid4
 from random import randint
+from uuid import uuid4
 
-from domain.document_chunks.model.model import DocumentChunk
-from infra.db.text.query import ActionCreator, SearchQueryBuilder
-from infra.db.text.repository.document import TextDocumentRepository
-from infra.db.vector.repository.document import VectorDocumentRepository
-from infra.db.vector.client import VectorDbClient
-from infra.db.text.client.client import TextDbClient
-from infra.utils.object_mapper import ObjectMapper
-from infra.logger import Logger
-from infra.db.vector.query import (
-    CreateDocumentChunkQuery,
-    ListDocumentsQuery,
-    DeleteQuery,
-    TupleCreator,
-)
 from application.documents.services import ChunkDeleter
 from application.documents.use_cases import DeleteDocumentUseCase
+from domain.document_chunks.model.model import DocumentChunk
+from infra.db.text.client.client import TextDbClient
+from infra.db.text.query import ActionCreator, SearchQueryBuilder
+from infra.db.text.repository.document import TextDocumentRepository
+from infra.db.vector.client import VectorDbClient
+from infra.db.vector.query import (
+    CreateDocumentChunkQuery,
+    DeleteQuery,
+    ListDocumentsQuery,
+    TupleCreator,
+)
+from infra.db.vector.repository.document import VectorDocumentRepository
+from infra.logger import Logger
+from infra.utils.object_mapper import ObjectMapper
 
 
 class TestDeleteDocumentUseCaseIntegration(unittest.IsolatedAsyncioTestCase):
-    
+
     async def asyncSetUp(self):
         self.vector_client: VectorDbClient = VectorDbClient()
         await self.vector_client.startup()
@@ -55,8 +55,8 @@ class TestDeleteDocumentUseCaseIntegration(unittest.IsolatedAsyncioTestCase):
 
         self.text_repo: TextDocumentRepository = TextDocumentRepository(
             client=self.text_client,
-            search_query_builder=SearchQueryBuilder(),  
-            action_creator=ActionCreator(),        
+            search_query_builder=SearchQueryBuilder(),
+            action_creator=ActionCreator(),
             logger=self.logger,
         )
 
@@ -65,7 +65,7 @@ class TestDeleteDocumentUseCaseIntegration(unittest.IsolatedAsyncioTestCase):
             vector_repo=self.vector_repo,
         )
         self.delete_usecase: DeleteDocumentUseCase = DeleteDocumentUseCase(
-            chunk_deleter=self.chunk_deleter
+            chunk_deleter=self.chunk_deleter,
         )
 
     async def asyncTearDown(self):
@@ -77,15 +77,15 @@ class TestDeleteDocumentUseCaseIntegration(unittest.IsolatedAsyncioTestCase):
         doc_id: int = randint(1000, 9999)
         chunk_id: str = str(uuid4())
         vector_chunks: list[tuple[str, str]] = [
-            (chunk_id, "vector chunk")
+            (chunk_id, "vector chunk"),
         ]
-        vectors: list[list[float]] = [[0.1] * 384]  
+        vectors: list[list[float]] = [[0.1] * 384]
         await self.vector_repo.create(doc_id, vector_chunks, vectors)
 
         text_chunks: list[tuple[str, str]] = [(chunk_id, "text chunk")]
         await self.text_repo.create(
-            document_id=doc_id, 
-            semantic_chunks=text_chunks, 
+            document_id=doc_id,
+            semantic_chunks=text_chunks,
             index=self.index,
         )
         await self.text_client._client.indices.refresh(index=self.index)
@@ -96,24 +96,24 @@ class TestDeleteDocumentUseCaseIntegration(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(any(r.document_id == doc_id for r in vector_results))
 
         text_results: list[DocumentChunk] = await self.text_repo.get(
-            "chunk", 
+            "chunk",
             self.index,
         )
         self.assertTrue(any(r.document_id == doc_id for r in text_results))
-        
+
         await self.delete_usecase.execute(doc_id)
 
         vector_results_after: list[DocumentChunk] = await self.vector_repo.get(
             [vectors[0]],
         )
         self.assertFalse(
-            any(r.document_id == doc_id for r in vector_results_after)
+            any(r.document_id == doc_id for r in vector_results_after),
         )
 
         text_results_after: list[DocumentChunk] = await self.text_repo.get(
-            "chunk", 
+            "chunk",
             self.index,
         )
         self.assertFalse(
-            any(r.document_id == doc_id for r in text_results_after)
+            any(r.document_id == doc_id for r in text_results_after),
         )

@@ -73,7 +73,7 @@ class TestTextDbClientIntegration(unittest.IsolatedAsyncioTestCase):
             id="2",
         )
         self.assertEqual(doc2["_source"]["field"], "bulk")
-        
+
     async def test_delete_by_field(self):
         await self.client._client.index(
             index=self.index,

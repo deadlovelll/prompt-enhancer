@@ -4,9 +4,9 @@ from config.settings import settings
 
 
 class AuthClient:
-    
+
     __slots__ = ("_client")
-    
+
     def __init__(self) -> None:
         self._client: httpx.AsyncClient | None = None
 
@@ -23,7 +23,7 @@ class AuthClient:
     async def shutdown(self) -> None:
         if self._client is not None:
             await self._client.aclose()
-            
+
     async def get(self, token: str) -> dict[str, str]:
         data = {
             "id": 1,

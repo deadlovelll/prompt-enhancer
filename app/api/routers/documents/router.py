@@ -70,7 +70,7 @@ class DocumentsRouter(
         ```
         """
         return await adapter.create_document(file, file_id)
-    
+
     @route(
         path="/{id}/",
         methods=["DELETE"],
@@ -82,7 +82,7 @@ class DocumentsRouter(
         document_id: int = Query(
             ...,
             description="ID файла для удаления",
-        )
+        ),
     ) -> MsgSpecJSONResponse:
         """
         Эндпоинт для удаления документа по его идентификатору.
@@ -101,7 +101,7 @@ class DocumentsRouter(
         ```
         """
         return await adapter.delete_document(document_id)
-    
+
     @route(
         path="/",
         methods=["GET"],
@@ -111,5 +111,5 @@ class DocumentsRouter(
         self,
         adapter: FromDishka[CreateDocumentAdapter],
     ) -> MsgSpecJSONResponse:
-        
+
         pass

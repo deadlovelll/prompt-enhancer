@@ -225,6 +225,7 @@ class TextDocumentRepository:
         Raises:
             DatabaseException: Ошибки Elasticsearch или сети.
             UnexpectedException: Любые непредвиденные ошибки.
+
         """
         try:
             # Удаляем все чанки из базы данных,

@@ -40,14 +40,14 @@ class SignalNormalizer:
         if bm25_vals:
             # Берём только числовые значения для нормализации
             bm25_norm_values = self._zscore_sigmoid(
-                [v for _, v in bm25_vals]
+                [v for _, v in bm25_vals],
             )
-            # Распределяем нормализованные значения обратно 
+            # Распределяем нормализованные значения обратно
             # в соответствующие объекты
             for (chunk, _), norm_val in zip(bm25_vals, bm25_norm_values):
                 # сохраняем нормализованный BM25
                 chunk.bm25_norm = norm_val
-                
+
         # Если есть значения векторного сходства — нормализуем так же
         if vec_vals:
             vec_norm_values = self._zscore_sigmoid([v for _, v in vec_vals])

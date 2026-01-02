@@ -1,22 +1,22 @@
 import unittest
-from uuid import uuid4
 from random import randint
+from uuid import uuid4
 
 from application.documents.services import ChunkDeleter
 from domain.document_chunks.model import DocumentChunk
-from infra.db.text.repository.document import TextDocumentRepository
-from infra.db.text.query import ActionCreator, SearchQueryBuilder
-from infra.db.vector.repository.document import VectorDocumentRepository
 from infra.db.text.client.client import TextDbClient
+from infra.db.text.query import ActionCreator, SearchQueryBuilder
+from infra.db.text.repository.document import TextDocumentRepository
 from infra.db.vector.client import VectorDbClient
-from infra.utils.object_mapper import ObjectMapper
-from infra.logger import Logger
 from infra.db.vector.query import (
     CreateDocumentChunkQuery,
-    ListDocumentsQuery,
     DeleteQuery,
+    ListDocumentsQuery,
     TupleCreator,
 )
+from infra.db.vector.repository.document import VectorDocumentRepository
+from infra.logger import Logger
+from infra.utils.object_mapper import ObjectMapper
 
 
 class TestChunkDeleterIntegration(unittest.IsolatedAsyncioTestCase):
@@ -39,8 +39,8 @@ class TestChunkDeleterIntegration(unittest.IsolatedAsyncioTestCase):
 
         self.text_repo: TextDocumentRepository = TextDocumentRepository(
             client=self.text_client,
-            search_query_builder=SearchQueryBuilder(), 
-            action_creator=ActionCreator(),       
+            search_query_builder=SearchQueryBuilder(),
+            action_creator=ActionCreator(),
             logger=Logger(),
         )
 
@@ -65,7 +65,7 @@ class TestChunkDeleterIntegration(unittest.IsolatedAsyncioTestCase):
         doc_id: int = randint(1000, 9999)
 
         chunks: list[tuple[str, str]] = [(str(uuid4()), "Тестовый фрагмент")]
-        vectors: list[list[float]] = [[0.1] * 384]  
+        vectors: list[list[float]] = [[0.1] * 384]
         await self.vector_repo.create(doc_id, chunks, vectors)
 
         await self.text_client._client.index(
@@ -81,7 +81,7 @@ class TestChunkDeleterIntegration(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(any(r.document_id == doc_id for r in vector_results))
 
         text_results: list[DocumentChunk] = await self.text_repo.get(
-            "Тестовый", 
+            "Тестовый",
             self.test_index,
         )
         self.assertTrue(any(r.document_id == doc_id for r in text_results))
@@ -92,13 +92,13 @@ class TestChunkDeleterIntegration(unittest.IsolatedAsyncioTestCase):
             [vectors[0]],
         )
         self.assertFalse(
-            any(r.document_id == doc_id for r in vector_results_after)
+            any(r.document_id == doc_id for r in vector_results_after),
         )
 
         text_results_after: list[DocumentChunk] = await self.text_repo.get(
-            "Тестовый", 
+            "Тестовый",
             self.test_index,
         )
         self.assertFalse(
-            any(r.document_id == doc_id for r in text_results_after)
+            any(r.document_id == doc_id for r in text_results_after),
         )

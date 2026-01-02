@@ -1,5 +1,7 @@
 import unittest
+
 from fastapi.routing import APIRouter
+
 from api.routers.base.router import BaseRouter
 
 
@@ -9,13 +11,13 @@ class SimpleRouter(BaseRouter):
 
     async def endpoint_func():
         return {"ok": True}
-    
-    
+
+
 class BadRouter(BaseRouter):
     async def endpoint_func():
         return {}
-    
-    
+
+
 class BadKeysRouter(BaseRouter):
     def __init__(self):
         self.router = APIRouter()
@@ -30,7 +32,7 @@ async def ws_endpoint(ws):
 
 
 class TestBaseRouter(unittest.TestCase):
-    
+
     def setUp(self):
         self.SimpleRouter = SimpleRouter
 
@@ -50,8 +52,8 @@ class TestBaseRouter(unittest.TestCase):
         r: SimpleRouter = self.SimpleRouter()
 
         ws_endpoint._route_info = {
-            "path": "/ws", 
-            "is_websocket": True, 
+            "path": "/ws",
+            "is_websocket": True,
             "description": "test ws",
         }
         r.ws_endpoint = ws_endpoint

@@ -5,17 +5,17 @@ from unittest.mock import AsyncMock
 from fastapi_msgspec.responses import MsgSpecJSONResponse
 
 from application.documents.use_cases import DeleteDocumentUseCase
-from infra.adapters.documents import DeleteDocumentAdapter
 from domain.shared.exceptions import DatabaseException, UnexpectedException
+from infra.adapters.documents import DeleteDocumentAdapter
 
 
 class TestDeleteDocumentAdapter(unittest.IsolatedAsyncioTestCase):
-    
+
     async def _get_response_content(
-        self, 
+        self,
         response: MsgSpecJSONResponse,
     ) -> str:
-        
+
         return json.loads(response.body.decode("utf-8"))
 
     async def test_delete_document_success(self):
@@ -65,6 +65,6 @@ class TestDeleteDocumentAdapter(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status_code, 500)
         content: str = await self._get_response_content(response)
         self.assertEqual(
-            content, 
+            content,
             "Что то произошло не так при исполнении запроса",
         )

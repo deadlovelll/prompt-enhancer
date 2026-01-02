@@ -1,6 +1,6 @@
-import sys
 import logging
-from logging import Logger, StreamHandler, Formatter
+import sys
+from logging import Formatter, Logger, StreamHandler
 from typing import Any
 
 
@@ -33,6 +33,7 @@ class Logger:
 
         Returns:
             logging.Logger: Встроенный объект логгера.
+
         """
         return self.logger
 
@@ -44,6 +45,7 @@ class Logger:
             msg (str): Текст сообщения.
             *args, **kwargs: Дополнительные аргументы для метода 
             logging.info.
+
         """
         self.get().info(msg, *args, **kwargs)
 
@@ -55,6 +57,7 @@ class Logger:
             msg (str): Текст сообщения.
             *args, **kwargs: Дополнительные аргументы для метода 
             logging.debug.
+
         """
         self.get().debug(msg, *args, **kwargs)
 
@@ -66,6 +69,7 @@ class Logger:
             msg (str): Текст сообщения.
             *args, **kwargs: Дополнительные аргументы для метода 
             logging.warning.
+
         """
         self.get().warning(msg, *args, **kwargs)
 
@@ -77,6 +81,7 @@ class Logger:
             msg (str): Текст сообщения.
             *args, **kwargs: Дополнительные аргументы для метода 
             logging.error.
+
         """
         self.get().error(msg, *args, **kwargs)
 
@@ -88,5 +93,6 @@ class Logger:
             msg (str): Текст сообщения.
             *args, **kwargs: Дополнительные аргументы для метода 
             logging.exception.
+
         """
         self.get().exception(msg, *args, **kwargs)

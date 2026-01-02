@@ -73,7 +73,7 @@ class TestTextSanitizer(unittest.TestCase):
         )
 
     def test_truncation_applied(self):
-        text: str = "word " * 1000  
+        text: str = "word " * 1000
         result: str = self.sanitizer.sanitize(text, max_chars=100)
 
         self.assertLessEqual(len(result), 103)  # + " …"

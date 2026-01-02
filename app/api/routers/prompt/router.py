@@ -11,7 +11,7 @@ from core.engine.route_meta import RouterMeta
 from infra.adapters.prompts import GetPromptAdapter
 
 
-class LLMAnswerRouter(
+class LLMPromptRouter(
     BaseRouter,
     metaclass = RouterMeta,
 ):

@@ -66,6 +66,7 @@ class GetAnswerUseCase:
         Returns:
             str: Промпт для последующего использования llm, содержащий 
             текста релевантных чанков документов.
+
         """
         vector_results: list[DocumentChunk]
         text_results: list[DocumentChunk]

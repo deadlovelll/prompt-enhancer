@@ -1,26 +1,26 @@
 import unittest
 
 from domain.document_chunks.model import DocumentChunk
-from domain.prompts.services.text_sanitizer import TextSanitizer
 from domain.prompts.services.prompt_formatter import PromptFormatter
+from domain.prompts.services.text_sanitizer import TextSanitizer
 
 
 class TestPromptFormatter(unittest.TestCase):
-    
+
     def setUp(self):
         self.sanitizer: TextSanitizer = TextSanitizer()
         self.formatter: PromptFormatter = PromptFormatter(
             sanitizer=self.sanitizer,
         )
-    
+
     def make_chunk(
-        self, 
-        id_: str, 
-        document_id: int, 
-        text: str, 
+        self,
+        id_: str,
+        document_id: int,
+        text: str,
         score: float = None,
     ) -> DocumentChunk:
-        
+
         chunk = DocumentChunk(
             id=id_,
             document_id=document_id,
@@ -31,9 +31,9 @@ class TestPromptFormatter(unittest.TestCase):
 
     def test_single_chunk_insertion(self):
         chunk: DocumentChunk = self.make_chunk(
-            "chunk_1", 
-            1, 
-            "Hello world", 
+            "chunk_1",
+            1,
+            "Hello world",
             0.85,
         )
         prompt: str = self.formatter.fmt([chunk])
@@ -63,7 +63,7 @@ class TestPromptFormatter(unittest.TestCase):
         chunk: DocumentChunk = self.make_chunk(
             "chunk_1",
             9,
-            text_with_instruction, 
+            text_with_instruction,
             0.95,
         )
         prompt: str = self.formatter.fmt([chunk])

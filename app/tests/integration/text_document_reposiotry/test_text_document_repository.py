@@ -83,7 +83,7 @@ class TestTextDocumentRepositoryIntegration(unittest.IsolatedAsyncioTestCase):
         source: dict[str, int] = hits[0]["_source"]
         self.assertEqual(source["document_id"], 2)
         self.assertEqual(source["text"], "Some text for chunk")
-        
+
     async def test_delete_documents(self):
         chunks: list[tuple[str, str]] = [("1", "Chunk to delete")]
         await self.repo.create(
@@ -96,7 +96,7 @@ class TestTextDocumentRepositoryIntegration(unittest.IsolatedAsyncioTestCase):
         resp_before: ObjectApiResponse = await self.client._client.search(
             index=self.index,
             query={
-                "term": {"document_id": 3}
+                "term": {"document_id": 3},
             },
         )
         self.assertTrue(len(resp_before["hits"]["hits"]) == 1)
@@ -107,7 +107,7 @@ class TestTextDocumentRepositoryIntegration(unittest.IsolatedAsyncioTestCase):
         resp_after: ObjectApiResponse = await self.client._client.search(
             index=self.index,
             query={
-                "term": {"document_id": 3}
+                "term": {"document_id": 3},
             },
         )
         self.assertEqual(len(resp_after["hits"]["hits"]), 0)

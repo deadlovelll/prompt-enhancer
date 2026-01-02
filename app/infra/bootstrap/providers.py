@@ -7,6 +7,17 @@ from dishka import (
     provide_all,
 )
 
+from application.documents.services import (
+    ChunkDeleter,
+    ChunkWriter,
+    SemanticChunker,
+    TextCreator,
+    VectorCreator,
+)
+from application.documents.use_cases import (
+    CreateDocumentUseCase,
+    DeleteDocumentUseCase,
+)
 from application.prompts.services import (
     Aggregator,
     ChunkRetriever,
@@ -15,17 +26,6 @@ from application.prompts.services import (
     VectorSearcher,
 )
 from application.prompts.use_cases import GetAnswerUseCase
-from application.documents.services import (
-    ChunkWriter,
-    SemanticChunker,
-    TextCreator,
-    VectorCreator,
-    ChunkDeleter,
-)
-from application.documents.use_cases import (
-    CreateDocumentUseCase,
-    DeleteDocumentUseCase,
-)
 from domain.document_chunks.services import (
     DocumentMerger,
     FinalScoreCalculator,
@@ -33,17 +33,17 @@ from domain.document_chunks.services import (
     SignalNormalizer,
     VectorDistanceSimilarity,
 )
+from domain.prompts.services import PromptFormatter, TextSanitizer
 from domain.shared.services import (
     ResultSorter,
     SentenceTokenizer,
     TopKSelector,
 )
-from domain.prompts.services import PromptFormatter, TextSanitizer
-from infra.adapters.prompts import GetPromptAdapter
 from infra.adapters.documents import (
     CreateDocumentAdapter,
     DeleteDocumentAdapter,
 )
+from infra.adapters.prompts import GetPromptAdapter
 from infra.db.text.client import TextDbClient
 from infra.db.text.query import (
     ActionCreator,
@@ -53,9 +53,9 @@ from infra.db.text.repository.document import TextDocumentRepository
 from infra.db.vector.client import VectorDbClient
 from infra.db.vector.query import (
     CreateDocumentChunkQuery,
+    DeleteQuery,
     ListDocumentsQuery,
     TupleCreator,
-    DeleteQuery,
 )
 from infra.db.vector.repository.document import VectorDocumentRepository
 from infra.logger import Logger

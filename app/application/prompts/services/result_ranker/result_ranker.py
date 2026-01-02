@@ -57,7 +57,7 @@ class ResultRanker:
             for i, doc in enumerate(document_chunks):
                 doc.ce_score = scores[i]
 
-            # Вычисляем среднее и стандартное 
+            # Вычисляем среднее и стандартное
             # отклонение для нормализации
             mean = statistics.mean(scores)
             std = statistics.stdev(scores) if len(scores) > 1 else 1.0

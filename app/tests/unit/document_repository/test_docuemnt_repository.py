@@ -8,9 +8,9 @@ from infra.db.vector.client.client import VectorDbClient
 from infra.db.vector.exceptions import VECTOR_DATABASE_EXCEPTIONS
 from infra.db.vector.query import (
     CreateDocumentChunkQuery,
+    DeleteQuery,
     ListDocumentsQuery,
     TupleCreator,
-    DeleteQuery,
 )
 from infra.db.vector.repository.document.repository import (
     VectorDocumentRepository,
@@ -144,14 +144,14 @@ class TestVectorDocumentRepository(unittest.IsolatedAsyncioTestCase):
             "DELETE ... FROM test",
             2,
         )
-        
+
     async def test_delete_database_unexcpected_exception(self):
         self.delete_query.get.return_value = "DELETE ... FROM test"
         self.mock_client.delete.side_effect = Exception("DB error")
 
         with self.assertRaises(UnexpectedException):
             await self.repo.delete(2)
-            
+
     async def test_delete_database_exception(self):
         random_vector_database_exception_idx: int = random.randint(
             0,

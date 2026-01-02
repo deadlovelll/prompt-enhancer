@@ -7,13 +7,14 @@ class DeleteQuery:
     Это позволяет безопасно удалять все записи, относящиеся к конкретному
     документу, без риска SQL-инъекции.
     """
-    
+
     def get(self) -> str:
         """
         Возвращает SQL-запрос для удаления всех чанков по document_id.
 
         Returns:
             str: Параметризированный SQL-запрос для удаления.
+
         """
         sql: str = "DELETE FROM documents WHERE document_id = %s"
         return sql

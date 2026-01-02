@@ -14,7 +14,7 @@ class PromptFormatter:
     - соблюдение ограничений по цитатам и ссылкам на chunk_id,
     - формирование структурированного ответа с подзаголовками.
     """
-    
+
     # Максимальная длина текста фрагмента при подстановке (символы)
     DEFAULT_MAX_CHUNK_CHARS = 2000
 
@@ -122,9 +122,9 @@ class PromptFormatter:
     ЯЗЫК: русский.
     ФОРМАТ ВЫВОДА: читаемый текст с подзаголовками, не JSON.
     """
-    
+
     __slots__ = ("_sanitizer")
-    
+
     def __init__(
         self,
         sanitizer: TextSanitizer,
@@ -135,10 +135,11 @@ class PromptFormatter:
         Args:
             sanitizer (TextSanitizer): Объект для безопасной
                 очистки текста фрагментов документов.
+
         """
         # Санитайзер текстового запроса
         self._sanitizer: TextSanitizer = sanitizer
-    
+
     def fmt(self, results: list[DocumentChunk]) -> str:
         """
         Формирует готовый текст промпта с подставленными
@@ -150,12 +151,13 @@ class PromptFormatter:
 
         Returns:
             str: Строка с промптом, готовым к отправке в LLM.
+
         """
         # Получаем чистые чанки
         docs_text = self._serialize_docs(results)
         # Вставляем чанки в наш шаблон
         return self.PROMPT_TEMPLATE.replace("<<RETRIEVED_DOCS>>", docs_text)
-        
+
     def _serialize_docs(self, results: list[DocumentChunk]) -> str:
         """
         Преобразует список DocumentChunk в текстовый блок для
@@ -173,17 +175,18 @@ class PromptFormatter:
         Returns:
             str: Текстовое представление всех фрагментов, 
                 разделенных двумя переносами строк.
+
         """
         # Инициализируем список с данными чанков
         blocks: list[str] = []
 
         for idx, chunk in enumerate(results, start=1):
             # Получаем скор из доменной модели,
-            # если его нет по какой-то причине 
-            # - ставим n/a 
+            # если его нет по какой-то причине
+            # - ставим n/a
             score = (
-                f"{chunk.final_score:.4f}" 
-                if getattr(chunk, "final_score", None) 
+                f"{chunk.final_score:.4f}"
+                if getattr(chunk, "final_score", None)
                 is not None else "n/a"
             )
             # Санитайзим текст запроса

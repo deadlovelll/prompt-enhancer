@@ -1,6 +1,6 @@
 import unittest
-from uuid import uuid4
 from unittest.mock import AsyncMock, Mock
+from uuid import uuid4
 
 from elastic_transport._models import ApiResponseMeta, HttpHeaders, NodeConfig
 from elasticsearch import BadRequestError
@@ -29,13 +29,13 @@ class TestTextDocumentRepository(unittest.IsolatedAsyncioTestCase):
             action_creator=self.mock_action_creator,
             logger=self.mock_logger,
         )
-        
+
     async def test_create_success(self) -> None:
         self.mock_action_creator.create.return_value = [{"_op_type": "index"}]
         self.mock_client.bulk_index.return_value = {"success": "success"}
         result = await self.repo.create(
-            1, 
-            [(str(uuid4()), "abracadabra")], 
+            1,
+            [(str(uuid4()), "abracadabra")],
         )
         self.assertEqual(result, None)
 
@@ -58,7 +58,7 @@ class TestTextDocumentRepository(unittest.IsolatedAsyncioTestCase):
                 semantic_chunks=[("1", "text")],
             )
         self.mock_logger.error.assert_called_once()
-        
+
     async def test_create_raises_unexpected_exception(self):
         self.mock_client.bulk_index.side_effect = Exception()
         with self.assertRaises(UnexpectedException):
@@ -74,7 +74,7 @@ class TestTextDocumentRepository(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(UnexpectedException):
             await self.repo.get("query")
         self.mock_logger.exception.assert_called_once()
-        
+
     async def test_get_raises_database_exception(self):
         self.mock_query_builder.build.return_value = {}
         exception: BadRequestError = BadRequestError(

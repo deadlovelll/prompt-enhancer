@@ -29,6 +29,7 @@ class DeleteDocumentUseCase:
         Args:
             chunk_deleter (ChunkDeleter): Сервис для удаления всех
                 связанных с документом чанков.
+
         """
         # Модуль для удаления всех чанков связанных с документом
         self._chunk_deleter: ChunkDeleter = chunk_deleter
@@ -50,6 +51,7 @@ class DeleteDocumentUseCase:
                 данных при удалении.
             UnexpectedException: Если возникла непредвиденная ошибка
                 при работе с базой данных.
+
         """
         # Удаляем все чанки, связанные с документом
         # из векторной и полнотекстовых баз

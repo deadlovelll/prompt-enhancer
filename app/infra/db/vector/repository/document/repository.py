@@ -7,9 +7,9 @@ from infra.db.vector.client import VectorDbClient
 from infra.db.vector.exceptions import VECTOR_DATABASE_EXCEPTIONS
 from infra.db.vector.query import (
     CreateDocumentChunkQuery,
+    DeleteQuery,
     ListDocumentsQuery,
     TupleCreator,
-    DeleteQuery,
 )
 from infra.logger import Logger
 from infra.utils.object_mapper import ObjectMapper
@@ -39,8 +39,8 @@ class VectorDocumentRepository:
     __slots__ = (
         "_client",
         "_create_query",
-        "_list_query",
         "_delete_query",
+        "_list_query",
         "_logger",
         "_object_mapper",
         "_tuple_creator",
@@ -235,14 +235,15 @@ class VectorDocumentRepository:
             данных при выполнении операции удаления.
             UnexpectedException: Если возникла непредвиденная ошибка
             при работе с базой данных.
+
         """
         try:
-            # Получаем запрос для удаления всех чанков, 
+            # Получаем запрос для удаления всех чанков,
             # связанных с документом
             query: str = self._delete_query.get()
             # Удаляем все чанки из базы
             await self._client.delete(query, document_id)
-            
+
         # Логируем ошибку, связанные с базой данных,
         # и ререйзим ее в доменную
         except VECTOR_DATABASE_EXCEPTIONS as e:

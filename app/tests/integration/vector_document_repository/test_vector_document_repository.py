@@ -1,17 +1,18 @@
 import unittest
-from uuid import uuid4
 from random import randint
+from uuid import uuid4
+
+from domain.document_chunks.model.model import DocumentChunk
 from infra.db.vector.client import VectorDbClient
 from infra.db.vector.query import (
     CreateDocumentChunkQuery,
+    DeleteQuery,
     ListDocumentsQuery,
     TupleCreator,
-    DeleteQuery,
 )
-from infra.utils.object_mapper import ObjectMapper
-from infra.logger import Logger
 from infra.db.vector.repository.document import VectorDocumentRepository
-from domain.document_chunks.model.model import DocumentChunk
+from infra.logger import Logger
+from infra.utils.object_mapper import ObjectMapper
 
 
 class TestVectorDocumentRepositoryIntegration(
@@ -47,12 +48,12 @@ class TestVectorDocumentRepositoryIntegration(
     async def test_create_document(self):
         doc_id: int = randint(1000, 9999)
         chunks: list[tuple[str, str]] = [
-            (str(uuid4()), "Тестовый фрагмент 1"), 
-            (str(uuid4()), "Фрагмент 2")
+            (str(uuid4()), "Тестовый фрагмент 1"),
+            (str(uuid4()), "Фрагмент 2"),
         ]
         vectors: list[list[float]] = [
-            [0.1] * self.vector_dim, 
-            [0.4] * self.vector_dim
+            [0.1] * self.vector_dim,
+            [0.4] * self.vector_dim,
         ]
 
         await self.repo.create(doc_id, chunks, vectors)

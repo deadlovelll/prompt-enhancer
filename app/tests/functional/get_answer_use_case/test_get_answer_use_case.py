@@ -5,7 +5,7 @@ from application.prompts.services import ChunkRetriever
 from application.prompts.services.aggregator import Aggregator
 from application.prompts.use_cases import GetAnswerUseCase
 from domain.document_chunks.model.model import DocumentChunk
-from domain.prompts.services import PromptFormatter, TextSanitizer
+from domain.prompts.services import PromptFormatter
 from domain.shared.exceptions import (
     DatabaseException,
     NoRelevantDataException,

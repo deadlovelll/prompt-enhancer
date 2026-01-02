@@ -14,19 +14,19 @@ class TextSanitizer:
     - Маскирование строк, похожих на команды или инструкции
     - Ограничение длины текста без обрезания слов
     """
-    
-    # Максимальная длина текста фрагмента 
+
+    # Максимальная длина текста фрагмента
     # при подстановке (символы)
     DEFAULT_MAX_CHUNK_CHARS = 2000
-    
+
     # Совпадение управляющих символов, которые нужно удалить
     # Например: \x00-\x08, \x0b, \x0c, \x0e-\x1f
     _CONTROL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]+")
-    # Совпадение последовательностей любых пробельных символов (space, 
+    # Совпадение последовательностей любых пробельных символов (space,
     # tab, newline и т.п.)
     # Используется для нормализации пробелов в тексте
     _MULTIPLE_SPACES_RE = re.compile(r"\s+")
-    # Совпадение строк, которые выглядят как команды или инструкции, 
+    # Совпадение строк, которые выглядят как команды или инструкции,
     # потенциально опасные
     # Ловим:
     # - команды shell/терминала (rm, mv, cp, chmod, chown, dd и т.п.)
@@ -35,7 +35,7 @@ class TextSanitizer:
     # - DevOps инструменты (docker, kubectl, helm, ansible, terraform)
     # - сетевые инструменты (ssh, telnet, nc, netcat, ftp, scp)
     # - команды сборки/автоматизации (make, ./)
-    # - ключевые слова начала инструкций (instruction:, run, execute, 
+    # - ключевые слова начала инструкций (instruction:, run, execute,
     # please execute)
     # Регистр не важен (re.IGNORECASE)
     _INSTRUCTION_LINE_RE = re.compile(
@@ -80,12 +80,12 @@ class TextSanitizer:
         r'ansible\s|'
         r'terraform\s'
         r')',
-        re.IGNORECASE
+        re.IGNORECASE,
     )
-    
+
     def sanitize(
-        self, 
-        text: str, 
+        self,
+        text: str,
         max_chars: int = DEFAULT_MAX_CHUNK_CHARS,
     ) -> str:
         """
@@ -103,17 +103,18 @@ class TextSanitizer:
 
         Returns:
             Санитизированный и безопасный для использования текст.
+
         """
         # Если нет текста возвращаем пустую строку
         if not text:
             return ""
 
-        # Удаляем нулевые/управляющие символы 
+        # Удаляем нулевые/управляющие символы
         # и приводим пробелы в порядок
         s = text.replace("\r", " ").replace("\t", " ")
         s = self._CONTROL_CHARS_RE.sub(" ", s)
-        
-        # Маскируем инструктивные строки 
+
+        # Маскируем инструктивные строки
         safe_lines = []
         for line in s.splitlines():
             if self._INSTRUCTION_LINE_RE.match(line):
@@ -121,7 +122,7 @@ class TextSanitizer:
             else:
                 safe_lines.append(line)
         s = "\n".join(safe_lines)
-        
+
         # Нормализация пробелов
         s = self._MULTIPLE_SPACES_RE.sub(" ", s).strip()
 

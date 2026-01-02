@@ -40,7 +40,9 @@ class ActionCreator:
                 "_id": chunk_id,
                 # Содержимое документа
                 "_source": {
+                    # Идентификатор документа
                     "document_id": document_id,
+                    # Содержание чанка
                     "text": content,
                 },
             }

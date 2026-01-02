@@ -37,6 +37,7 @@ class ChunkDeleter:
                 полнотекстовой базой.
             vector_repo (VectorDocumentRepository): Репозиторий для 
             работы с векторной базой.
+
         """
         # Репозиторий полнотекстовой базы
         self._text_repo: TextDocumentRepository = text_repo
@@ -67,6 +68,7 @@ class ChunkDeleter:
                 данных при удалении.
             UnexpectedException: Если возникла непредвиденная ошибка
                 при работе с базой данных.
+
         """
         async with asyncio.TaskGroup() as tg:
             # Удаляем чанки из векторной базы данных

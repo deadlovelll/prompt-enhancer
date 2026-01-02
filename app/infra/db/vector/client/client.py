@@ -125,8 +125,8 @@ class VectorDbClient:
             async with conn.cursor() as cur:
                 await cur.execute(query)
                 return await cur.fetchall()
-            
-            
+
+
     @deal.raises(*VECTOR_DATABASE_EXCEPTIONS)
     async def delete(
         self,
@@ -151,6 +151,7 @@ class VectorDbClient:
         Raises:
             VECTOR_DATABASE_EXCEPTIONS: В случае ошибок выполнения
             SQL-запроса, работы с соединением или фиксации транзакции.
+
         """
         async with self.pool.connection() as conn:
             async with conn.cursor() as cur:

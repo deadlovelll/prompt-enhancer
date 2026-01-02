@@ -185,13 +185,14 @@ class TextDbClient:
             RequestError: Некорректный запрос.
             ApiError: Другие ошибки Elasticsearch.
             ConnectionError, ConnectionTimeout: Ошибки сети.
+
         """
         return await self._client.delete_by_query(
             index=index,
             query={
                 "term": {
                     field: value,
-                }
+                },
             },
             refresh=True,
             conflicts="proceed",

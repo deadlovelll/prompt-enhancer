@@ -22,6 +22,7 @@ class DeleteDocumentAdapter:
         Args:
             use_case (DeleteDocumentUseCase): Use case для удаления 
             документа в системе.
+
         """
         # Юзкейс для удаления документа в системе
         self._use_case: DeleteDocumentUseCase = use_case
