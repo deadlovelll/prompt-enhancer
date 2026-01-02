@@ -1,9 +1,9 @@
 import importlib.util
 import os
+from pathlib import Path
 import re
 import sys
 import unittest
-from pathlib import Path
 
 
 class TestProjectImports(unittest.TestCase):

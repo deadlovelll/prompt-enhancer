@@ -76,7 +76,7 @@ class TestFinalScoreCalculator(unittest.TestCase):
 
     def test_final_score_with_all_none(self):
         chunks = [
-            DocumentChunk(id=4, document_id=1, text="doc4")
+            DocumentChunk(id=4, document_id=1, text="doc4"),
         ]
         self.calculator.calculate(chunks)
         self.assertEqual(chunks[0].final_score, 0.0)

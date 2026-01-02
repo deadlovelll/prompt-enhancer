@@ -1,8 +1,12 @@
 import unittest
+from unittest.mock import AsyncMock, patch
 
 from elastic_transport import ObjectApiResponse
+from elastic_transport._models import ApiResponseMeta, HttpHeaders, NodeConfig
+from elasticsearch import BadRequestError
 
 from domain.document_chunks.model.model import DocumentChunk
+from domain.shared.exceptions import DatabaseException, UnexpectedException
 from infra.db.text.client.client import TextDbClient
 from infra.db.text.query import (
     ActionCreator,
@@ -31,6 +35,17 @@ class TestTextDocumentRepositoryIntegration(unittest.IsolatedAsyncioTestCase):
             search_query_builder=self.query_builder,
             action_creator=self.action_creator,
             logger=self.logger,
+        )
+        self.exception = BadRequestError(
+            message="message",
+            body={"body": "body"},
+            meta=ApiResponseMeta(
+                status=500,
+                http_version="http/1.1",
+                duration=1.0,
+                headers=HttpHeaders(),
+                node=NodeConfig(scheme="", host="", port=111000),
+            ),
         )
 
         await self.client._client.index(
@@ -111,3 +126,32 @@ class TestTextDocumentRepositoryIntegration(unittest.IsolatedAsyncioTestCase):
             },
         )
         self.assertEqual(len(resp_after["hits"]["hits"]), 0)
+
+    async def test_create_raises_database_exception_patch(self):
+        chunks = [("1", "Text")]
+        with patch(
+            "infra.db.text.client.TextDbClient.bulk_index",
+            new=AsyncMock(side_effect=self.exception),
+        ), self.assertRaises(DatabaseException):
+            await self.repo.create(document_id=10, semantic_chunks=chunks)
+
+    async def test_get_raises_database_exception_patch(self):
+        with patch(
+            "infra.db.text.client.TextDbClient.search",
+            new=AsyncMock(side_effect=self.exception),
+        ), self.assertRaises(DatabaseException):
+            await self.repo.get(text="any text", index=self.index)
+
+    async def test_delete_raises_database_exception_patch(self):
+        with patch(
+            "infra.db.text.client.TextDbClient.delete",
+            new=AsyncMock(side_effect=self.exception),
+        ), self.assertRaises(DatabaseException):
+            await self.repo.delete(document_id=123, index=self.index)
+
+    async def test_get_raises_unexpected_exception_patch(self):
+        with patch(
+            "infra.db.text.client.TextDbClient.search",
+            new=AsyncMock(side_effect=ValueError("fail")),
+        ), self.assertRaises(UnexpectedException):
+            await self.repo.get(text="any text", index=self.index)

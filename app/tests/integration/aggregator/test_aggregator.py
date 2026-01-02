@@ -63,8 +63,8 @@ class TestAggregatorIntegration(unittest.IsolatedAsyncioTestCase):
         ]
 
     async def test_aggregate_results(self):
-        query = "Test query"
-        results = await self.aggregator.aggregate_results(
+        query: str = "Test query"
+        results: list[DocumentChunk] = await self.aggregator.aggregate_results(
             self.text_docs,
             self.vector_docs,
             query,

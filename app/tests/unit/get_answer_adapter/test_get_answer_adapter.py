@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import AsyncMock
 
-import msgspec
 from fastapi_msgspec.responses import MsgSpecJSONResponse
+import msgspec
 
 from application.prompts.dto import GetDocumentDTO
 from application.prompts.use_cases import GetAnswerUseCase

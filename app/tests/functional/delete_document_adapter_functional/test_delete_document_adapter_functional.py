@@ -1,6 +1,7 @@
 import json
-import unittest
 from random import randint
+import unittest
+from unittest.mock import patch
 from uuid import uuid4
 
 from fastapi_msgspec.responses import MsgSpecJSONResponse
@@ -8,6 +9,7 @@ from fastapi_msgspec.responses import MsgSpecJSONResponse
 from application.documents.services import ChunkDeleter
 from application.documents.use_cases import DeleteDocumentUseCase
 from domain.document_chunks.model.model import DocumentChunk
+from domain.shared.exceptions import DatabaseException, UnexpectedException
 from infra.adapters.documents import DeleteDocumentAdapter
 from infra.db.text.client.client import TextDbClient
 from infra.db.text.query import ActionCreator, SearchQueryBuilder
@@ -78,7 +80,9 @@ class TestDeleteDocumentAdapterFunctional(unittest.IsolatedAsyncioTestCase):
         self.delete_usecase: DeleteDocumentUseCase = DeleteDocumentUseCase(
             chunk_deleter=self.chunk_deleter,
         )
-        self.adapter = DeleteDocumentAdapter(use_case=self.delete_usecase)
+        self.adapter: DeleteDocumentAdapter = DeleteDocumentAdapter(
+            use_case=self.delete_usecase,
+        )
 
     async def asyncTearDown(self) -> None:
         await self.vector_client.shutdown()
@@ -89,13 +93,13 @@ class TestDeleteDocumentAdapterFunctional(unittest.IsolatedAsyncioTestCase):
         self,
     ) -> None:
 
-        chunk_id = str(uuid4())
+        chunk_id: str = str(uuid4())
         doc_id: int = randint(1000, 9999)
         vector_chunks: list[tuple[str, str]] = [(chunk_id, "vector chunk")]
         vectors: list[list[float]] = [[0.1] * 384]
         await self.vector_repo.create(doc_id, vector_chunks, vectors)
 
-        text_chunks = [("1", "text chunk")]
+        text_chunks: list[tuple[str, str]] = [("1", "text chunk")]
         await self.text_repo.create(
             document_id=doc_id,
             semantic_chunks=text_chunks,
@@ -137,3 +141,27 @@ class TestDeleteDocumentAdapterFunctional(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(
             any(r.document_id == doc_id for r in text_results_after),
         )
+
+    async def test_delete_document_database_exception(self) -> None:
+        with patch(
+            "application.documents.use_cases.DeleteDocumentUseCase.execute",
+            side_effect=DatabaseException("DB error"),
+        ):
+            response: MsgSpecJSONResponse = await self.adapter.delete_document(
+                1234,
+            )
+            self.assertEqual(response.status_code, 500)
+            body = await self._get_response_content(response)
+            self.assertEqual(body, "Ошибка запроса, попробуйте позже")
+
+    async def test_delete_document_unexpected_exception(self) -> None:
+        with patch(
+            "application.documents.use_cases.DeleteDocumentUseCase.execute",
+            side_effect=UnexpectedException("Boom"),
+        ):
+            response: MsgSpecJSONResponse = await self.adapter.delete_document(
+                1234,
+            )
+            self.assertEqual(response.status_code, 500)
+            body = await self._get_response_content(response)
+            self.assertEqual(body, "Что то произошло не так при исполнении запроса")

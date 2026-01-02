@@ -25,7 +25,7 @@ class VectorDbClient:
         Настраивает DSN и максимальный размер пула соединений.
         """
         self.dsn: str = settings.PGVECTOR_DSN
-        self.pool_size: int = 1000
+        self.pool_size: int = settings.PGVECTOR_POOL_SIZE
 
     @deal.raises(*VECTOR_DATABASE_EXCEPTIONS)
     async def startup(self):
@@ -99,6 +99,7 @@ class VectorDbClient:
         async with self.pool.connection() as conn:
             async with conn.cursor() as cur:
                 await cur.executemany(query, values)
+                await conn.commit()
 
     @deal.raises(*VECTOR_DATABASE_EXCEPTIONS)
     async def search(

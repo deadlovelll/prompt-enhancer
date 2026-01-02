@@ -52,7 +52,7 @@ class RRFFuser:
             mean: float = statistics.mean(rrf_scores)
             # std, защищаем от деления на ноль
             std: float = (
-                statistics.stdev(rrf_scores) 
+                statistics.stdev(rrf_scores)
                 if len(rrf_scores) > 1 else 1.0
             )
             # Нормализация каждого fused_score

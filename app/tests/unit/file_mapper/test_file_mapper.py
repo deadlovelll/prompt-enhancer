@@ -1,5 +1,5 @@
-import unittest
 from io import BytesIO
+import unittest
 
 from fastapi import UploadFile
 

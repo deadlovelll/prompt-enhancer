@@ -1,5 +1,5 @@
-import unittest
 from random import randint
+import unittest
 from uuid import uuid4
 
 from application.documents.services import ChunkDeleter
@@ -22,13 +22,13 @@ from infra.utils.object_mapper import ObjectMapper
 
 class TestDeleteDocumentUseCaseIntegration(unittest.IsolatedAsyncioTestCase):
 
-    async def asyncSetUp(self):
+    async def asyncSetUp(self) -> None:
         self.vector_client: VectorDbClient = VectorDbClient()
         await self.vector_client.startup()
 
         self.text_client: TextDbClient = TextDbClient()
         await self.text_client.startup()
-        self.index = "document_test"
+        self.index: str = "document_test"
         if not await self.text_client._client.indices.exists(
             index=self.index,
         ):
@@ -43,7 +43,7 @@ class TestDeleteDocumentUseCaseIntegration(unittest.IsolatedAsyncioTestCase):
         self.list_query: ListDocumentsQuery = ListDocumentsQuery()
         self.delete_query: DeleteQuery = DeleteQuery()
 
-        self.vector_repo = VectorDocumentRepository(
+        self.vector_repo: VectorDocumentRepository = VectorDocumentRepository(
             client=self.vector_client,
             object_mapper=self.object_mapper,
             list_query=self.list_query,
@@ -75,7 +75,7 @@ class TestDeleteDocumentUseCaseIntegration(unittest.IsolatedAsyncioTestCase):
             ignore_unavailable=True,
         )
         await self.text_client._client.close()
-        
+
     async def test_delete_document_removes_from_both_databases(self):
         doc_id: int = randint(1000, 9999)
         chunk_id: str = str(uuid4())

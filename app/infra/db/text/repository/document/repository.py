@@ -1,6 +1,6 @@
 
-import deal
 from dacite import from_dict
+import deal
 from elastic_transport import ObjectApiResponse
 
 from config.settings import settings

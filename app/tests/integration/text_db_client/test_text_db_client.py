@@ -98,7 +98,7 @@ class TestTextDbClientIntegration(unittest.IsolatedAsyncioTestCase):
 
         await self.client._client.indices.refresh(index=self.index)
 
-        resp_after = await self.client._client.search(
+        resp_after: ObjectApiResponse = await self.client._client.search(
             index=self.index,
             query={"term": {"field": "to_delete"}},
         )

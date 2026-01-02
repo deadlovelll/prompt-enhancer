@@ -6,14 +6,15 @@ from infra.db.text.query import ActionCreator
 class TestActionCreator(unittest.TestCase):
 
     def setUp(self):
-        self.creator = ActionCreator()
-        self.document_id = 42
-        self.semantic_chunks = [
+        self.creator: ActionCreator = ActionCreator()
+        self.document_id: int = 42
+        self.semantic_chunks: list[tuple[str, str]] = [
             ("chunk1", "Text of chunk 1"),
             ("chunk2", "Text of chunk 2"),
         ]
 
     def test_create_returns_correct_structure(self):
+        actions: list[dict[str, str | dict[str, int | str]]]
         actions = self.creator.create(
             self.document_id,
             self.semantic_chunks,
@@ -36,5 +37,6 @@ class TestActionCreator(unittest.TestCase):
             self.assertEqual(source["text"], text)
 
     def test_create_with_empty_chunks(self):
+        actions: list[dict[str, str | dict[str, int | str]]]
         actions = self.creator.create(self.document_id, [], "document")
         self.assertEqual(actions, [])

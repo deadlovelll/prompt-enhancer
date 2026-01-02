@@ -1,5 +1,5 @@
-import unittest
 from random import randint
+import unittest
 from uuid import uuid4
 
 from domain.document_chunks.model.model import DocumentChunk

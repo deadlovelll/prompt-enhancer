@@ -2,8 +2,7 @@ from dataclasses import asdict
 from typing import TypeVar
 
 from dacite import from_dict
-from msgspec.structs import Struct
-from msgspec.structs import asdict as msgsp_asdict
+from msgspec.structs import Struct, asdict as msgsp_asdict
 
 T = TypeVar("T")
 TT = TypeVar("TT", bound=Struct)
