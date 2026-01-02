@@ -73,3 +73,33 @@ class TestTextDbClientIntegration(unittest.IsolatedAsyncioTestCase):
             id="2",
         )
         self.assertEqual(doc2["_source"]["field"], "bulk")
+        
+    async def test_delete_by_field(self):
+        await self.client._client.index(
+            index=self.index,
+            id="delete_test",
+            document={"field": "to_delete"},
+        )
+        await self.client._client.indices.refresh(index=self.index)
+
+        doc_before: ObjectApiResponse = await self.client._client.get(
+            index=self.index,
+            id="delete_test",
+        )
+        self.assertEqual(doc_before["_source"]["field"], "to_delete")
+
+        response: ObjectApiResponse = await self.client.delete(
+            index=self.index,
+            field="field",
+            value="to_delete",
+        )
+
+        self.assertIn("deleted", response)
+
+        await self.client._client.indices.refresh(index=self.index)
+
+        resp_after = await self.client._client.search(
+            index=self.index,
+            query={"term": {"field": "to_delete"}},
+        )
+        self.assertEqual(len(resp_after["hits"]["hits"]), 0)

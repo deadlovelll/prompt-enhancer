@@ -93,7 +93,6 @@ class TestTextDocumentRepositoryIntegration(unittest.IsolatedAsyncioTestCase):
         )
         await self.client._client.indices.refresh(index=self.index)
 
-        # Проверяем что документ существует
         resp_before: ObjectApiResponse = await self.client._client.search(
             index=self.index,
             query={
