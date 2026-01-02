@@ -25,18 +25,19 @@ class SignalNormalizer:
 
         """
         # Составляем списки значений для нормализации
-        bm25_vals: list[float] = [
+        bm25_vals: list[tuple[DocumentChunk, float]] = [
             (c, c.bm25_score) for c
             in chunks if c.bm25_score
             is not None
         ]
-        vec_vals: list[float] = [
+        vec_vals: list[tuple[DocumentChunk, float]] = [
             (c, c.vec_similarity) for c
             in chunks if c.vec_similarity
             is not None
         ]
 
-        # Если есть значения BM25 — нормализуем их через Z-score + сигмоиду
+        # Если есть значения BM25 — нормализуем 
+        # их через Z-score + сигмоиду
         if bm25_vals:
             # Берём только числовые значения для нормализации
             bm25_norm_values = self._zscore_sigmoid(
@@ -81,7 +82,10 @@ class SignalNormalizer:
         result: list[float] = []
         for v in values:
             # Z-score
-            z: float = (v - mean) / std
+            if std == 0:
+                z: float = 0.0
+            else:
+                z: float = (v - mean) / std
             # Сигмоида
             result.append(1 / (1 + math.exp(-z)))
         # Возвращаем результаты

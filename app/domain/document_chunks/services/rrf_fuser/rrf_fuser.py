@@ -35,7 +35,7 @@ class RRFFuser:
 
         # Считаем raw RRF для каждого чанка
         for c in chunks:
-            score = 0.0
+            score: float = 0.0
             # Добавляем вклад BM25, если есть ранг
             if c.bm25_rank is not None:
                 score += 1 / (K + c.bm25_rank)
@@ -49,12 +49,18 @@ class RRFFuser:
         # Нормализация через Z-score + сигмоиду
         if rrf_scores:
             # среднее значение списка
-            mean = statistics.mean(rrf_scores)
+            mean: float = statistics.mean(rrf_scores)
             # std, защищаем от деления на ноль
-            std = statistics.stdev(rrf_scores) if len(rrf_scores) > 1 else 1.0
+            std: float = (
+                statistics.stdev(rrf_scores) 
+                if len(rrf_scores) > 1 else 1.0
+            )
             # Нормализация каждого fused_score
             for c in chunks:
-                # Z-score
-                z = (c.fused_score - mean) / std
+                if std == 0:
+                    z: float = 0.0
+                else:
+                    # Z-score
+                    z: float = (c.fused_score - mean) / std
                 # сигмоида → диапазон (0,1)
                 c.fused_score = 1 / (1 + math.exp(-z))

@@ -28,7 +28,7 @@ class TestDeleteDocumentUseCaseIntegration(unittest.IsolatedAsyncioTestCase):
 
         self.text_client: TextDbClient = TextDbClient()
         await self.text_client.startup()
-        self.index: str = "document_test"
+        self.index = "document_test"
         if not await self.text_client._client.indices.exists(
             index=self.index,
         ):
@@ -68,11 +68,14 @@ class TestDeleteDocumentUseCaseIntegration(unittest.IsolatedAsyncioTestCase):
             chunk_deleter=self.chunk_deleter,
         )
 
-    async def asyncTearDown(self):
+    async def asyncTearDown(self) -> None:
         await self.vector_client.shutdown()
-        await self.text_client._client.indices.delete(index=self.index)
+        await self.text_client._client.indices.delete(
+            index=self.index,
+            ignore_unavailable=True,
+        )
         await self.text_client._client.close()
-
+        
     async def test_delete_document_removes_from_both_databases(self):
         doc_id: int = randint(1000, 9999)
         chunk_id: str = str(uuid4())

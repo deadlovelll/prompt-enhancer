@@ -3,6 +3,6 @@ test:
 
 test-local:
 	@set -a && \
-	source .env.test && \
+	source ../.env.test && \
 	set +a && \
 	PYTHONPATH=. pytest -v --tb=short --disable-warnings --cov=. --cov-fail-under=99

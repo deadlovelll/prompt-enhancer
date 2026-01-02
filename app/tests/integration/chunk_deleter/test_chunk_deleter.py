@@ -57,7 +57,7 @@ class TestChunkDeleterIntegration(unittest.IsolatedAsyncioTestCase):
             )
 
     async def asyncTearDown(self):
-        await self.vector_client.shutdown()
+        # await self.vector_client.shutdown()
         await self.text_client._client.indices.delete(index=self.test_index)
         await self.text_client._client.close()
 

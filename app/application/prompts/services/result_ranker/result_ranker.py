@@ -65,5 +65,8 @@ class ResultRanker:
             # Нормализуем ce_score через Z-score и сигмоидную функцию
             # чтобы привести все значения к диапазону (0, 1)
             for i, doc in enumerate(document_chunks):
-                z = (doc.ce_score - mean) / std
+                if std == 0:
+                    z: float = 0.0
+                else:
+                    z: float = (doc.ce_score - mean) / std
                 doc.ce_score = 1 / (1 + math.exp(-z))
