@@ -8,6 +8,18 @@ from infra.db.vector.repository.document import VectorDocumentRepository
 
 
 class ChunkDeleter:
+    """
+    Сервис для удаления всех чанков документа из всех хранилищ.
+
+    Обеспечивает удаление данных как из полнотекстовой базы,
+    так и из векторной базы через соответствующие репозитории.
+
+    Атрибуты:
+        _text_repo (TextDocumentRepository): Репозиторий для работы с
+            полнотекстовой базой.
+        _vector_repo (VectorDocumentRepository): Репозиторий для работы 
+        с векторной базой.
+    """
 
     # Слоты для экономии памяти
     __slots__ = ("_text_repo", "_vector_repo")
@@ -17,7 +29,15 @@ class ChunkDeleter:
         text_repo: TextDocumentRepository,
         vector_repo: VectorDocumentRepository,
     ) -> None:
-        
+        """
+        Инициализация сервиса удаления чанков.
+
+        Args:
+            text_repo (TextDocumentRepository): Репозиторий для работы с
+                полнотекстовой базой.
+            vector_repo (VectorDocumentRepository): Репозиторий для 
+            работы с векторной базой.
+        """
         # Репозиторий полнотекстовой базы
         self._text_repo: TextDocumentRepository = text_repo
         # Репозиторий векторной базы
@@ -31,7 +51,23 @@ class ChunkDeleter:
         self,
         document_id: int,
     ) -> None:
-        
+        """
+        Удаляет все чанки документа из всех хранилищ.
+
+        Выполняет параллельное удаление через `asyncio.TaskGroup`:
+        - из полнотекстовой базы данных,
+        - из векторной базы данных.
+
+        Args:
+            document_id (int): Идентификатор документа, чьи чанки
+                необходимо удалить.
+
+        Raises:
+            DatabaseException: Если произошла ошибка на уровне базы
+                данных при удалении.
+            UnexpectedException: Если возникла непредвиденная ошибка
+                при работе с базой данных.
+        """
         async with asyncio.TaskGroup() as tg:
             # Удаляем чанки из векторной базы данных
             tg.create_task(

@@ -8,7 +8,10 @@ from fastapi_msgspec.responses import MsgSpecJSONResponse
 from api.routers.base.router import BaseRouter
 from core.engine.class_route import route
 from core.engine.route_meta import RouterMeta
-from infra.adapters.documents import CreateDocumentAdapter
+from infra.adapters.documents import (
+    CreateDocumentAdapter,
+    DeleteDocumentAdapter,
+)
 
 
 class DocumentsRouter(
@@ -61,7 +64,7 @@ class DocumentsRouter(
 
         Пример запроса:
         ```
-        POST /documents/1/?file_id=42
+        POST /documents/42/
         Content-Type: multipart/form-data
         file=@document.pdf
         ```
@@ -69,23 +72,42 @@ class DocumentsRouter(
         return await adapter.create_document(file, file_id)
     
     @route(
-        path="/",
-        methods=["GET"],
-    )
-    @inject
-    async def list(
-        self,
-        adapter: FromDishka[CreateDocumentAdapter],
-    ) -> MsgSpecJSONResponse:
-        
-        pass
-    
-    @route(
         path="/{id}/",
         methods=["DELETE"],
     )
     @inject
     async def delete(
+        self,
+        adapter: FromDishka[DeleteDocumentAdapter],
+        document_id: int = Query(
+            ...,
+            description="ID файла для удаления",
+        )
+    ) -> MsgSpecJSONResponse:
+        """
+        Эндпоинт для удаления документа по его идентификатору.
+
+        **Параметры:**
+        - **document_id** (int): Идентификатор документа, который 
+          необходимо удалить из системы.
+
+        **Ответ:**
+        - JSON-объект с результатом операции удаления, включая статус 
+          выполнения и, при необходимости, сообщение об ошибке.
+
+        Пример запроса:
+        ```
+        DELETE /documents/42/
+        ```
+        """
+        return await adapter.delete_document(document_id)
+    
+    @route(
+        path="/",
+        methods=["GET"],
+    )
+    @inject
+    async def list(
         self,
         adapter: FromDishka[CreateDocumentAdapter],
     ) -> MsgSpecJSONResponse:

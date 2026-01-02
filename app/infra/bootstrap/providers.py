@@ -20,8 +20,12 @@ from application.documents.services import (
     SemanticChunker,
     TextCreator,
     VectorCreator,
+    ChunkDeleter,
 )
-from application.documents.use_cases import CreateDocumentUseCase
+from application.documents.use_cases import (
+    CreateDocumentUseCase,
+    DeleteDocumentUseCase,
+)
 from domain.document_chunks.services import (
     DocumentMerger,
     FinalScoreCalculator,
@@ -36,7 +40,10 @@ from domain.shared.services import (
 )
 from domain.prompts.services import PromptFormatter, TextSanitizer
 from infra.adapters.prompts import GetPromptAdapter
-from infra.adapters.documents import CreateDocumentAdapter
+from infra.adapters.documents import (
+    CreateDocumentAdapter,
+    DeleteDocumentAdapter,
+)
 from infra.db.text.client import TextDbClient
 from infra.db.text.query import (
     ActionCreator,
@@ -71,6 +78,7 @@ class AdapterProvider(Provider):
     adapters = provide_all(
         GetPromptAdapter,
         CreateDocumentAdapter,
+        DeleteDocumentAdapter,
     )
 
 
@@ -80,6 +88,7 @@ class UseCaseProvider(Provider):
     use_cases = provide_all(
         GetAnswerUseCase,
         CreateDocumentUseCase,
+        DeleteDocumentUseCase,
     )
 
 
@@ -119,6 +128,7 @@ class ApplicationModuleProvider(Provider):
         SemanticChunker,
         TextCreator,
         ChunkRetriever,
+        ChunkDeleter,
     )
 
 
@@ -164,6 +174,7 @@ class TextDbProvider(Provider):
         await client.startup()
         yield client
 
+
 # Зависимость cpp эмбеддера
 # - должен быть синглтоном
 class EmbedderProvider(Provider):
@@ -171,6 +182,7 @@ class EmbedderProvider(Provider):
     def new_embedder(self) -> Iterable[embedder_cpp.Embedder]:
         embedder = embedder_cpp.Embedder()
         yield embedder
+
 
 # Зависимости инфраструктурного слоя
 # - синглтоны

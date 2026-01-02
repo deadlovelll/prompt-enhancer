@@ -5,6 +5,16 @@ from domain.shared.exceptions import DatabaseException, UnexpectedException
 
 
 class DeleteDocumentUseCase:
+    """
+    Юзкейс для удаления всех чанков, связанных с конкретным документом.
+
+    Обеспечивает удаление данных как из векторной, так и из
+    полнотекстовой базы, используя сервис `ChunkDeleter`.
+
+    Атрибуты:
+        _chunk_deleter (ChunkDeleter): Сервис для удаления всех
+            связанных с документом чанков.
+    """
 
     # Слоты для экономии памяти
     __slots__ = ("_chunk_deleter")
@@ -13,7 +23,13 @@ class DeleteDocumentUseCase:
         self,
         chunk_deleter: ChunkDeleter,
     ) -> None:
-        
+        """
+        Инициализация юзкейса.
+
+        Args:
+            chunk_deleter (ChunkDeleter): Сервис для удаления всех
+                связанных с документом чанков.
+        """
         # Модуль для удаления всех чанков связанных с документом
         self._chunk_deleter: ChunkDeleter = chunk_deleter
 
@@ -22,4 +38,19 @@ class DeleteDocumentUseCase:
         UnexpectedException,
     )
     async def execute(self, document_id: int) -> None:
+        """
+        Удаляет все чанки, связанные с указанным документом.
+
+        Args:
+            document_id (int): Идентификатор документа, чьи 
+                чанки необходимо удалить.
+
+        Raises:
+            DatabaseException: Если произошла ошибка на уровне базы
+                данных при удалении.
+            UnexpectedException: Если возникла непредвиденная ошибка
+                при работе с базой данных.
+        """
+        # Удаляем все чанки, связанные с документом
+        # из векторной и полнотекстовых баз
         await self._chunk_deleter.delete(document_id)
