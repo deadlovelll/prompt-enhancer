@@ -1,5 +1,6 @@
 import asyncio
 
+from domain.user.model import User
 from infra.db.vector.repository.document import VectorDocumentRepository
 from infra.utils import NewSentenceEmbedder
 
@@ -29,13 +30,15 @@ class VectorCreator:
 
         """
         # Репозиторий векторной базы
-        self._repo = VectorDocumentRepository = repo
+        self._repo: VectorDocumentRepository = repo
         self._new_embedder: NewSentenceEmbedder = new_embedder
 
     async def create(
         self,
+        user: User,
         document_id: int,
         semantic_chunks: list[tuple[str, str]],
+        access_level: int,
     ) -> None:
         """
         Создаёт векторные представления семантических чанков и
@@ -75,4 +78,10 @@ class VectorCreator:
         )
         vector_list: list[list[float]] = vector_list_raw
         # Записываем чанк в базу данных
-        await self._repo.create(document_id, semantic_chunks, vector_list)
+        await self._repo.create(
+            user,
+            document_id, 
+            semantic_chunks, 
+            vector_list,
+            access_level,
+        )

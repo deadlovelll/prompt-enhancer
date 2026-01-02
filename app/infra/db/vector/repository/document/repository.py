@@ -1,6 +1,7 @@
 import deal
 from psycopg.rows import DictRow
 
+from domain.user.model import User
 from domain.document_chunks.model.model import DocumentChunk
 from domain.shared.exceptions import DatabaseException, UnexpectedException
 from infra.db.vector.client import VectorDbClient
@@ -79,9 +80,11 @@ class VectorDocumentRepository:
     )
     async def create(
         self,
+        user: User,
         document_id: int,
         semantic_chunks: list[tuple[str, str]],
         vectors: list[list[float]],
+        access_level: int,
     ) -> None:
         """
         Вставляет семантические чанки документа в базу данных.
@@ -102,10 +105,14 @@ class VectorDocumentRepository:
         """
         # Получаем значения кортежей для вставки
         # в базу данных
-        values: list[tuple[str, str, str, int]] = self._tuple_creator.create(
-            semantic_chunks,
-            vectors,
-            document_id,
+        values: list[tuple[str, str, str, int, int, int]] = (
+            self._tuple_creator.create(
+                user,
+                semantic_chunks,
+                vectors,
+                document_id,
+                access_level,
+            )
         )
         try:
             # Получаем запрос для записи чанка в базу

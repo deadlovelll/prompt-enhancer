@@ -57,6 +57,8 @@ from infra.db.vector.query import (
     ListDocumentsQuery,
     TupleCreator,
 )
+from infra.clients.auth import AuthClient
+from infra.auth import UserAuthenticator
 from infra.db.vector.repository.document import VectorDocumentRepository
 from infra.logger import Logger
 from infra.utils import (
@@ -152,6 +154,7 @@ class InfraModulesProvider(Provider):
         ActionCreator,
         SimilarityCalculator,
         NewSentenceEmbedder,
+        UserAuthenticator,
     )
 
 
@@ -192,4 +195,5 @@ class InfraSingletonProvider(Provider):
         CrossEncoder,
         Logger,
         Tokenizer,
+        AuthClient,
     )

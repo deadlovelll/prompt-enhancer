@@ -10,7 +10,8 @@ class CreateDocumentChunkQuery:
         документа в таблицу `documents`.
 
         Формат запроса:
-            INSERT INTO documents (id, content, embedding, document_id)
+            INSERT INTO documents (id, content, embedding, document_id, 
+            user_id, access_level)
             VALUES (%s, %s, %s, %s)
 
         Returns:
@@ -18,8 +19,9 @@ class CreateDocumentChunkQuery:
 
         """
         sql: str = """
-        INSERT INTO documents (id, content, embedding, document_id)
-        VALUES (%s, %s, %s, %s)
+        INSERT INTO documents (id, content, embedding, document_id, 
+        created_by, access_level)
+        VALUES (%s, %s, %s, %s, %s, %s)
         """
 
         return sql

@@ -1,8 +1,10 @@
+from typing import Annotated
+
 from dishka.integrations.fastapi import (
     FromDishka,
     inject,
 )
-from fastapi import APIRouter, File, Query, UploadFile
+from fastapi import APIRouter, File, Query, UploadFile, Cookie, Request
 from fastapi_msgspec.responses import MsgSpecJSONResponse
 
 from api.routers.base.router import BaseRouter
@@ -48,6 +50,11 @@ class DocumentsRouter(
             description="ID файла для связки с документом",
         ),
         file: UploadFile = File(..., description="Загружаемый документ"),
+        access_level: int = Query(
+            ...,
+            description="Уровень доустпа для присвоения документу",
+        ),
+        access_token: Annotated[str | None, Cookie()] = None,
     ) -> MsgSpecJSONResponse:
         """
         Эндпоинт для создания документа и привязки его к указанному 
@@ -69,7 +76,12 @@ class DocumentsRouter(
         file=@document.pdf
         ```
         """
-        return await adapter.create_document(file, file_id)
+        return await adapter.create_document(
+            str(access_token), 
+            file, 
+            file_id,
+            access_level
+        )
 
     @route(
         path="/{id}/",

@@ -1,3 +1,6 @@
+from domain.user.model import User
+
+
 class TupleCreator:
     """
     Сервис для преобразования семантических чанков и их эмбеддингов
@@ -9,10 +12,12 @@ class TupleCreator:
 
     def create(
         self,
+        user: User,
         semantic_chunks: list[tuple[str, str]],
         embeddings: list[list[float]],
         document_id: int,
-    ) -> list[tuple[str, str, str, int]]:
+        access_level: int,
+    ) -> list[tuple[str, str, str, int, int, int]]:
         """
         Преобразует список семантических чанков и эмбеддингов
         в формат для вставки в базу.
@@ -26,13 +31,14 @@ class TupleCreator:
             относятся чанки.
 
         Returns:
-            list[tuple[str, str, str, int]]: Список кортежей в формате 
-            `(chunk_id, text, embedding_str, document_id)`, где 
-            `embedding_str` — это строковое представление вектора.
+            list[tuple[str, str, str, int, int, int]]: Список кортежей в
+            формате `(chunk_id, text, embedding_str, document_id, 
+            user_id, access_level)`, где `embedding_str` — это строковое
+            представление вектора.
 
         """
         # Преобразуем каждый чанк и его эмбеддинг в кортеж для вставки
-        result: list[tuple[str, str, str, int]] = [
+        result: list[tuple[str, str, str, int, int, int]] = [
             (
                 # Идентификатор чанка
                 chunk_id,
@@ -42,6 +48,10 @@ class TupleCreator:
                 f"[{','.join(map(str, emb))}]",
                 # Идентификатор документа
                 document_id,
+                # Идентификатор пользователя
+                user.id,
+                # Уровень доступа документа
+                access_level,
             )
             for (chunk_id, content), emb in zip(semantic_chunks, embeddings)
         ]

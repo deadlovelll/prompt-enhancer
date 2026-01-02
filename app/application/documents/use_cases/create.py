@@ -2,6 +2,7 @@ import deal
 
 from application.documents.services import ChunkWriter, SemanticChunker
 from domain.documents.model import Document
+from domain.user.model import User
 from domain.shared.exceptions import DatabaseException, EmptyDocumentException
 from domain.shared.services import SentenceTokenizer
 from infra.utils import Parser
@@ -63,7 +64,12 @@ class CreateDocumentUseCase:
         DatabaseException,
         EmptyDocumentException,
     )
-    async def execute(self, document: Document) -> None:
+    async def execute(
+        self,
+        user: User,
+        document: Document,
+        access_level: int,
+    ) -> None:
         """
         Основной метод use-case. Последовательно выполняет следующие 
         шаги:
@@ -97,4 +103,9 @@ class CreateDocumentUseCase:
             self._semantic_chunker.chunk(sentences)
         )
         # Записываем чанки в базу данных
-        await self._chunk_writer.write(document.id, semantic_chunks)
+        await self._chunk_writer.write(
+            user,
+            document.id, 
+            semantic_chunks,
+            access_level,
+        )

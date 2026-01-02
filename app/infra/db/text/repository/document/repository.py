@@ -4,6 +4,7 @@ import deal
 from elastic_transport import ObjectApiResponse
 
 from config.settings import settings
+from domain.user.model import User
 from domain.document_chunks.model.model import DocumentChunk
 from domain.shared.exceptions import DatabaseException, UnexpectedException
 from infra.db.text.client import TextDbClient
@@ -69,8 +70,10 @@ class TextDocumentRepository:
     )
     async def create(
         self,
+        user: User,
         document_id: int,
         semantic_chunks: list[tuple[str, str]],
+        access_level: int,
         index: str = settings.ELASTISEARCH_INDEX,
     ) -> None:
         """
@@ -101,9 +104,11 @@ class TextDocumentRepository:
             actions: list[dict[str, str | dict[str, int | str]]]
             # Получаем действия для базы данных
             actions = self._action_creator.create(
+                user,
                 document_id,
                 semantic_chunks,
                 index,
+                access_level,
             )
             # Вставляем данные батчем
             await self._client.bulk_index(actions)

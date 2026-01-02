@@ -4,6 +4,7 @@ import deal
 
 from application.documents.services.text_creator import TextCreator
 from application.documents.services.vector_creator import VectorCreator
+from domain.user.model import User
 from domain.shared.exceptions import DatabaseException, UnexpectedException
 
 
@@ -45,18 +46,22 @@ class ChunkWriter:
     )
     async def write(
         self,
+        user: User,
         document_id: int,
         semantic_chunks: list[tuple[str, str]],
+        access_level: int,
     ) -> None:
         """
         Одновременная запись семантических чанков документа
         в векторную и полнотекстовую базы данных.
 
         Args:
+            user (User): Текущий пользователь, выполняющий операцию
             document_id (int): Идентификатор документа, к которому 
             относятся чанки.
             semantic_chunks (list[tuple[str, str]]): Список 
             семантических чанков в формате `(chunk_id, chunk_text)`.
+            access_level (int): Уровень доступа документа
 
         Returns:
             None
@@ -72,14 +77,18 @@ class ChunkWriter:
             # Сохраняем чанки в векторную базу данных
             tg.create_task(
                 self._vector_creator.create(
+                    user,
                     document_id,
                     semantic_chunks,
+                    access_level,
                 ),
             )
             # Сохраняем чанки в полнотекстовую базу данных
             tg.create_task(
                 self._text_creator.create(
+                    user,
                     document_id,
                     semantic_chunks,
+                    access_level,
                 ),
             )

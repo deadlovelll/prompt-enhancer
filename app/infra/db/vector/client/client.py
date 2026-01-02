@@ -78,15 +78,15 @@ class VectorDbClient:
     async def create_batch(
         self,
         query: str,
-        values: list[tuple[str, str, str, int]],
+        values: list[tuple[str, str, str, int, int, int]],
     ) -> None:
         """
         Выполняет массовую вставку данных в базу.
 
         Args:
             query (str): SQL-запрос для вставки.
-            values (list[tuple[str, str, str, int]]): Список кортежей 
-            значений для вставки.
+            values (list[tuple[str, str, str, int, int, int]]): Список 
+            кортежей значений для вставки.
 
         Returns:
             None

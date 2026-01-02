@@ -1,3 +1,4 @@
+from domain.user.model import User
 from infra.db.text.repository.document import TextDocumentRepository
 
 
@@ -25,8 +26,10 @@ class TextCreator:
 
     async def create(
         self,
+        user: User,
         document_id: int,
         semantic_chunks: list[tuple[str, str]],
+        access_level: int,
     ) -> None:
         """
         Создаёт семантические чанки документа и сохраняет их в базу 
@@ -53,4 +56,9 @@ class TextCreator:
 
         """
         # Сохраняем чанки в репозитории
-        await self._repo.create(document_id, semantic_chunks)
+        await self._repo.create(
+            user, 
+            document_id, 
+            semantic_chunks, 
+            access_level,
+        )
