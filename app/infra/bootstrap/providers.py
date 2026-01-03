@@ -44,6 +44,8 @@ from infra.adapters.documents import (
     DeleteDocumentAdapter,
 )
 from infra.adapters.prompts import GetPromptAdapter
+from infra.auth import UserAuthenticator
+from infra.clients.auth import AuthClient
 from infra.db.text.client import TextDbClient
 from infra.db.text.query import (
     ActionCreator,
@@ -58,8 +60,6 @@ from infra.db.vector.query import (
     ListDocumentsQuery,
     TupleCreator,
 )
-from infra.clients.auth import AuthClient
-from infra.auth import UserAuthenticator
 from infra.db.vector.repository.document import VectorDocumentRepository
 from infra.logger import Logger
 from infra.utils import (

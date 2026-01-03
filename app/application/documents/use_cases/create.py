@@ -3,13 +3,13 @@ import deal
 from application.documents.services import ChunkWriter, SemanticChunker
 from core.constants.user import UserRole
 from domain.documents.model import Document
-from domain.user.model import User
 from domain.shared.exceptions import (
-    DatabaseException, 
+    DatabaseException,
     EmptyDocumentException,
     NotPermittedException,
 )
 from domain.shared.services import SentenceTokenizer
+from domain.user.model import User
 from infra.utils import Parser
 
 
@@ -100,9 +100,10 @@ class CreateDocumentUseCase:
             EmptyDocumentException: если документ пустой или не содержит
             текста.
             NotPermittedException: если пользователь имеет роль USER.
+
         """
-        # Если у пользователя роль обычного пользователя 
-        # - он не имеет права на загрузку документа 
+        # Если у пользователя роль обычного пользователя
+        # - он не имеет права на загрузку документа
         if user.role == UserRole.USER:
             raise NotPermittedException()
         # Парсим документ
@@ -119,7 +120,7 @@ class CreateDocumentUseCase:
         # Записываем чанки в базу данных
         await self._chunk_writer.write(
             user,
-            document.id, 
+            document.id,
             semantic_chunks,
             access_level,
         )

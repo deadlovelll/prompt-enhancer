@@ -4,8 +4,8 @@ import deal
 
 from application.documents.services.text_creator import TextCreator
 from application.documents.services.vector_creator import VectorCreator
-from domain.user.model import User
 from domain.shared.exceptions import DatabaseException, UnexpectedException
+from domain.user.model import User
 
 
 class ChunkWriter:

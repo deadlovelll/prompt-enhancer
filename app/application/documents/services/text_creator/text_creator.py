@@ -1,7 +1,7 @@
 import deal
 
-from domain.user.model import User
 from domain.shared.exceptions import DatabaseException, UnexpectedException
+from domain.user.model import User
 from infra.db.text.repository.document import TextDocumentRepository
 
 
@@ -64,8 +64,8 @@ class TextCreator:
         """
         # Сохраняем чанки в репозитории
         await self._repo.create(
-            user, 
-            document_id, 
-            semantic_chunks, 
+            user,
+            document_id,
+            semantic_chunks,
             access_level,
         )

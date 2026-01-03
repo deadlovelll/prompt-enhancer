@@ -2,8 +2,8 @@ import asyncio
 
 import deal
 
-from domain.user.model import User
 from domain.shared.exceptions import DatabaseException, UnexpectedException
+from domain.user.model import User
 from infra.db.vector.repository.document import VectorDocumentRepository
 from infra.utils import NewSentenceEmbedder
 
@@ -35,7 +35,7 @@ class VectorCreator:
         # Репозиторий векторной базы
         self._repo: VectorDocumentRepository = repo
         self._new_embedder: NewSentenceEmbedder = new_embedder
-        
+
     @deal.raises(
         DatabaseException,
         UnexpectedException,
@@ -87,8 +87,8 @@ class VectorCreator:
         # Записываем чанк в базу данных
         await self._repo.create(
             user,
-            document_id, 
-            semantic_chunks, 
+            document_id,
+            semantic_chunks,
             vector_list,
             access_level,
         )

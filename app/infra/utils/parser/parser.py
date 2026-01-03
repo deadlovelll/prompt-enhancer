@@ -48,6 +48,7 @@ class Parser:
         Returns:
             str: Очищенный текст документа, готовый к дальнейшей
             обработке.
+
         """
         # Получаем байты файла
         file_bytes: bytes = document.content
@@ -75,6 +76,7 @@ class Parser:
 
         Returns:
             str: Объединённый текст всех страниц PDF-документа.
+
         """
         # extractor: Extractor = Extractor()
         # Кастим байты в bytearray

@@ -14,7 +14,7 @@ class Tokenizer:
         model (transformers.PreTrainedTokenizer): Объект токенизатора,
         загруженный из Hugging Face.
     """
-    
+
     def __init__(self) -> None:
         """
         Инициализация токенизатора.

@@ -1,12 +1,12 @@
 import asyncio
 import os
 
-from dishka import AsyncContainer
-from dishka.integrations.fastapi import setup_dishka
-from fastapi import FastAPI
 import torch
 import uvicorn
 import uvloop
+from dishka import AsyncContainer
+from dishka.integrations.fastapi import setup_dishka
+from fastapi import FastAPI
 
 from config.settings import settings
 from core.engine.model import App

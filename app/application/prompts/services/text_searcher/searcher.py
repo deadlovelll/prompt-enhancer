@@ -1,8 +1,8 @@
 import deal
 
-from domain.user.model import User
 from domain.document_chunks.model.model import DocumentChunk
 from domain.shared.exceptions import DatabaseException, UnexpectedException
+from domain.user.model import User
 from infra.db.text.repository.document import TextDocumentRepository
 
 

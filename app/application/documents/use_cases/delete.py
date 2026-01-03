@@ -2,13 +2,13 @@ import deal
 
 from application.documents.services import ChunkDeleter
 from core.constants.user import UserRole
-from domain.user.model import User
 from domain.shared.exceptions import (
-    DatabaseException, 
-    UnexpectedException,
+    DatabaseException,
     NoSuchDocumentException,
     NotPermittedException,
+    UnexpectedException,
 )
+from domain.user.model import User
 
 
 class DeleteDocumentUseCase:
@@ -62,9 +62,10 @@ class DeleteDocumentUseCase:
             при работе с базой данных.
             NoSuchDocumentException: Если документ не существует или 
             у текущего пользователя недостаточно прав
+
         """
-        # Если у пользователя роль обычного пользователя 
-        # - он не имеет права на удаление документа 
+        # Если у пользователя роль обычного пользователя
+        # - он не имеет права на удаление документа
         if user.role == UserRole.USER:
             raise NotPermittedException()
         # Удаляем все чанки, связанные с документом

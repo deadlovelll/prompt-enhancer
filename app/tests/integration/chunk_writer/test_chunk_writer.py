@@ -1,5 +1,5 @@
-from random import randint
 import unittest
+from random import randint
 from uuid import uuid4
 
 from application.documents.services.chunk_writer import ChunkWriter

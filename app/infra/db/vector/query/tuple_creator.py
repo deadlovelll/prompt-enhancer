@@ -1,4 +1,5 @@
 from pgvector.psycopg import Vector
+
 from domain.user.model import User
 
 

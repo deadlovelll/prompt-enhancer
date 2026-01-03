@@ -2,8 +2,9 @@ from dataclasses import asdict
 from enum import Enum
 from typing import TypeVar
 
-from dacite import from_dict, Config
-from msgspec.structs import Struct, asdict as msgsp_asdict
+from dacite import Config, from_dict
+from msgspec.structs import Struct
+from msgspec.structs import asdict as msgsp_asdict
 
 T = TypeVar("T")
 TT = TypeVar("TT", bound=Struct)

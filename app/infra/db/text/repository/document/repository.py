@@ -1,12 +1,12 @@
 
-from dacite import from_dict
 import deal
+from dacite import from_dict
 from elastic_transport import ObjectApiResponse
 
 from config.settings import settings
-from domain.user.model import User
 from domain.document_chunks.model.model import DocumentChunk
 from domain.shared.exceptions import DatabaseException, UnexpectedException
+from domain.user.model import User
 from infra.db.text.client import TextDbClient
 from infra.db.text.exceptions import TEXT_DATABASE_EXCEPTIONS
 from infra.db.text.query import (
@@ -35,9 +35,9 @@ class TextDocumentRepository:
     __slots__ = (
         "_action_creator",
         "_client",
+        "_delete_query",
         "_logger",
         "_search_query_builder",
-        "_delete_query"
     )
 
     def __init__(
@@ -170,7 +170,7 @@ class TextDocumentRepository:
         try:
             # Формируем поисковой запрос в базу данных
             query: ElasticQuery = self._search_query_builder.build(
-                user, 
+                user,
                 text,
             )
             # Отправляем запрос в базу данных и получаем ответ
@@ -223,7 +223,7 @@ class TextDocumentRepository:
     )
     async def delete(
         self,
-        user: User, 
+        user: User,
         document_id: int,
         index: str = settings.ELASTISEARCH_INDEX,
     ) -> bool:
@@ -246,14 +246,14 @@ class TextDocumentRepository:
         try:
             # Получаем текст запроса на удаление чанков
             query: dict[str, dict[str, int]] = self._delete_query.get(
-                user, 
+                user,
                 document_id,
             )
             # Удаляем все чанки из базы данных,
             # связанные с документом
             response = await self._client.delete(index, query)
             return response["deleted"] > 0
-            
+
         # В случае ошибки связанной с базой данных
         # - ререйзим в доменную ошибку
         except TEXT_DATABASE_EXCEPTIONS as e:

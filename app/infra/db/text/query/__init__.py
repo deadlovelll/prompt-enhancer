@@ -1,7 +1,7 @@
 from .action import ActionCreator
 from .builder import SearchQueryBuilder
-from .model import ElasticQuery
 from .delete import TextDeleteQuery
+from .model import ElasticQuery
 
 __all__ = [
     "ActionCreator",

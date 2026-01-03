@@ -24,12 +24,12 @@ class DeleteQuery:
         """
         # Инициализируем базовый запрос к базе данных
         base_sql: str = "DELETE FROM documents WHERE document_id = %s"
-        # Если роль юзера не администратор - 
-        # добавляем условие на проверку авторства документа 
+        # Если роль юзера не администратор -
+        # добавляем условие на проверку авторства документа
         if user.role != UserRole.ADMINISTRATOR:
             params.append(user.id)
             base_sql += " AND created_by = %s"
-        # Добавляем RETURNING для проверки 
+        # Добавляем RETURNING для проверки
         # существования документа
         base_sql += " RETURNING id"
         # Возвращаем результат

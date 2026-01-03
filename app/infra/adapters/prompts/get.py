@@ -1,13 +1,13 @@
 from fastapi_msgspec.responses import MsgSpecJSONResponse
 
 from application.prompts.use_cases import GetAnswerUseCase
-from domain.user.model import User
 from domain.shared.exceptions import (
     DatabaseException,
     NoRelevantDataException,
-    UnexpectedException,
     NotAuthenticatedException,
+    UnexpectedException,
 )
+from domain.user.model import User
 from infra.auth import UserAuthenticator
 
 
@@ -77,7 +77,7 @@ class GetPromptAdapter:
                 content={'llm_prompt': llm_prompt},
                 status_code=200,
             )
-            
+
         # Отлавливаем ошибки связанные с аутентификацией пользователя
         except NotAuthenticatedException:
             # Формируем сообщение в случае доменной ошибки

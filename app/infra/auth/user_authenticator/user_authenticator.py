@@ -1,9 +1,9 @@
 import deal
 
-from domain.user.model import User
 from domain.shared.exceptions import NotAuthenticatedException
-from infra.utils import ObjectMapper
+from domain.user.model import User
 from infra.clients.auth import AuthClient
+from infra.utils import ObjectMapper
 
 
 class UserAuthenticator:
@@ -21,10 +21,10 @@ class UserAuthenticator:
         _object_mapper (ObjectMapper): маппер для преобразования данных 
         в доменные объекты.
     """
-    
+
     # Слоты для экономии памяти
     __slots__ = ("_auth_client", "_object_mapper")
-    
+
     def __init__(
         self,
         object_mapper: ObjectMapper,
@@ -38,12 +38,13 @@ class UserAuthenticator:
             данных в доменные объекты.
             auth_client (AuthClient): Клиент для получения данных 
             пользователя по access_token.
+
         """
         # Клиент для аутентификации пользователя
         self._auth_client: AuthClient = auth_client
         # Маппер обьектов
         self._object_mapper: ObjectMapper = object_mapper
-    
+
     @deal.raises(
         NotAuthenticatedException,
     )
@@ -76,14 +77,15 @@ class UserAuthenticator:
         Raises:
             NotAuthenticatedException: Если токен отсутствует или 
             недействителен.
+
         """
         # Если нет токена - прокидываем доменную ошибку
         if not access_token:
             raise NotAuthenticatedException()
         # Получаем текущего пользователя по токену
         data: dict[str, str] = await self._auth_client.get(access_token)
-        # Если не получены данные пользователя 
-        # - считаем что у токена истек токен 
+        # Если не получены данные пользователя
+        # - считаем что у токена истек токен
         if not data:
             raise NotAuthenticatedException()
         # Маппим данные пользователя в доменную модель

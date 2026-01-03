@@ -62,9 +62,9 @@ class SearchQueryBuilder:
                             "range": {
                                 "access_level": {
                                     "lte": user.access_level,
-                                }
-                            }
-                        }
+                                },
+                            },
+                        },
                     ],
                     # "should" — OR-клаузулы, хотя мы
                     # используем minimum_should_match,

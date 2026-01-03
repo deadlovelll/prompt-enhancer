@@ -30,11 +30,12 @@ class ListDocumentsQuery:
             - MIN(d.embedding <-> q.v::vector) вычисляет минимальное 
             расстояние между документом и любым из переданных векторов.
             - LIMIT 5 возвращает только топ-5 ближайших документов.
+
         """
         # Формируем placeholder-ы для VALUES в запросе
         # Каждый вектор будет передан через параметр %s
         values_sql: str = ",".join(["(%s)"] * len(vectors))
-        # Формируем сам SQL-запрос с 
+        # Формируем сам SQL-запрос с
         # CROSS JOIN и фильтром по access_level
         sql: str = f"""
         WITH query_vectors(v) AS (

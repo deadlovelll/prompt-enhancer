@@ -2,7 +2,6 @@ import deal
 
 from application.prompts.services import ChunkRetriever
 from application.prompts.services.aggregator import Aggregator
-from domain.user.model import User
 from domain.document_chunks.model.model import DocumentChunk
 from domain.prompts.services import PromptFormatter
 from domain.shared.exceptions import (
@@ -10,6 +9,7 @@ from domain.shared.exceptions import (
     NoRelevantDataException,
     UnexpectedException,
 )
+from domain.user.model import User
 
 
 class GetAnswerUseCase:

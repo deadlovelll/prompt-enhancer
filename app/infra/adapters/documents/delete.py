@@ -1,14 +1,14 @@
 from fastapi_msgspec.responses import MsgSpecJSONResponse
 
 from application.documents.use_cases import DeleteDocumentUseCase
-from domain.user.model import User
 from domain.shared.exceptions import (
     DatabaseException,
-    UnexpectedException,
     NoSuchDocumentException,
     NotAuthenticatedException,
     NotPermittedException,
+    UnexpectedException,
 )
+from domain.user.model import User
 from infra.auth import UserAuthenticator
 
 
@@ -25,7 +25,7 @@ class DeleteDocumentAdapter:
     Используется на уровне API (FastAPI) и не содержит
     бизнес-логики.
     """
-    
+
     # Слоты для экономии памяти
     __slots__ = ("_use_case", "_user_authenticator")
 
@@ -42,6 +42,7 @@ class DeleteDocumentAdapter:
             документа в системе.
             user_authenticator (UserAuthenticator): Модуль для 
             аутентификации текущего пользователя
+
         """
         # Юзкейс для удаления документа в системе
         self._use_case: DeleteDocumentUseCase = use_case
@@ -76,6 +77,7 @@ class DeleteDocumentAdapter:
             - 403: пользователь не аутентифицирован
               или не имеет прав / документ не существует;
             - 500: ошибка базы данных или неожиданная ошибка.
+
         """
         try:
             # Аутентифицируем текущего пользователя
@@ -91,8 +93,8 @@ class DeleteDocumentAdapter:
                 content=result,
                 status_code=200,
             )
-            
-        # Отлавливаем ошибки, связанные с недостачей 
+
+        # Отлавливаем ошибки, связанные с недостачей
         # прав у пользователя
         except NotPermittedException:
             # Формируем сообщение в случае доменной ошибки
@@ -102,7 +104,7 @@ class DeleteDocumentAdapter:
                 content=result,
                 status_code=403,
             )
-            
+
         # Отлавливаем ошибки связанные с аутентификацией пользователя
         except NotAuthenticatedException:
             # Формируем сообщение в случае доменной ошибки
@@ -113,8 +115,8 @@ class DeleteDocumentAdapter:
                 status_code=403,
             )
 
-        # Отлавливаем ошибки, связанные с несуществующим 
-        # документом или отсутствием прав 
+        # Отлавливаем ошибки, связанные с несуществующим
+        # документом или отсутствием прав
         except NoSuchDocumentException:
             # Формируем сообщение в случае доменной ошибки
             result: str = (

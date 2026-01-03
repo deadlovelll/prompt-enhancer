@@ -2,9 +2,9 @@ import asyncio
 
 import deal
 
-from domain.user.model import User
-from domain.shared.exceptions import DatabaseException, UnexpectedException
 from domain.document_chunks.model.model import DocumentChunk
+from domain.shared.exceptions import DatabaseException, UnexpectedException
+from domain.user.model import User
 from infra.db.vector.repository.document import VectorDocumentRepository
 from infra.utils import NewSentenceEmbedder
 
@@ -59,7 +59,7 @@ class VectorSearcher:
         # Получаем действующий луп
         loop = asyncio.get_running_loop()
         # Запускаем подсчет векторов в неблокирующем потоке
-        vector_list: list[list[float]] = await loop.run_in_executor( 
+        vector_list: list[list[float]] = await loop.run_in_executor(
             None,
             self._vectorizer.embed,
             [text],

@@ -1,6 +1,6 @@
 import logging
-from logging import Formatter, Logger, StreamHandler
 import sys
+from logging import Formatter, Logger, StreamHandler
 from typing import Any
 
 

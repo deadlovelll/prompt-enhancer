@@ -45,7 +45,7 @@ class ActionCreator:
                 "_id": chunk_id,
                 # Содержимое документа
                 "_source": {
-                    # Идентификатор пользователя, 
+                    # Идентификатор пользователя,
                     # создавшего документ в системе
                     "created_by": user.id,
                     # Идентификатор документа
@@ -53,7 +53,7 @@ class ActionCreator:
                     # Содержание чанка
                     "text": content,
                     # Уровень доступа документа
-                    "access_level": access_level
+                    "access_level": access_level,
                 },
             }
             for chunk_id, content in semantic_chunks

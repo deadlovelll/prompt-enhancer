@@ -4,7 +4,7 @@ from dishka.integrations.fastapi import (
     FromDishka,
     inject,
 )
-from fastapi import APIRouter, File, Query, UploadFile, Cookie
+from fastapi import APIRouter, Cookie, File, Query, UploadFile
 from fastapi_msgspec.responses import MsgSpecJSONResponse
 
 from api.routers.base.router import BaseRouter
@@ -93,10 +93,10 @@ class DocumentsRouter(
         ```
         """
         return await adapter.create_document(
-            str(access_token), 
-            file, 
+            str(access_token),
+            file,
             file_id,
-            access_level
+            access_level,
         )
 
     @route(

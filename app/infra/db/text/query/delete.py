@@ -14,9 +14,9 @@ class TextDeleteQuery:
         - created_by (int, опционально): Идентификатор пользователя, 
           если пользователь не является администратором.
     """
-    
+
     def get(
-        self, 
+        self,
         user: User,
         document_id: int,
     ) -> dict[str, dict[str, int]]:
@@ -35,18 +35,19 @@ class TextDeleteQuery:
         Returns:
             dict[str, dict[str, int]]: Словарь с термином запроса для 
             удаления.
+
         """
-        # Начальная структура запроса: удаляем 
+        # Начальная структура запроса: удаляем
         # по идентификатору документа
         base_query: dict[str, dict[str, int]] =  {
             "term": {
                 "document_id": document_id,
-            }
+            },
         }
 
         # Если пользователь не администратор, проверяем авторство
         if user.role != UserRole.ADMINISTRATOR:
             base_query["term"]["created_by"] = user.id
-        
+
         # Возвращаем результат
         return base_query

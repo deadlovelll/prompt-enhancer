@@ -1,5 +1,5 @@
 import deal
-from pgvector.psycopg import register_vector_async, Vector
+from pgvector.psycopg import Vector, register_vector_async
 from psycopg.rows import DictRow
 from psycopg_pool import AsyncConnectionPool
 
@@ -158,5 +158,5 @@ class VectorDbClient:
                 await cur.execute(query, params)
                 row = await cur.fetchone()
                 await conn.commit()
-            
+
             return row is not None

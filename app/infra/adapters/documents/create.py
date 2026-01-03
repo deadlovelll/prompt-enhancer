@@ -2,17 +2,17 @@ from fastapi import UploadFile
 from fastapi_msgspec.responses import MsgSpecJSONResponse
 
 from application.documents.use_cases import CreateDocumentUseCase
-from domain.user.model import User
 from domain.documents.model import Document
 from domain.shared.exceptions import (
     DatabaseException,
     EmptyDocumentException,
-    UnexpectedException,
     NotAuthenticatedException,
     NotPermittedException,
+    UnexpectedException,
 )
-from infra.utils import FileMapper
+from domain.user.model import User
 from infra.auth import UserAuthenticator
+from infra.utils import FileMapper
 
 
 class CreateDocumentAdapter:
@@ -37,7 +37,7 @@ class CreateDocumentAdapter:
         self,
         use_case: CreateDocumentUseCase,
         file_mapper: FileMapper,
-        user_authenticator: UserAuthenticator
+        user_authenticator: UserAuthenticator,
     ) -> None:
         """
         Инициализирует адаптер получения ответа.
@@ -49,6 +49,7 @@ class CreateDocumentAdapter:
             файла в доменную модель.
             user_authenticator (UserAuthenticator): Модуль для 
             аутентификации текущего пользователя
+
         """
         # Юзкейс для создания документа в системе
         self._use_case: CreateDocumentUseCase = use_case
@@ -89,6 +90,7 @@ class CreateDocumentAdapter:
             - 400: документ пустой или некорректный;
             - 403: пользователь не аутентифицирован;
             - 500: ошибка базы данных или неожиданная ошибка.
+
         """
         try:
             # Аутентифицируем текущего пользователя
@@ -106,8 +108,8 @@ class CreateDocumentAdapter:
                 content=result,
                 status_code=200,
             )
-        
-        # Отлавливаем ошибки, связанные с недостачей 
+
+        # Отлавливаем ошибки, связанные с недостачей
         # прав у пользователя
         except NotPermittedException:
             # Формируем сообщение в случае доменной ошибки
@@ -117,7 +119,7 @@ class CreateDocumentAdapter:
                 content=result,
                 status_code=403,
             )
-        
+
         # Отлавливаем ошибки связанные с аутентификацией пользователя
         except NotAuthenticatedException:
             # Формируем сообщение в случае доменной ошибки

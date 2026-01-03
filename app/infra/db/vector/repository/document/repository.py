@@ -2,9 +2,9 @@ import deal
 from pgvector.psycopg import Vector
 from psycopg.rows import DictRow
 
-from domain.user.model import User
 from domain.document_chunks.model.model import DocumentChunk
 from domain.shared.exceptions import DatabaseException, UnexpectedException
+from domain.user.model import User
 from infra.db.vector.client import VectorDbClient
 from infra.db.vector.exceptions import VECTOR_DATABASE_EXCEPTIONS
 from infra.db.vector.query import (

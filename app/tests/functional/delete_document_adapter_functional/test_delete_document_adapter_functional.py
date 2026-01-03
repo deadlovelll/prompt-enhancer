@@ -1,6 +1,6 @@
 import json
-from random import randint
 import unittest
+from random import randint
 from unittest.mock import patch
 from uuid import uuid4
 

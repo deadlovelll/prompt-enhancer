@@ -3,8 +3,8 @@ from asyncio import Task
 
 from application.prompts.services.text_searcher import TextSearcher
 from application.prompts.services.vector_searcher import VectorSearcher
-from domain.user.model import User
 from domain.document_chunks.model import DocumentChunk
+from domain.user.model import User
 
 
 class ChunkRetriever:
@@ -26,7 +26,7 @@ class ChunkRetriever:
         _text_searcher (TextSearcher):
             Сервис для выполнения полнотекстового поиска по документам.
     """
-    
+
     # Слоты для экономии памяти
     __slots__ = ("_text_searcher", "_vector_searcher")
 

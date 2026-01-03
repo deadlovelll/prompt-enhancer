@@ -1,8 +1,8 @@
 import importlib
-from pathlib import Path
 import tempfile
 import types
 import unittest
+from pathlib import Path
 from unittest.mock import Mock
 
 MODULE = "core.engine.meta"
