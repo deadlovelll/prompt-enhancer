@@ -6,7 +6,6 @@ from elasticsearch import AsyncElasticsearch
 from elasticsearch.helpers import async_bulk
 
 from config.settings import settings
-from domain.user.model import User
 from infra.db.text.exceptions import TEXT_DATABASE_EXCEPTIONS
 from infra.db.text.query import ElasticQuery
 
@@ -174,8 +173,7 @@ class TextDbClient:
 
         Args:
             index (str): Название индекса.
-            field (str): Имя поля.
-            value (str | int | bool): Значение поля.
+            query (dict[str, dict[str, int]]): Запрос базы данных 
 
         Returns:
             ObjectApiResponse: Результат операции delete_by_query.

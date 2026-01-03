@@ -24,4 +24,5 @@ class CreateDocumentChunkQuery:
         VALUES (%s, %s, %s, %s, %s, %s)
         """
 
+        # Возвращаем результат
         return sql

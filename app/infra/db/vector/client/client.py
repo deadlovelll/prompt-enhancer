@@ -85,8 +85,8 @@ class VectorDbClient:
 
         Args:
             query (str): SQL-запрос для вставки.
-            values (list[tuple[str, str, str, int, int, int]]): Список 
-            кортежей значений для вставки.
+            values (list[tuple[str, str, Vector, int, int, int]]): 
+            Список кортежей значений для вставки.
 
         Returns:
             None
@@ -126,7 +126,6 @@ class VectorDbClient:
             async with conn.cursor() as cur:
                 await cur.execute(query, params)
                 return await cur.fetchall()
-
 
     @deal.raises(*VECTOR_DATABASE_EXCEPTIONS)
     async def delete(
