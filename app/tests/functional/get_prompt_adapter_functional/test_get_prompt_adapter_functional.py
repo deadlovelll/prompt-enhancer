@@ -1,10 +1,10 @@
-import unittest
 from random import randint
+import unittest
 from unittest.mock import patch
 from uuid import uuid4
 
-import msgspec
 from fastapi_msgspec.responses import MsgSpecJSONResponse
+import msgspec
 
 from application.prompts.services import (
     Aggregator,

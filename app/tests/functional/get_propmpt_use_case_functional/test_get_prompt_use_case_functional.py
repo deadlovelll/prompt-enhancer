@@ -1,5 +1,5 @@
-import unittest
 from random import randint
+import unittest
 from uuid import uuid4
 
 from application.prompts.services import ChunkRetriever
