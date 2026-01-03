@@ -1,8 +1,10 @@
+from typing import Annotated
+
 from dishka.integrations.fastapi import (
     FromDishka,
     inject,
 )
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Cookie
 from fastapi_msgspec.responses import MsgSpecJSONResponse
 
 from api.routers.base.router import BaseRouter
@@ -50,6 +52,7 @@ class LLMPromptRouter(
             default=None,
             description="Текст запроса пользователя",
         ),
+        access_token: Annotated[str | None, Cookie()] = None,
     ) -> MsgSpecJSONResponse:
         """
         Эндпоинт для получения llm-промпта с релевантной информацией на 
@@ -66,4 +69,4 @@ class LLMPromptRouter(
         GET /?prompt=Как организовать мониторинг систем
         ```
         """
-        return await adapter.get_answer(prompt)
+        return await adapter.get_answer(access_token, prompt)

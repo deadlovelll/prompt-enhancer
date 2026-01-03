@@ -4,7 +4,7 @@ from dishka.integrations.fastapi import (
     FromDishka,
     inject,
 )
-from fastapi import APIRouter, File, Query, UploadFile, Cookie, Request
+from fastapi import APIRouter, File, Query, UploadFile, Cookie
 from fastapi_msgspec.responses import MsgSpecJSONResponse
 
 from api.routers.base.router import BaseRouter
