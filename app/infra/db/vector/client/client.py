@@ -1,5 +1,5 @@
 import deal
-from pgvector.psycopg import register_vector_async
+from pgvector.psycopg import register_vector_async, Vector
 from psycopg.rows import DictRow
 from psycopg_pool import AsyncConnectionPool
 
@@ -78,7 +78,7 @@ class VectorDbClient:
     async def create_batch(
         self,
         query: str,
-        values: list[tuple[str, str, str, int, int, int]],
+        values: list[tuple[str, str, Vector, int, int, int]],
     ) -> None:
         """
         Выполняет массовую вставку данных в базу.

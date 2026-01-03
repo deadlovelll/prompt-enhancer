@@ -106,7 +106,7 @@ class VectorDocumentRepository:
         """
         # Получаем значения кортежей для вставки
         # в базу данных
-        values: list[tuple[str, str, str, int, int, int]] = (
+        values: list[tuple[str, str, Vector, int, int, int]] = (
             self._tuple_creator.create(
                 user,
                 semantic_chunks,

@@ -1,5 +1,6 @@
 import asyncio
 
+from domain.user.model import User
 from domain.document_chunks.model.model import DocumentChunk
 from infra.db.vector.repository.document import VectorDocumentRepository
 from infra.utils import NewSentenceEmbedder
@@ -37,7 +38,7 @@ class VectorSearcher:
         # Векторный репозиторий
         self._repo: VectorDocumentRepository = repo
 
-    async def retrieve(self, text: str) -> list[DocumentChunk]:
+    async def retrieve(self, user: User, text: str) -> list[DocumentChunk]:
         """
         Получает релевантные документы по векторному представлению 
         токенов.
@@ -58,6 +59,6 @@ class VectorSearcher:
             True,
         )
         # Получаем релевантную информацию из базы данных
-        results: list[DocumentChunk] = await self._repo.get(vector_list)
+        results: list[DocumentChunk] = await self._repo.get(user, vector_list)
         # Возвращаем результат
         return results

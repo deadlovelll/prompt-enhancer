@@ -2,6 +2,7 @@ import deal
 
 from application.prompts.services import ChunkRetriever
 from application.prompts.services.aggregator import Aggregator
+from domain.user.model import User
 from domain.document_chunks.model.model import DocumentChunk
 from domain.prompts.services import PromptFormatter
 from domain.shared.exceptions import (
@@ -55,7 +56,7 @@ class GetAnswerUseCase:
         NoRelevantDataException,
         UnexpectedException,
     )
-    async def execute(self, text: str) -> str:
+    async def execute(self, user: User, text: str) -> str:
         """
         Выполняет поиск, ранжирование релевантных документов по 
         заданному запросу и формирование llm-промпта.
@@ -74,7 +75,7 @@ class GetAnswerUseCase:
         # Получаем результаты для векторного и
         # полнотекстового поиска
         vector_results, text_results = (
-            await self._chunk_retriever.retrieve(text)
+            await self._chunk_retriever.retrieve(user, text)
         )
         # Если нет результатов - прокидываем ошибку
         if not text_results and not vector_results:

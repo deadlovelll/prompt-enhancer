@@ -1,3 +1,4 @@
+from pgvector.psycopg import Vector
 from domain.user.model import User
 
 
@@ -17,7 +18,7 @@ class TupleCreator:
         embeddings: list[list[float]],
         document_id: int,
         access_level: int,
-    ) -> list[tuple[str, str, str, int, int, int]]:
+    ) -> list[tuple[str, str, Vector, int, int, int]]:
         """
         Преобразует список семантических чанков и эмбеддингов
         в формат для вставки в базу.
@@ -31,21 +32,21 @@ class TupleCreator:
             относятся чанки.
 
         Returns:
-            list[tuple[str, str, str, int, int, int]]: Список кортежей в
+            list[tuple[str, str, Vector, int, int, int]]: Список кортежей в
             формате `(chunk_id, text, embedding_str, document_id, 
             user_id, access_level)`, где `embedding_str` — это строковое
             представление вектора.
 
         """
         # Преобразуем каждый чанк и его эмбеддинг в кортеж для вставки
-        result: list[tuple[str, str, str, int, int, int]] = [
+        result: list[tuple[str, str, Vector, int, int, int]] = [
             (
                 # Идентификатор чанка
                 chunk_id,
                 # Текст чанка
                 content,
-                # Эмбеддинг в виде строки
-                f"[{','.join(map(str, emb))}]",
+                # Эмбеддинг в виде вектора
+                Vector(emb),
                 # Идентификатор документа
                 document_id,
                 # Идентификатор пользователя

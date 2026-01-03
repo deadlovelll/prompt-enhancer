@@ -3,6 +3,7 @@ from asyncio import Task
 
 from application.prompts.services.text_searcher import TextSearcher
 from application.prompts.services.vector_searcher import VectorSearcher
+from domain.user.model import User
 from domain.document_chunks.model import DocumentChunk
 
 
@@ -31,7 +32,7 @@ class ChunkRetriever:
         # Модуль полнотекстового поиска
         self._text_searcher: TextSearcher = text_searcher
 
-    async def retrieve(self, text: str) -> tuple[
+    async def retrieve(self, user: User, text: str) -> tuple[
         list[DocumentChunk],
         list[DocumentChunk],
     ]:
@@ -56,11 +57,11 @@ class ChunkRetriever:
         async with asyncio.TaskGroup() as tg:
             # Создаём задачу для полнотекстового поиска
             text_task: Task = tg.create_task(
-                self._text_searcher.retrieve(text),
+                self._text_searcher.retrieve(user, text),
             )
             # Создаём задачу для векторного поиска
             vector_task: Task = tg.create_task(
-                self._vector_searcher.retrieve(text),
+                self._vector_searcher.retrieve(user, text),
             )
 
         # Получаем результаты после завершения задач
