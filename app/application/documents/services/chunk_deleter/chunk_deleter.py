@@ -3,7 +3,11 @@ import asyncio
 import deal
 
 from domain.user.model import User
-from domain.shared.exceptions import DatabaseException, UnexpectedException
+from domain.shared.exceptions import (
+    DatabaseException, 
+    UnexpectedException,
+    NoSuchDocumentException,
+)
 from infra.db.text.repository.document import TextDocumentRepository
 from infra.db.vector.repository.document import VectorDocumentRepository
 
@@ -48,6 +52,7 @@ class ChunkDeleter:
     @deal.raises(
         DatabaseException,
         UnexpectedException,
+        NoSuchDocumentException,
     )
     async def delete(
         self,
@@ -75,10 +80,19 @@ class ChunkDeleter:
         """
         async with asyncio.TaskGroup() as tg:
             # Удаляем чанки из векторной базы данных
-            tg.create_task(
+            text_task = tg.create_task(
                 self._text_repo.delete(user, document_id),
             )
             # Удаляем чанки из полнотекстовой базы данных
-            tg.create_task(
+            vector_task = tg.create_task(
                 self._vector_repo.delete(user, document_id),
             )
+        
+        # Получаем результаты операций
+        vector_delete_result: bool = vector_task.result()
+        text_delete_result: bool = text_task.result()
+        
+        # Если не удалены документы - д=значит документа 
+        # не существует или пользователь не имеет прав
+        if not vector_delete_result and not text_delete_result:
+            raise NoSuchDocumentException()

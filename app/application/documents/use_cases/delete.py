@@ -2,7 +2,11 @@ import deal
 
 from application.documents.services import ChunkDeleter
 from domain.user.model import User
-from domain.shared.exceptions import DatabaseException, UnexpectedException
+from domain.shared.exceptions import (
+    DatabaseException, 
+    UnexpectedException,
+    NoSuchDocumentException,
+)
 
 
 class DeleteDocumentUseCase:
@@ -38,6 +42,7 @@ class DeleteDocumentUseCase:
     @deal.raises(
         DatabaseException,
         UnexpectedException,
+        NoSuchDocumentException,
     )
     async def execute(self, user: User, document_id: int) -> None:
         """

@@ -84,17 +84,15 @@ class DocumentsRouter(
         )
 
     @route(
-        path="/{id}/",
+        path="/{document_id}/",
         methods=["DELETE"],
     )
     @inject
     async def delete(
         self,
         adapter: FromDishka[DeleteDocumentAdapter],
-        document_id: int = Query(
-            ...,
-            description="ID файла для удаления",
-        ),
+        document_id: int,
+        access_token: Annotated[str | None, Cookie()] = None,
     ) -> MsgSpecJSONResponse:
         """
         Эндпоинт для удаления документа по его идентификатору.
@@ -112,7 +110,7 @@ class DocumentsRouter(
         DELETE /documents/42/
         ```
         """
-        return await adapter.delete_document(document_id)
+        return await adapter.delete_document(str(access_token), document_id)
 
     @route(
         path="/",
