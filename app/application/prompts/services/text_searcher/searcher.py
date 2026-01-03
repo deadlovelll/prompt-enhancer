@@ -2,7 +2,7 @@ import deal
 
 from domain.user.model import User
 from domain.document_chunks.model.model import DocumentChunk
-from domain.shared.exceptions import DatabaseException
+from domain.shared.exceptions import DatabaseException, UnexpectedException
 from infra.db.text.repository.document import TextDocumentRepository
 
 
@@ -34,6 +34,7 @@ class TextSearcher:
 
     @deal.raises(
         DatabaseException,
+        UnexpectedException,
     )
     async def retrieve(self, user: User, text: str) -> list[DocumentChunk]:
         """
