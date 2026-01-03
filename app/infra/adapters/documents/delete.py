@@ -5,12 +5,26 @@ from domain.user.model import User
 from domain.shared.exceptions import (
     DatabaseException,
     UnexpectedException,
+    NoSuchDocumentException,
+    NotAuthenticatedException,
 )
 from infra.auth import UserAuthenticator
 
 
 class DeleteDocumentAdapter:
+    """
+    HTTP-адаптер для удаления документа.
 
+    Класс отвечает за:
+    - аутентификацию пользователя по access-токену;
+    - вызов доменного use case удаления документа;
+    - преобразование доменных и инфраструктурных исключений
+      в HTTP-ответы.
+
+    Используется на уровне API (FastAPI) и не содержит
+    бизнес-логики.
+    """
+    
     # Слоты для экономии памяти
     __slots__ = ("_use_case", "_user_authenticator")
 
@@ -38,7 +52,30 @@ class DeleteDocumentAdapter:
         access_token: str,
         document_id: int,
     ) -> MsgSpecJSONResponse:
+        """
+        Обрабатывает HTTP-запрос на удаление документа.
 
+        Последовательность выполнения:
+        1. Аутентифицирует пользователя по access-токену.
+        2. Запускает use case удаления документа.
+        3. Преобразует возможные исключения в HTTP-ответ.
+
+        Args:
+            access_token (str):
+                Токен доступа пользователя (обычно из cookie).
+            document_id (int):
+                Идентификатор удаляемого документа.
+
+        Returns:
+            MsgSpecJSONResponse:
+                HTTP-ответ с результатом операции.
+
+        HTTP-статусы:
+            - 200: документ успешно удалён;
+            - 403: пользователь не аутентифицирован
+              или не имеет прав / документ не существует;
+            - 500: ошибка базы данных или неожиданная ошибка.
+        """
         try:
             # Аутентифицируем текущего пользователя
             user: User = await self._user_authenticator.authenticate(
@@ -52,6 +89,30 @@ class DeleteDocumentAdapter:
             response: MsgSpecJSONResponse = MsgSpecJSONResponse(
                 content=result,
                 status_code=200,
+            )
+            
+        # Отлавливаем ошибки связанные с аутентификацией пользователя
+        except NotAuthenticatedException:
+            # Формируем сообщение в случае доменной ошибки
+            result: str = "Пользователь не аутентифицирован"
+            # Формиурем ответ
+            response: MsgSpecJSONResponse = MsgSpecJSONResponse(
+                content=result,
+                status_code=403,
+            )
+
+        # Отлавливаем ошибки, связанные с несуществующим 
+        # документом или отсутствием прав 
+        except NoSuchDocumentException:
+            # Формируем сообщение в случае доменной ошибки
+            result: str = (
+                "Документ не существует, или у вас нет "
+                "прав на выполнение этого действия"
+            )
+            # Формиурем ответ
+            response: MsgSpecJSONResponse = MsgSpecJSONResponse(
+                content=result,
+                status_code=403,
             )
 
         # Отлавливаем ошибки, связанные с базой данных
