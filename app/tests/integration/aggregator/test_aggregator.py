@@ -16,7 +16,7 @@ from infra.utils import CrossEncoder
 
 class TestAggregatorIntegration(unittest.IsolatedAsyncioTestCase):
 
-    def setUp(self):
+    async def asyncSetUp(self):
         self.document_merger: DocumentMerger = DocumentMerger()
         self.vector_similarity: VectorDistanceSimilarity = (
             VectorDistanceSimilarity()

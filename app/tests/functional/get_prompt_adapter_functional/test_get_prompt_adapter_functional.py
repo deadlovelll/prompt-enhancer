@@ -14,6 +14,7 @@ from application.prompts.services import (
     VectorSearcher,
 )
 from application.prompts.use_cases import GetAnswerUseCase
+from core.constants.user import UserRole
 from domain.document_chunks.services import (
     DocumentMerger,
     FinalScoreCalculator,
@@ -21,13 +22,18 @@ from domain.document_chunks.services import (
     SignalNormalizer,
     VectorDistanceSimilarity,
 )
+from domain.user.model import User
 from domain.prompts.services import PromptFormatter
 from domain.prompts.services.text_sanitizer import TextSanitizer
 from domain.shared.exceptions import DatabaseException, UnexpectedException
 from domain.shared.services import ResultSorter, TopKSelector
 from infra.adapters.prompts import GetPromptAdapter
 from infra.db.text.client import TextDbClient
-from infra.db.text.query import ActionCreator, SearchQueryBuilder
+from infra.db.text.query import (
+    ActionCreator, 
+    SearchQueryBuilder,
+    TextDeleteQuery,
+)
 from infra.db.text.repository.document import TextDocumentRepository
 from infra.db.vector.client import VectorDbClient
 from infra.db.vector.query import (
@@ -42,6 +48,8 @@ from infra.utils import CrossEncoder, NewSentenceEmbedder
 from infra.utils.embedder_cpp import embedder_cpp
 from infra.utils.object_mapper import ObjectMapper
 from infra.utils.tokenizer import Tokenizer
+from infra.auth import UserAuthenticator
+from infra.clients.auth import AuthClient
 from tests.util import EMBEDDER_CPP
 
 
@@ -67,6 +75,7 @@ class TestGetPromptAdapterIntegration(unittest.IsolatedAsyncioTestCase):
             client=self.text_client,
             search_query_builder=SearchQueryBuilder(),
             action_creator=ActionCreator(),
+            delete_query=TextDeleteQuery(),
             logger=self.logger,
         )
 
@@ -116,14 +125,29 @@ class TestGetPromptAdapterIntegration(unittest.IsolatedAsyncioTestCase):
         )
         self.text_san: TextSanitizer = TextSanitizer()
         self.prompt_formatter: PromptFormatter = PromptFormatter(self.text_san)
-
+        self.auth_client = AuthClient()
+        self.user_auth = UserAuthenticator(
+            object_mapper=ObjectMapper(),
+            auth_client=self.auth_client,
+        )
+        self.user: User = User(
+            id=1,
+            name="John Doe",
+            email="admin@email.com",
+            access_level=100,
+            role=UserRole.ADMINISTRATOR,
+        )
         self.use_case: GetAnswerUseCase = GetAnswerUseCase(
             chunk_retriever=self.chunk_retriever,
             aggregator=self.aggregator,
             prompt_formatter=self.prompt_formatter,
         )
 
-        self.adapter: GetPromptAdapter = GetPromptAdapter(self.use_case)
+        self.adapter: GetPromptAdapter = GetPromptAdapter(
+            self.use_case,
+            self.user_auth,
+        )
+        self.auth_token: str = "self-test-token"
 
     async def asyncTearDown(self) -> None:
         await self.vector_client.shutdown()
@@ -148,9 +172,16 @@ class TestGetPromptAdapterIntegration(unittest.IsolatedAsyncioTestCase):
             (chunk_id, "FastAPI используется для построения API"),
         ]
         vectors: list[list[float]] = [[0.1] * 384]
-        await self.vector_repo.create(document_id, chunks, vectors)
+        await self.vector_repo.create(
+            self.user, 
+            document_id, 
+            chunks, 
+            vectors,
+            100,
+        )
 
-        response: MsgSpecJSONResponse = await self.adapter.get_answer(
+        response: MsgSpecJSONResponse = await self.adapter.get_prompt(
+            self.auth_token,
             "FastAPI",
         )
         self.assertIsInstance(response, MsgSpecJSONResponse)
@@ -174,7 +205,8 @@ class TestGetPromptAdapterIntegration(unittest.IsolatedAsyncioTestCase):
             refresh=True,
         )
 
-        response: MsgSpecJSONResponse = await self.adapter.get_answer(
+        response: MsgSpecJSONResponse = await self.adapter.get_prompt(
+            self.auth_token,
             "Fastapi",
         )
         self.assertEqual(response.status_code, 404)
@@ -187,7 +219,8 @@ class TestGetPromptAdapterIntegration(unittest.IsolatedAsyncioTestCase):
             "application.prompts.use_cases.GetAnswerUseCase.execute",
             side_effect=DatabaseException("DB error"),
         ):
-            response: MsgSpecJSONResponse = await self.adapter.get_answer(
+            response: MsgSpecJSONResponse = await self.adapter.get_prompt(
+                self.auth_token,
                 "FastAPI",
             )
             self.assertEqual(response.status_code, 500)
@@ -199,7 +232,8 @@ class TestGetPromptAdapterIntegration(unittest.IsolatedAsyncioTestCase):
             "application.prompts.use_cases.GetAnswerUseCase.execute",
             side_effect=UnexpectedException("Boom"),
         ):
-            response: MsgSpecJSONResponse = await self.adapter.get_answer(
+            response: MsgSpecJSONResponse = await self.adapter.get_prompt(
+                self.auth_token,
                 "FastAPI",
             )
             self.assertEqual(response.status_code, 500)
@@ -208,3 +242,16 @@ class TestGetPromptAdapterIntegration(unittest.IsolatedAsyncioTestCase):
                 body,
                 "Что то произошло не так при исполнении запроса",
             )
+
+    async def test_returns_403_on_empty_token(self) -> None:
+        self.auth_token = None
+        response: MsgSpecJSONResponse = await self.adapter.get_prompt(
+            self.auth_token,
+            "doc_id",
+        )
+        body = msgspec.json.decode(response.body)
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(
+            body,
+            "Пользователь не аутентифицирован",
+        )

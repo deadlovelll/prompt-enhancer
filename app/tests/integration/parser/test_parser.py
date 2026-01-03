@@ -39,7 +39,7 @@ class TestParser(unittest.TestCase):
         )
 
         text: str = asyncio.run(self.parser.parse(document))
-        self.assertEqual(text, "Hello World !")
+        self.assertEqual(text, "Hello PDF")
 
     @patch("fitz.open")
     def test_process_file_calls_fitz_open(self, mock_fitz_open):

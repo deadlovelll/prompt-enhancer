@@ -87,13 +87,12 @@ class TestTextDbClientIntegration(unittest.IsolatedAsyncioTestCase):
             id="delete_test",
         )
         self.assertEqual(doc_before["_source"]["field"], "to_delete")
+        query: dict[str, dict[str, str]] = {"term": {"field": "to_delete"}}
 
         response: ObjectApiResponse = await self.client.delete(
             index=self.index,
-            field="field",
-            value="to_delete",
+            query=query,
         )
-
         self.assertIn("deleted", response)
 
         await self.client._client.indices.refresh(index=self.index)

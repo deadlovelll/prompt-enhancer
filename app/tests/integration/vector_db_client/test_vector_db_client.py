@@ -25,25 +25,31 @@ class TestVectorDbClientIntegration(unittest.IsolatedAsyncioTestCase):
 
     async def test_create_batch_and_search(self):
         insert_query: str = """
-        INSERT INTO documents (id, content, embedding, document_id)
-        VALUES (%s, %s, %s, %s)
+        INSERT INTO documents (id, content, embedding, document_id, 
+        created_by, access_level)
+        VALUES (%s, %s, %s, %s, %s, %s)
         """
 
+        user_id: int = 1 
         first_id: str = str(uuid.uuid4())
         second_id: str = str(uuid.uuid4())
 
-        values: list[tuple[str, str, np.ndarray, int]] = [
+        values: list[tuple[str, str, list[float], int, int, int]] = [
             (
                 first_id,
                 "Hello world",
                 np.array([0.1]*384).tolist(),
                 1,
+                user_id,
+                100,
             ),
             (
                 second_id,
                 "Another document",
                 np.array([0.1]*384).tolist(),
                 1,
+                user_id,
+                100,
             ),
         ]
 

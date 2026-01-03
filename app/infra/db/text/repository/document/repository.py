@@ -14,6 +14,7 @@ from infra.db.text.query import (
     ElasticQuery,
     SearchQueryBuilder,
     TextDeleteQuery,
+    DeleteQuery,
 )
 from infra.logger import Logger
 
@@ -245,7 +246,7 @@ class TextDocumentRepository:
         """
         try:
             # Получаем текст запроса на удаление чанков
-            query: dict[str, dict[str, int]] = self._delete_query.get(
+            query: DeleteQuery = self._delete_query.get(
                 user,
                 document_id,
             )

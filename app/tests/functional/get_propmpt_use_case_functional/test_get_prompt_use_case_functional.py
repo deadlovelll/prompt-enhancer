@@ -19,8 +19,14 @@ from domain.prompts.services import PromptFormatter
 from domain.prompts.services.text_sanitizer import TextSanitizer
 from domain.shared.exceptions import NoRelevantDataException
 from domain.shared.services import ResultSorter, TopKSelector
+from core.constants.user import UserRole
+from domain.user.model import User
 from infra.db.text.client import TextDbClient
-from infra.db.text.query import ActionCreator, SearchQueryBuilder
+from infra.db.text.query import (
+    ActionCreator, 
+    SearchQueryBuilder,
+    TextDeleteQuery,
+)
 from infra.db.text.repository.document import TextDocumentRepository
 from infra.db.vector.client import VectorDbClient
 from infra.db.vector.query import (
@@ -54,11 +60,20 @@ class TestGetAnswerUseCaseIntegration(unittest.IsolatedAsyncioTestCase):
             await self.text_client._client.indices.create(
                 index=self.text_index,
             )
-
+            
+        self.user: User = User(
+            id=1,
+            name="John Doe",
+            email="admin@email.com",
+            access_level=100,
+            role=UserRole.ADMINISTRATOR,
+        )
+        
         self.text_repo: TextDocumentRepository = TextDocumentRepository(
             client=self.text_client,
             search_query_builder=SearchQueryBuilder(),
             action_creator=ActionCreator(),
+            delete_query=TextDeleteQuery(),
             logger=self.logger,
         )
 
@@ -141,9 +156,15 @@ class TestGetAnswerUseCaseIntegration(unittest.IsolatedAsyncioTestCase):
         ]
         vectors: list[list[float]] = [[0.1] * 384]
 
-        await self.vector_repo.create(document_id, chunks, vectors)
+        await self.vector_repo.create(
+            self.user,
+            document_id, 
+            chunks,
+            vectors,
+            100,
+        )
 
-        prompt: str = await self.use_case.execute("FastAPI")
+        prompt: str = await self.use_case.execute(self.user, "FastAPI")
 
         self.assertIsInstance(prompt, str)
         self.assertIn("FastAPI", prompt)
@@ -162,4 +183,4 @@ class TestGetAnswerUseCaseIntegration(unittest.IsolatedAsyncioTestCase):
             refresh=True,
         )
         with self.assertRaises(NoRelevantDataException):
-            await self.use_case.execute("Fastapi")
+            await self.use_case.execute(self.user, "Fastapi")

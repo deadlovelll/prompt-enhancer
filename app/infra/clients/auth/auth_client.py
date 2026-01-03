@@ -63,11 +63,12 @@ class AuthClient:
             от сервиса аутентификации.
 
         """
-        data = {
-            "id": 1,
-            "name": "John Doe",
-            "email": "admin@email.com",
-            "access_level": 100,
-            "role": "administrator",
-        }
-        return data
+        if settings.MODE == "TEST":
+            data = {
+                "id": 1,
+                "name": "John Doe",
+                "email": "admin@email.com",
+                "access_level": 100,
+                "role": "administrator",
+            }
+            return data

@@ -1,5 +1,12 @@
+from typing import TypeAlias
+
 from core.constants.user import UserRole
 from domain.user.model import User
+
+DeleteQuery: TypeAlias = (
+    dict[str, dict[str, int]] 
+    | dict[str, dict[str, list[dict[str, dict[str, int]]]]]
+)
 
 
 class TextDeleteQuery:
@@ -19,7 +26,7 @@ class TextDeleteQuery:
         self,
         user: User,
         document_id: int,
-    ) -> dict[str, dict[str, int]]:
+    ) -> DeleteQuery:
         """
         Формирует запрос для удаления документа с учётом прав 
         пользователя.
@@ -37,17 +44,20 @@ class TextDeleteQuery:
             удаления.
 
         """
-        # Начальная структура запроса: удаляем
-        # по идентификатору документа
-        base_query: dict[str, dict[str, int]] =  {
-            "term": {
-                "document_id": document_id,
-            },
+        if user.role == UserRole.ADMINISTRATOR:
+            # Админ может удалить любой документ
+            return {
+                "term": {
+                    "document_id": document_id
+                }
+            }
+
+        # Обычный пользователь: проверяем авторство
+        return {
+            "bool": {
+                "must": [
+                    {"term": {"document_id": document_id}},
+                    {"term": {"created_by": user.id}}
+                ]
+            }
         }
-
-        # Если пользователь не администратор, проверяем авторство
-        if user.role != UserRole.ADMINISTRATOR:
-            base_query["term"]["created_by"] = user.id
-
-        # Возвращаем результат
-        return base_query

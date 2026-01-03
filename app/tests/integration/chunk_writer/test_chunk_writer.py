@@ -6,8 +6,14 @@ from application.documents.services.chunk_writer import ChunkWriter
 from application.documents.services.text_creator import TextCreator
 from application.documents.services.vector_creator import VectorCreator
 from domain.document_chunks.model.model import DocumentChunk
+from domain.user.model import User
+from core.constants.user import UserRole
 from infra.db.text.client.client import TextDbClient
-from infra.db.text.query import ActionCreator, SearchQueryBuilder
+from infra.db.text.query import (
+    ActionCreator, 
+    SearchQueryBuilder,
+    TextDeleteQuery,
+)
 from infra.db.text.repository.document import TextDocumentRepository
 from infra.db.vector.client import VectorDbClient
 from infra.db.vector.query import (
@@ -49,11 +55,19 @@ class TestChunkWriterIntegration(unittest.IsolatedAsyncioTestCase):
             tuple_creator=TupleCreator(),
             logger=self.logger,
         )
+        self.user = User(
+            id=1,
+            name="John Doe",
+            email="admin@email.com",
+            access_level=100,
+            role=UserRole.ADMINISTRATOR,
+        )
 
         self.text_repo: TextDocumentRepository = TextDocumentRepository(
             client=self.text_client,
             search_query_builder=SearchQueryBuilder(),
             action_creator=ActionCreator(),
+            delete_query=TextDeleteQuery(),
             logger=self.logger,
         )
 
@@ -95,13 +109,14 @@ class TestChunkWriterIntegration(unittest.IsolatedAsyncioTestCase):
             for i in range(3)
         ]
 
-        await self.chunk_writer.write(document_id, chunks)
+        await self.chunk_writer.write(self.user, document_id, chunks, 100)
         str_list = [chunk[1] for chunk in chunks]
         query_embedding: list[list[float]] = self.sent_emb.embed(
             str_list,
             to_list=True,
         )
         results: list[DocumentChunk] = await self.vector_repo.get(
+            self.user,
             query_embedding,
         )
 
@@ -111,6 +126,7 @@ class TestChunkWriterIntegration(unittest.IsolatedAsyncioTestCase):
         await self.text_client._client.indices.refresh(index=self.text_index)
 
         texts: list[DocumentChunk] = await self.text_repo.get(
+            self.user,
             chunks[0][1],
             self.text_index,
         )

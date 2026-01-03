@@ -1,6 +1,6 @@
 from .action import ActionCreator
 from .builder import SearchQueryBuilder
-from .delete import TextDeleteQuery
+from .delete import TextDeleteQuery, DeleteQuery
 from .model import ElasticQuery
 
 __all__ = [
@@ -8,4 +8,5 @@ __all__ = [
     "ElasticQuery",
     "SearchQueryBuilder",
     "TextDeleteQuery",
+    "DeleteQuery",
 ]
