@@ -6,6 +6,7 @@ from elasticsearch import AsyncElasticsearch
 from elasticsearch.helpers import async_bulk
 
 from config.settings import settings
+from domain.user.model import User
 from infra.db.text.exceptions import TEXT_DATABASE_EXCEPTIONS
 from infra.db.text.query import ElasticQuery
 
@@ -166,8 +167,7 @@ class TextDbClient:
     async def delete(
         self,
         index: str,
-        field: str,
-        value: str | int | bool,
+        query: dict[str, dict[str, int]],
     ) -> ObjectApiResponse:
         """
         Удаляет документы из Elasticsearch по значению поля.
@@ -189,11 +189,7 @@ class TextDbClient:
         """
         return await self._client.delete_by_query(
             index=index,
-            query={
-                "term": {
-                    field: value,
-                },
-            },
+            query=query,
             refresh=True,
             conflicts="proceed",
         )

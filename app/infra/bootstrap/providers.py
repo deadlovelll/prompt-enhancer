@@ -48,6 +48,7 @@ from infra.db.text.client import TextDbClient
 from infra.db.text.query import (
     ActionCreator,
     SearchQueryBuilder,
+    TextDeleteQuery,
 )
 from infra.db.text.repository.document import TextDocumentRepository
 from infra.db.vector.client import VectorDbClient
@@ -155,6 +156,7 @@ class InfraModulesProvider(Provider):
         SimilarityCalculator,
         NewSentenceEmbedder,
         UserAuthenticator,
+        TextDeleteQuery,
     )
 
 

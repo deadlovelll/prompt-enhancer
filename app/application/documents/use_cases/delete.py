@@ -1,6 +1,7 @@
 import deal
 
 from application.documents.services import ChunkDeleter
+from domain.user.model import User
 from domain.shared.exceptions import DatabaseException, UnexpectedException
 
 
@@ -38,7 +39,7 @@ class DeleteDocumentUseCase:
         DatabaseException,
         UnexpectedException,
     )
-    async def execute(self, document_id: int) -> None:
+    async def execute(self, user: User, document_id: int) -> None:
         """
         Удаляет все чанки, связанные с указанным документом.
 
@@ -55,4 +56,4 @@ class DeleteDocumentUseCase:
         """
         # Удаляем все чанки, связанные с документом
         # из векторной и полнотекстовых баз
-        await self._chunk_deleter.delete(document_id)
+        await self._chunk_deleter.delete(user, document_id)

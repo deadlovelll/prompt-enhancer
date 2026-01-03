@@ -1,7 +1,8 @@
 from dataclasses import asdict
+from enum import Enum
 from typing import TypeVar
 
-from dacite import from_dict
+from dacite import from_dict, Config
 from msgspec.structs import Struct, asdict as msgsp_asdict
 
 T = TypeVar("T")
@@ -30,8 +31,10 @@ class ObjectMapper:
         :param obj_class: класс доменной модели (обычно dataclass)
         :return: экземпляр доменной модели
         """
+        # Конфиг для dacite: кастим все поля Enum
+        config = Config(cast=[Enum])
         # Мапим словарь в домен
-        domain_object = from_dict(obj_class, data)
+        domain_object = from_dict(obj_class, data, config=config)
         # Возвращаем результат
         return domain_object
 

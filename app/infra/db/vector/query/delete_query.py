@@ -1,3 +1,7 @@
+from core.constants.user import UserRole
+from domain.user.model import User
+
+
 class DeleteQuery:
     """
     Генератор SQL-запроса для удаления всех чанков, связанных с документом.
@@ -8,7 +12,7 @@ class DeleteQuery:
     документу, без риска SQL-инъекции.
     """
 
-    def get(self) -> str:
+    def get(self, user: User, params: list[int]) -> str:
         """
         Возвращает SQL-запрос для удаления всех чанков по document_id.
 
@@ -16,5 +20,12 @@ class DeleteQuery:
             str: Параметризированный SQL-запрос для удаления.
 
         """
-        sql: str = "DELETE FROM documents WHERE document_id = %s"
-        return sql
+        # Инициализируем базовый запрос к базе данных
+        base_sql: str = "DELETE FROM documents WHERE document_id = %s"
+        # Если роль юзера не администратор - 
+        # добавляем условие на проверку авторства документа 
+        if user.role != UserRole.ADMINISTRATOR:
+            params.append(user.id)
+            base_sql += " AND created_by = %s"
+        # Возвращаем результат
+        return base_sql

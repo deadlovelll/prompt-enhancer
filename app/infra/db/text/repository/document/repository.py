@@ -13,6 +13,7 @@ from infra.db.text.query import (
     ActionCreator,
     ElasticQuery,
     SearchQueryBuilder,
+    TextDeleteQuery,
 )
 from infra.logger import Logger
 
@@ -36,6 +37,7 @@ class TextDocumentRepository:
         "_client",
         "_logger",
         "_search_query_builder",
+        "_delete_query"
     )
 
     def __init__(
@@ -43,6 +45,7 @@ class TextDocumentRepository:
         client: TextDbClient,
         search_query_builder: SearchQueryBuilder,
         action_creator: ActionCreator,
+        delete_query: TextDeleteQuery,
         logger: Logger,
     ) -> None:
         """
@@ -50,9 +53,9 @@ class TextDocumentRepository:
 
         Args:
             client (TextDbClient): Клиент для взаимодействия
-                с полнотекстовой базой данных.
+            с полнотекстовой базой данных.
             search_query_builder (SearchQueryBuilder): Билдер,
-                формирующий поисковый запрос по токенам.
+            формирующий поисковый запрос по токенам.
 
         """
         # Клиент полнотекстовой базы данных
@@ -61,6 +64,8 @@ class TextDocumentRepository:
         self._search_query_builder: SearchQueryBuilder = search_query_builder
         # Создатель данных для записи
         self._action_creator: ActionCreator = action_creator
+        # Билдер запроса для удаления чанков
+        self._delete_query: TextDeleteQuery = delete_query
         # Логгер
         self._logger: Logger = logger
 
@@ -214,6 +219,7 @@ class TextDocumentRepository:
     )
     async def delete(
         self,
+        user: User, 
         document_id: int,
         index: str = settings.ELASTISEARCH_INDEX,
     ) -> None:
@@ -222,10 +228,11 @@ class TextDocumentRepository:
         по значению поля `document_id`.
 
         Args:
+            user (User): Текущий пользователь, производящий операцию.
             document_id (int): Идентификатор документа,
-                по которому удаляются связанные записи.
+            по которому удаляются связанные записи.
             index (str, optional): Название индекса Elasticsearch.
-                Defaults to "document".
+            Defaults to "document".
 
         Raises:
             DatabaseException: Ошибки Elasticsearch или сети.
@@ -233,13 +240,15 @@ class TextDocumentRepository:
 
         """
         try:
-            # Удаляем все чанки из базы данных,
-            # связанные с документом
-            await self._client.delete(
-                index,
-                "document_id",
+            # Получаем текст запроса на удаление чанков
+            query: dict[str, dict[str, int]] = self._delete_query.get(
+                user, 
                 document_id,
             )
+            # Удаляем все чанки из базы данных,
+            # связанные с документом
+            await self._client.delete(index, query)
+            
         # В случае ошибки связанной с базой данных
         # - ререйзим в доменную ошибку
         except TEXT_DATABASE_EXCEPTIONS as e:

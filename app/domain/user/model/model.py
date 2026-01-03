@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from core.constants.user import UserRole
+
 
 @dataclass
 class User:
@@ -7,4 +9,4 @@ class User:
     name: str
     email: str
     access_level: int
-    role: str
+    role: UserRole

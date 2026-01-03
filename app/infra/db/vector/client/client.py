@@ -132,7 +132,7 @@ class VectorDbClient:
     async def delete(
         self,
         query: str,
-        *params,
+        params,
     ) -> None:
         """
         Выполняет SQL-запрос на удаление данных из базы PostgreSQL.

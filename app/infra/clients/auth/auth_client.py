@@ -30,6 +30,6 @@ class AuthClient:
             "name": "John Doe",
             "email": "admin@email.com",
             "access_level": 100,
-            "role": "admin",
+            "role": "administrator",
         }
         return data

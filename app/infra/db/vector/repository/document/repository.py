@@ -220,6 +220,7 @@ class VectorDocumentRepository:
     )
     async def delete(
         self,
+        user: User,
         document_id: int,
     ) -> None:
         """
@@ -245,11 +246,13 @@ class VectorDocumentRepository:
 
         """
         try:
+            # Инициализируем список с парамерами
+            params: list[int] = [document_id]
             # Получаем запрос для удаления всех чанков,
             # связанных с документом
-            query: str = self._delete_query.get()
+            query: str = self._delete_query.get(user, params)
             # Удаляем все чанки из базы
-            await self._client.delete(query, document_id)
+            await self._client.delete(query, params)
 
         # Логируем ошибку, связанные с базой данных,
         # и ререйзим ее в доменную
