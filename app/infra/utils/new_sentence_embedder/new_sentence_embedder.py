@@ -94,5 +94,7 @@ class NewSentenceEmbedder:
             # Возвращаем numpy-массив с эмбеддингами всех предложений
             return all_embeddings_numpy
         else:
+            # Конвертируем numpy-массив в список
             embedding_list: list[list[float]] = all_embeddings_numpy.tolist()
+            # Возвращаем вектора как список списков, содержащие float
             return embedding_list

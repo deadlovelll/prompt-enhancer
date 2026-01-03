@@ -5,6 +5,26 @@ from typing import Any
 
 
 class Logger:
+    """
+    Класс-обёртка над стандартным логгером Python.
+
+    Предоставляет удобный интерфейс для логирования сообщений с разными 
+    уровнями (INFO, DEBUG, WARNING, ERROR, EXCEPTION) и гарантирует 
+    единое форматирование и вывод в stdout. Использует singleton-подход 
+    через имя логгера "app".
+
+    Методы:
+        get() -> logging.Logger: Возвращает внутренний объект логгера.
+        info(msg, *args, **kwargs) -> None: Логирование информационного 
+        сообщения.
+        debug(msg, *args, **kwargs) -> None: Логирование отладочного 
+        сообщения.
+        warning(msg, *args, **kwargs) -> None: Логирование 
+        предупреждения.
+        error(msg, *args, **kwargs) -> None: Логирование ошибки.
+        exception(msg, *args, **kwargs) -> None: Логирование ошибки с 
+        трассировкой исключения.
+    """
 
     def __init__(self) -> None:
         """

@@ -6,13 +6,8 @@ from infra.utils.object_mapper import ObjectMapper
 
 class FileMapper:
     """
-    Сервис для преобразования загруженного файла (UploadFile) в объект 
+    Модуль для преобразования загруженного файла (UploadFile) в объект 
     Document с помощью ObjectMapper.
-
-    Особенности:
-        - Асинхронное чтение файла через UploadFile.read().
-        - Использует ObjectMapper для преобразования "сырых" данных в 
-        модель.
     """
 
     # Слоты для экономии памяти
@@ -26,7 +21,7 @@ class FileMapper:
         Инициализация FileMapper.
 
         Args:
-            object_mapper (ObjectMapper): Сервис для маппинга словаря в 
+            object_mapper (ObjectMapper): Модуль для маппинга словаря в 
             объектную модель.
 
         """

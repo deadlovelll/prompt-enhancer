@@ -45,7 +45,7 @@ class TestGetPromptAdapter(unittest.IsolatedAsyncioTestCase):
         ]
         self.use_case.execute.return_value = documents
 
-        response: MsgSpecJSONResponse = await self.adapter.get_answer(
+        response: MsgSpecJSONResponse = await self.adapter.get_prompt(
             "test prompt",
         )
         body = await self._decode_response(response)
@@ -56,7 +56,7 @@ class TestGetPromptAdapter(unittest.IsolatedAsyncioTestCase):
 
     async def test_database_exception_returns_500(self) -> None:
         self.use_case.execute.side_effect = DatabaseException()
-        response: MsgSpecJSONResponse = await self.adapter.get_answer(
+        response: MsgSpecJSONResponse = await self.adapter.get_prompt(
             "test prompt",
         )
         body = await self._decode_response(response)
@@ -66,7 +66,7 @@ class TestGetPromptAdapter(unittest.IsolatedAsyncioTestCase):
 
     async def test_no_relevant_data_returns_404(self) -> None:
         self.use_case.execute.side_effect = NoRelevantDataException()
-        response = await self.adapter.get_answer("test prompt")
+        response = await self.adapter.get_prompt("test prompt")
         body = await self._decode_response(response)
 
         self.assertEqual(response.status_code, 404)
@@ -74,7 +74,7 @@ class TestGetPromptAdapter(unittest.IsolatedAsyncioTestCase):
 
     async def test_unexpected_exception_returns_500(self) -> None:
         self.use_case.execute.side_effect = UnexpectedException()
-        response: MsgSpecJSONResponse = await self.adapter.get_answer(
+        response: MsgSpecJSONResponse = await self.adapter.get_prompt(
             "test prompt",
         )
         body = await self._decode_response(response)

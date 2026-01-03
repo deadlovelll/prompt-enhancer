@@ -40,7 +40,7 @@ class GetPromptAdapter:
         self._use_case: GetAnswerUseCase = use_case
         self._user_authenticator: UserAuthenticator = user_authenticator
 
-    async def get_answer(
+    async def get_prompt(
         self,
         access_token: str,
         prompt: str,

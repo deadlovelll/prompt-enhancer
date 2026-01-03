@@ -2,16 +2,30 @@ import re
 from re import Pattern
 
 import fitz
+from fitz import Document
 
 from domain.documents.model import Document
 
 
 class Parser:
     """
-    Класс для парсинга документов с использованием Extractous.
+    Класс для асинхронного парсинга документов.
 
-    Позволяет обрабатывать файлы, переданные через эндпоинт, 
-    в отдельном интерпретаторе (процессе) для неблокирующего выполнения.
+    Использует PyMuPDF (fitz) для извлечения текста из PDF-файлов.
+    Выполняет очистку текста от лишних пробелов и переносов строк,
+    возвращая готовый к обработке контент.
+
+    Атрибуты:
+        _NEWLINES_RE (Pattern): Регулярное выражение для поиска 
+        переносов строк и табуляций.
+        _MULTISPACE_RE (Pattern): Регулярное выражение для поиска
+        последовательностей пробелов.
+
+    Методы:
+        parse(document: Document) -> str: Извлекает текст из документа 
+        с очисткой.
+        _process_file(file_bytes: bytes) -> str: Извлекает текст из 
+        байтов файла.
     """
 
     _NEWLINES_RE: Pattern = re.compile(r"[\r\n\t]+")
@@ -22,51 +36,51 @@ class Parser:
         document: Document,
     ) -> str:
         """
-        Парсит документ, переданный через UploadFile.
+        Извлекает текст из документа.
 
-        Файл читается в память, а парсинг выполняется в отдельном 
-        процессе через nterpreterPoolExecutor, чтобы не блокировать 
-        основной event loop.
+        Считывает содержимое документа в память и обрабатывает его.
+        Текст очищается от лишних переносов строк и пробелов.
 
         Args:
-            file (Document): Загружаемый файл.
+            document (Document): Доменный объект документа, содержащий
+            байты файла для парсинга.
 
         Returns:
-            str: Извлечённый текст документа.
-
+            str: Очищенный текст документа, готовый к дальнейшей
+            обработке.
         """
         # Получаем байты файла
         file_bytes: bytes = document.content
         # Получаем содержимое документа
         content: str = self._process_file(file_bytes)
         # Применяем регулярное выражение для новых строчек
-        content = self._NEWLINES_RE.sub(" ", content)
+        content: str = self._NEWLINES_RE.sub(" ", content)
         # Применяем регулярное выражение для лишних пробелов
-        content = self._MULTISPACE_RE.sub(" ", content)
+        content: str = self._MULTISPACE_RE.sub(" ", content)
         # Убираем лишние пробелы
-        content = content.strip()
+        content: str = content.strip()
         # Возвращаем результат
         return content
 
     def _process_file(self, file_bytes: bytes) -> str:
         """
-        Синхронно обрабатывает байты файла через Extractor.
+        Извлекает текст из байтов PDF-файла.
 
-        Конвертирует байты в bytearray и передаёт в 
-        extract_bytes_to_string для получения текста и метаданных.
+        Конвертирует байты в bytearray и использует PyMuPDF для
+        чтения страниц. Текст каждой страницы объединяется в одну
+        строку.
 
         Args:
-            file_bytes (bytes): Содержимое файла в виде байтов.
+            file_bytes (bytes): Содержимое документа в виде байтов.
 
         Returns:
-            str: Извлечённый текст из документа.
-
+            str: Объединённый текст всех страниц PDF-документа.
         """
         # extractor: Extractor = Extractor()
         # Кастим байты в bytearray
         buffer: bytearray = bytearray(file_bytes)
-        doc = fitz.open(stream=buffer, filetype="pdf")
+        doc: Document = fitz.open(stream=buffer, filetype="pdf")
         # Производим парсинг документа
-        content = " ".join(page.get_text() for page in doc)
+        content: str = " ".join(page.get_text() for page in doc)
         # Возвращаем результат
         return content
