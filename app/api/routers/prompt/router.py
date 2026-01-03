@@ -69,4 +69,4 @@ class LLMPromptRouter(
         GET /?prompt=Как организовать мониторинг систем
         ```
         """
-        return await adapter.get_answer(access_token, prompt)
+        return await adapter.get_answer(str(access_token), prompt)

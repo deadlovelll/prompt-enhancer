@@ -21,11 +21,18 @@ class DocumentsRouter(
     metaclass = RouterMeta,
 ):
     """
-    Роутер для работы с документами.
+    HTTP-роутер для операций с документами.
 
-    Методы:
-        create(adapter, file_id, file): Создание нового документа.
-        update(): Обновление существующего документа.
+    Отвечает за:
+    - загрузку и создание документов;
+    - привязку документа к файлу;
+    - удаление документов с учётом прав доступа пользователя.
+
+    Аутентификация:
+    - выполняется по access_token, передаваемому в Cookie.
+
+    Все бизнес-проверки (права, существование документа, валидность
+    данных) выполняются на уровне use case.
     """
 
     def __init__(
@@ -38,17 +45,14 @@ class DocumentsRouter(
         )
 
     @route(
-        path="/{id}/",
+        path="/{file_id}/",
         methods=["POST"],
     )
     @inject
     async def create(
         self,
         adapter: FromDishka[CreateDocumentAdapter],
-        file_id: int = Query(
-            ...,
-            description="ID файла для связки с документом",
-        ),
+        file_id: int,
         file: UploadFile = File(..., description="Загружаемый документ"),
         access_level: int = Query(
             ...,
@@ -57,23 +61,35 @@ class DocumentsRouter(
         access_token: Annotated[str | None, Cookie()] = None,
     ) -> MsgSpecJSONResponse:
         """
-        Эндпоинт для создания документа и привязки его к указанному 
-        файлу.
+        Создаёт новый документ в системе.
 
-        **Параметры:**
-        - **file_id** (int): Идентификатор файла, с которым связывается 
-        документ.
-        - **file** (UploadFile): Загружаемый документ (PDF, DOCX и др.).
+        Документ сохраняется в системе, обрабатывается и получает
+        указанный уровень доступа. Операция доступна только
+        аутентифицированным пользователям.
 
-        **Ответ:**
-        - JSON-объект с результатом сохранения документа, включая его 
-        ID и статус.
+        Параметры:
+        - **file_id** (int): Идентификатор файла, с которым связывается
+          создаваемый документ.
+        - **file** (UploadFile): Загружаемый файл документа
+          (например: PDF, DOCX).
+        - **access_level** (int): Уровень доступа, определяющий,
+          кто может видеть и использовать документ.
+        - **access_token** (Cookie | None): Токен аутентификации
+          пользователя.
+
+        Возвращает:
+        - **200 OK** — документ успешно создан.
+        - **400 Bad Request** — загружен пустой документ.
+        - **403 Forbidden** — пользователь не аутентифицирован.
+        - **500 Internal Server Error** — ошибка на стороне сервера.
 
         Пример запроса:
         ```
         POST /documents/42/
         Content-Type: multipart/form-data
+
         file=@document.pdf
+        access_level=2
         ```
         """
         return await adapter.create_document(
@@ -84,33 +100,44 @@ class DocumentsRouter(
         )
 
     @route(
-        path="/{document_id}/",
+        path="/{file_id}/",
         methods=["DELETE"],
     )
     @inject
     async def delete(
         self,
         adapter: FromDishka[DeleteDocumentAdapter],
-        document_id: int,
+        file_id: int,
         access_token: Annotated[str | None, Cookie()] = None,
     ) -> MsgSpecJSONResponse:
         """
-        Эндпоинт для удаления документа по его идентификатору.
+        Удаляет чанки, связанные с указанным файлом.
 
-        **Параметры:**
-        - **document_id** (int): Идентификатор документа, который 
-          необходимо удалить из системы.
+        Удаление возможно только если:
+        - пользователь аутентифицирован;
+        - документ существует;
+        - пользователь является владельцем документа
+          или имеет административные права.
 
-        **Ответ:**
-        - JSON-объект с результатом операции удаления, включая статус 
-          выполнения и, при необходимости, сообщение об ошибке.
+        Параметры:
+        - **file_id** (int): Идентификатор файла, документ которого
+          необходимо удалить.
+        - **access_token** (Cookie | None): Токен аутентификации
+          пользователя.
+
+        Возвращает:
+        - **200 OK** — документ успешно удалён.
+        - **403 Forbidden** — документ не существует или нет прав
+          на удаление.
+        - **500 Internal Server Error** — ошибка базы данных
+          или внутренняя ошибка сервера.
 
         Пример запроса:
         ```
         DELETE /documents/42/
         ```
         """
-        return await adapter.delete_document(str(access_token), document_id)
+        return await adapter.delete_document(str(access_token), file_id)
 
     @route(
         path="/",
