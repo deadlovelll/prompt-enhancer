@@ -142,6 +142,7 @@ class TextDocumentRepository:
     )
     async def get(
         self,
+        user: User,
         text: str,
         index: str = settings.ELASTISEARCH_INDEX,
     ) -> list[DocumentChunk]:
@@ -168,7 +169,10 @@ class TextDocumentRepository:
         """
         try:
             # Формируем поисковой запрос в базу данных
-            query: ElasticQuery = self._search_query_builder.build(text)
+            query: ElasticQuery = self._search_query_builder.build(
+                user, 
+                text,
+            )
             # Отправляем запрос в базу данных и получаем ответ
             results: ObjectApiResponse = await self._client.search(
                 index,

@@ -1,4 +1,5 @@
 import deal
+from pgvector.psycopg import Vector
 from psycopg.rows import DictRow
 
 from domain.user.model import User
@@ -144,6 +145,7 @@ class VectorDocumentRepository:
     )
     async def get(
         self,
+        user: User,
         vectors: list[list[float]],
     ) -> list[DocumentChunk]:
         """
@@ -168,8 +170,12 @@ class VectorDocumentRepository:
         try:
             # Получаем запрос для получения релевантных чанков
             query: str = self._list_query.get(vectors)
+            # Собираем вектора в допустимый для pgvector формат
+            params: list[Vector | int] = [Vector(vec) for vec in vectors]
+            # Добавляем параметр с уровнем доступа пользователя
+            params.append(user.access_level)
             # Получаем результаты из базы
-            rows: list[DictRow] = await self._client.search(query)
+            rows: list[DictRow] = await self._client.search(query, *params)
             # Создаем список доменных обьектов
             domain_documents: list[DocumentChunk] = []
             # Проходимся по всем строкам

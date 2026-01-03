@@ -1,11 +1,14 @@
 from fastapi_msgspec.responses import MsgSpecJSONResponse
 
 from application.prompts.use_cases import GetAnswerUseCase
+from domain.user.model import User
 from domain.shared.exceptions import (
     DatabaseException,
     NoRelevantDataException,
     UnexpectedException,
+    NotAuthenticatedException,
 )
+from infra.auth import UserAuthenticator
 
 
 class GetPromptAdapter:
@@ -19,11 +22,12 @@ class GetPromptAdapter:
     - обработку доменных и непредвиденных ошибок.
     """
 
-    __slots__ = ("_use_case")
+    __slots__ = ("_use_case", "_user_authenticator")
 
     def __init__(
         self,
         use_case: GetAnswerUseCase,
+        user_authenticator: UserAuthenticator,
     ) -> None:
         """
         Инициализирует адаптер получения ответа.
@@ -31,14 +35,14 @@ class GetPromptAdapter:
         Args:
             use_case (GetAnswerUseCase): Use case для получения
                 релевантных документов по запросу.
-            object_mapper (ObjectMapper): Маппер для преобразования
-                доменных моделей в DTO.
 
         """
-        self._use_case = use_case
+        self._use_case: GetAnswerUseCase = use_case
+        self._user_authenticator: UserAuthenticator = user_authenticator
 
     async def get_answer(
         self,
+        access_token: str,
         prompt: str,
     ) -> MsgSpecJSONResponse:
         """
@@ -59,14 +63,29 @@ class GetPromptAdapter:
 
         """
         try:
+            # Аутентифицируем текущего пользователя
+            user: User = await self._user_authenticator.authenticate(
+                access_token,
+            )
             # Получаем промпт, для последующей передачи llm
             llm_prompt: str = await self._use_case.execute(
+                user,
                 prompt,
             )
             # Генерирум ответ
             response: MsgSpecJSONResponse = MsgSpecJSONResponse(
                 content={'llm_prompt': llm_prompt},
                 status_code=200,
+            )
+            
+        # Отлавливаем ошибки связанные с аутентификацией пользователя
+        except NotAuthenticatedException:
+            # Формируем сообщение в случае доменной ошибки
+            result: str = "Пользователь не аутентифицирован"
+            # Формиурем ответ
+            response: MsgSpecJSONResponse = MsgSpecJSONResponse(
+                content=result,
+                status_code=403,
             )
 
         # Отлавливаем ошибки базы данных

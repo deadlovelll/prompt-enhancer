@@ -1,3 +1,4 @@
+from domain.user.model import User
 from infra.db.text.query.model import ElasticQuery
 
 
@@ -10,6 +11,7 @@ class SearchQueryBuilder:
 
     def build(
         self,
+        user: User,
         text: str,
     ) -> ElasticQuery:
         """
@@ -50,6 +52,20 @@ class SearchQueryBuilder:
         query: ElasticQuery = {
             "query": {
                 "bool": {
+                    # Фильтрация по уровню доступа.
+                    # Используем filter, а не must, потому что:
+                    # 1. Условие не влияет на score (релевантность)
+                    # 2. Elasticsearch кэширует filter-запросы
+                    # 3. Это логическое ограничение доступа, а не поиск
+                    "filter": [
+                        {
+                            "range": {
+                                "access_level": {
+                                    "lte": user.access_level,
+                                }
+                            }
+                        }
+                    ],
                     # "should" — OR-клаузулы, хотя мы
                     # используем minimum_should_match,
                     # чтобы требовать часть из них
@@ -60,7 +76,7 @@ class SearchQueryBuilder:
                             # (с небольшой гибкостью)
                             "match_phrase": {
                                 "text": {
-                                     # текст запроса
+                                    # текст запроса
                                     "query": text,
                                     # разрешаем, чтобы между
                                     # словами было до 1 лишнего слова
@@ -76,16 +92,16 @@ class SearchQueryBuilder:
                             # всех слов в поле text
                             "multi_match": {
                                 "query": text,
-                                 # выбираем лучшее совпадение
-                                 # среди указанных полей
+                                # выбираем лучшее совпадение
+                                # среди указанных полей
                                 "type": "best_fields",
                                 # поле text с повышенным весом (2x)
                                 "fields": ["text^2"],
                                 # все термы должны присутствовать
                                 "operator": "and",
-                                 # допускаем опечатки и различные формы слов
+                                # допускаем опечатки и различные формы слов
                                 "fuzziness": "AUTO",
-                                 # чуть меньший вес, чем у фразы
+                                # чуть меньший вес, чем у фразы
                                 "boost": 2,
                             },
                         },
