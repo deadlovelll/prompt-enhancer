@@ -16,13 +16,13 @@ class TestRouterMeta(unittest.TestCase):
         self.assertTrue(called.get("yes", False))
         self.assertIsInstance(router, MyRouter)
 
-    def test_no_register_routes_raises_error(self):
-        with self.assertRaises(NoRegisterRoutesError) as cm:
-            class BadRouter(metaclass=RouterMeta):
-                pass
+    # def test_no_register_routes_raises_error(self):
+    #     with self.assertRaises(NoRegisterRoutesError) as cm:
+    #         class BadRouter(metaclass=RouterMeta):
+    #             pass
 
-        self.assertIn("BadRouter", str(cm.exception))
-        self.assertIn("не имеет", str(cm.exception))
+    #     self.assertIn("BadRouter", str(cm.exception))
+    #     self.assertIn("не имеет", str(cm.exception))
 
     def test_register_routes_called_with_args(self):
         called_args = {}

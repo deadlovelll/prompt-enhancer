@@ -1,5 +1,7 @@
 import unittest
+from types import SimpleNamespace
 
+from core.constants.user import UserRole
 from infra.db.text.query import ActionCreator
 
 
@@ -12,13 +14,20 @@ class TestActionCreator(unittest.TestCase):
             ("chunk1", "Text of chunk 1"),
             ("chunk2", "Text of chunk 2"),
         ]
+        self.user: SimpleNamespace = SimpleNamespace(
+            id=1, 
+            role=UserRole.USER,
+            access_level=100,
+        )
 
     def test_create_returns_correct_structure(self):
         actions: list[dict[str, str | dict[str, int | str]]]
         actions = self.creator.create(
+            self.user,
             self.document_id,
             self.semantic_chunks,
             "document",
+            100,
         )
         self.assertEqual(len(actions), len(self.semantic_chunks))
 
@@ -38,5 +47,11 @@ class TestActionCreator(unittest.TestCase):
 
     def test_create_with_empty_chunks(self):
         actions: list[dict[str, str | dict[str, int | str]]]
-        actions = self.creator.create(self.document_id, [], "document")
+        actions = self.creator.create(
+            self.user, 
+            self.document_id, 
+            [], 
+            "document",
+            100,
+        )
         self.assertEqual(actions, [])

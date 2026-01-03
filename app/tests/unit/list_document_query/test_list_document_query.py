@@ -10,7 +10,6 @@ class TestListDocumentsQuery(unittest.TestCase):
 
     def test_generates_valid_sql_structure(self):
         vectors: list[list[float]] = [[1.0, 2.0], [3.5, 4.1]]
-
         sql: str = self.q.get(vectors)
 
         self.assertIn("WITH query_vectors", sql)
@@ -19,27 +18,20 @@ class TestListDocumentsQuery(unittest.TestCase):
         self.assertIn("FROM documents", sql)
         self.assertIn("ORDER BY distance", sql)
         self.assertIn("LIMIT 5", sql)
+        self.assertIn("WHERE d.access_level <= %s", sql)
 
-    def test_formats_vectors_correctly(self):
-        vectors: list[list[float]] = [[0.1, 0.2, 0.3]]
-
+    def test_formats_placeholders_correctly(self):
+        vectors: list[list[float]] = [[0.1, 0.2, 0.3], [1.0, 2.0]]
         sql: str = self.q.get(vectors)
 
-        self.assertIn("('[0.1,0.2,0.3]'::vector)", sql)
+        num_placeholders: int = sql.count("(%s)")
+        self.assertEqual(num_placeholders, len(vectors))
 
-    def test_multiple_vectors(self):
-        vectors: list[list[float]] = [[1, 2], [3, 4], [5, 6]]
-
+    def test_empty_vectors(self):
+        vectors: list[list[float]] = []
         sql: str = self.q.get(vectors)
-
-        self.assertIn("('[1,2]'::vector)", sql)
-        self.assertIn("('[3,4]'::vector)", sql)
-        self.assertIn("('[5,6]'::vector)", sql)
-
-        self.assertIn(
-            "('[1,2]'::vector),('[3,4]'::vector),('[5,6]'::vector)",
-            sql.replace(" ", ""),
-        )
+        self.assertIn("VALUES ", sql)
+        self.assertEqual(sql.count("(%s)"), 0)
 
     def test_raises_on_none(self):
         with self.assertRaises(TypeError):

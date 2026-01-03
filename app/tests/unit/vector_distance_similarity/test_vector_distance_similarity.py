@@ -10,7 +10,7 @@ class TestVectorDistanceSimilarity(unittest.TestCase):
     def setUp(self):
         self.converter: VectorDistanceSimilarity = VectorDistanceSimilarity()
 
-    def test_retrieve_computes_similarity(self):
+    def test_retrieve_computes_similarity(self) -> None:
         chunks: list[DocumentChunk] = [
             DocumentChunk(id=1, document_id=1, text="a", vec_distance=1.0),
             DocumentChunk(id=2, document_id=1, text="b", vec_distance=3.0),
@@ -22,12 +22,12 @@ class TestVectorDistanceSimilarity(unittest.TestCase):
         self.assertAlmostEqual(chunks[1].vec_similarity, math.exp(-3.0))
         self.assertIsNone(chunks[2].vec_similarity)
 
-    def test_retrieve_empty_list(self):
+    def test_retrieve_empty_list(self) -> None:
         chunks: list[DocumentChunk] = []
         self.converter.retrieve(chunks)
         self.assertEqual(chunks, [])
 
-    def test_retrieve_with_all_none_distances(self):
+    def test_retrieve_with_all_none_distances(self) -> None:
         chunks: list[DocumentChunk] = [
             DocumentChunk(id=4, document_id=1, text="d", vec_distance=None),
             DocumentChunk(id=5, document_id=1, text="e", vec_distance=None),

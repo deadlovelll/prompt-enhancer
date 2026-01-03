@@ -103,8 +103,16 @@ class CreateDocumentUseCase:
 
         """
         # Если у пользователя роль обычного пользователя
+        # или указанный уровень доступа выше указанного у пользователя 
         # - он не имеет права на загрузку документа
-        if user.role == UserRole.USER:
+        if (
+            user.role == UserRole.USER 
+            or 
+            (
+                user.access_level < access_level 
+                and user.role != UserRole.ADMINISTRATOR
+            )
+        ):
             raise NotPermittedException()
         # Парсим документ
         content: str  = await self._parser.parse(document)
