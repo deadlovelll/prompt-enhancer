@@ -27,5 +27,8 @@ class DeleteQuery:
         if user.role != UserRole.ADMINISTRATOR:
             params.append(user.id)
             base_sql += " AND created_by = %s"
+        # Добавляем RETURNING для проверки 
+        # существования документа
+        base_sql += " RETURNING id"
         # Возвращаем результат
         return base_sql

@@ -222,7 +222,7 @@ class TextDocumentRepository:
         user: User, 
         document_id: int,
         index: str = settings.ELASTISEARCH_INDEX,
-    ) -> None:
+    ) -> bool:
         """
         Удаляет все документы (чанки), связанные с документом,
         по значению поля `document_id`.
@@ -247,7 +247,8 @@ class TextDocumentRepository:
             )
             # Удаляем все чанки из базы данных,
             # связанные с документом
-            await self._client.delete(index, query)
+            response = await self._client.delete(index, query)
+            return response["deleted"] > 0
             
         # В случае ошибки связанной с базой данных
         # - ререйзим в доменную ошибку

@@ -133,7 +133,7 @@ class VectorDbClient:
         self,
         query: str,
         params,
-    ) -> None:
+    ) -> bool:
         """
         Выполняет SQL-запрос на удаление данных из базы PostgreSQL.
 
@@ -157,4 +157,7 @@ class VectorDbClient:
         async with self.pool.connection() as conn:
             async with conn.cursor() as cur:
                 await cur.execute(query, params)
+                row = await cur.fetchone()
                 await conn.commit()
+            
+            return row is not None

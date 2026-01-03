@@ -222,7 +222,7 @@ class VectorDocumentRepository:
         self,
         user: User,
         document_id: int,
-    ) -> None:
+    ) -> bool:
         """
         Удаляет все семантические чанки, связанные с указанным 
         документом, из векторной базы данных.
@@ -252,7 +252,7 @@ class VectorDocumentRepository:
             # связанных с документом
             query: str = self._delete_query.get(user, params)
             # Удаляем все чанки из базы
-            await self._client.delete(query, params)
+            return await self._client.delete(query, params)
 
         # Логируем ошибку, связанные с базой данных,
         # и ререйзим ее в доменную
