@@ -7,6 +7,7 @@ from domain.shared.exceptions import (
     UnexpectedException,
     NoSuchDocumentException,
     NotAuthenticatedException,
+    NotPermittedException,
 )
 from infra.auth import UserAuthenticator
 
@@ -89,6 +90,17 @@ class DeleteDocumentAdapter:
             response: MsgSpecJSONResponse = MsgSpecJSONResponse(
                 content=result,
                 status_code=200,
+            )
+            
+        # Отлавливаем ошибки, связанные с недостачей 
+        # прав у пользователя
+        except NotPermittedException:
+            # Формируем сообщение в случае доменной ошибки
+            result: str = "У Вас нет прав на выполнение этого действия"
+            # Формиурем ответ
+            response: MsgSpecJSONResponse = MsgSpecJSONResponse(
+                content=result,
+                status_code=403,
             )
             
         # Отлавливаем ошибки связанные с аутентификацией пользователя
