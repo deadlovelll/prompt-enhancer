@@ -1,6 +1,9 @@
 import asyncio
 
+import deal
+
 from domain.user.model import User
+from domain.shared.exceptions import DatabaseException, UnexpectedException
 from infra.db.vector.repository.document import VectorDocumentRepository
 from infra.utils import NewSentenceEmbedder
 
@@ -32,7 +35,11 @@ class VectorCreator:
         # Репозиторий векторной базы
         self._repo: VectorDocumentRepository = repo
         self._new_embedder: NewSentenceEmbedder = new_embedder
-
+        
+    @deal.raises(
+        DatabaseException,
+        UnexpectedException,
+    )
     async def create(
         self,
         user: User,

@@ -1,4 +1,7 @@
+import deal
+
 from domain.user.model import User
+from domain.shared.exceptions import DatabaseException, UnexpectedException
 from infra.db.text.repository.document import TextDocumentRepository
 
 
@@ -24,6 +27,10 @@ class TextCreator:
         # базой данных
         self._repo: TextDocumentRepository = repo
 
+    @deal.raises(
+        DatabaseException,
+        UnexpectedException,
+    )
     async def create(
         self,
         user: User,
