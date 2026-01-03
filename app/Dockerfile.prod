@@ -17,7 +17,7 @@ RUN wget https://www.python.org/ftp/python/3.14.0/Python-3.14.0.tgz \
     --with-computed-gotos \
     --enable-shared \
     CFLAGS="-O3 -march=native -DNDEBUG -fno-semantic-interposition -Wno-profile-instr-unprofiled" \
-    LDFLAGS="-fno-semantic-interposition"
+    LDFLAGS="-fno-semantic-interposition" \
  && make -j"$(nproc)" \
  && make altinstall
 

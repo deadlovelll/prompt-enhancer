@@ -1,9 +1,14 @@
 import deal
 
 from application.documents.services import ChunkWriter, SemanticChunker
+from core.constants.user import UserRole
 from domain.documents.model import Document
 from domain.user.model import User
-from domain.shared.exceptions import DatabaseException, EmptyDocumentException
+from domain.shared.exceptions import (
+    DatabaseException, 
+    EmptyDocumentException,
+    NotPermittedException,
+)
 from domain.shared.services import SentenceTokenizer
 from infra.utils import Parser
 
@@ -63,6 +68,7 @@ class CreateDocumentUseCase:
     @deal.raises(
         DatabaseException,
         EmptyDocumentException,
+        NotPermittedException,
     )
     async def execute(
         self,
@@ -91,6 +97,10 @@ class CreateDocumentUseCase:
             текста.
 
         """
+        # Если у пользователя роль обычного пользователя 
+        # - он не имеет права на загрузку документа 
+        if user.role == UserRole.USER:
+            raise NotPermittedException()
         # Парсим документ
         content: str  = await self._parser.parse(document)
         # Если документ пустой - прокидываем исключение

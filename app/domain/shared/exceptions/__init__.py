@@ -4,6 +4,7 @@ from .no_relevant_data_exception import NoRelevantDataException
 from .unexpected_exception import UnexpectedException
 from .not_authenticated_exception import NotAuthenticatedException
 from .no_such_document_exception import NoSuchDocumentException
+from .not_permitted_exception import NotPermittedException
 
 
 __all__ = [
@@ -13,4 +14,5 @@ __all__ = [
     "UnexpectedException",
     "NotAuthenticatedException",
     "NoSuchDocumentException",
+    "NotPermittedException",
 ]

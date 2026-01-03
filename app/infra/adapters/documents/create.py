@@ -9,6 +9,7 @@ from domain.shared.exceptions import (
     EmptyDocumentException,
     UnexpectedException,
     NotAuthenticatedException,
+    NotPermittedException,
 )
 from infra.utils import FileMapper
 from infra.auth import UserAuthenticator
@@ -107,6 +108,17 @@ class CreateDocumentAdapter:
             response: MsgSpecJSONResponse = MsgSpecJSONResponse(
                 content=result,
                 status_code=200,
+            )
+        
+        # Отлавливаем ошибки, связанные с недостачей 
+        # прав у пользователя
+        except NotPermittedException:
+            # Формируем сообщение в случае доменной ошибки
+            result: str = "У Вас нет прав на выполнение этого действия"
+            # Формиурем ответ
+            response: MsgSpecJSONResponse = MsgSpecJSONResponse(
+                content=result,
+                status_code=403,
             )
         
         # Отлавливаем ошибки связанные с аутентификацией пользователя
