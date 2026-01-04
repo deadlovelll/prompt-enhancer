@@ -114,6 +114,7 @@ class CreateDocumentUseCase:
             )
         ):
             raise NotPermittedException()
+        
         # Парсим документ
         content: str  = await self._parser.parse(document)
         # Если документ пустой - прокидываем исключение

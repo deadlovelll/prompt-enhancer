@@ -150,5 +150,33 @@ class DocumentsRouter(
         adapter: FromDishka[ListDocumentsAdapter],
         access_token: Annotated[str | None, Cookie()] = None,
     ) -> MsgSpecJSONResponse:
+        """
+        Возвращает список загруженных документов текущего пользователя.
 
+        Доступно только аутентифицированным пользователям. Каждый 
+        документ возвращается в виде объекта презентации с полями:
+        - id
+        - document_id
+        - document_name
+        - created_at
+        - created_by
+        - created_by_name
+
+        Параметры:
+        - **access_token** (Cookie | None): Токен аутентификации 
+        пользователя.
+
+        Возвращает:
+        - **200 OK** — список документов успешно получен.
+        - **403 Forbidden** — пользователь не аутентифицирован или нет 
+        прав.
+        - **500 Internal Server Error** — ошибка при работе с базой 
+        данных или неожиданная ошибка на сервере.
+
+        Пример запроса:
+        ```
+        GET /documents/
+        Cookie: access_token=<ваш_токен>
+        ```
+        """
         return await adapter.get_uploaded_documents(str(access_token))
