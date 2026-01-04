@@ -57,6 +57,7 @@ class TestCreateDocumentUseCaseIntegrationMocks(
         self.writer.write.assert_awaited_once_with(
             self.user,
             self.doc.id,
+            "doc.txt",
             [("Sentence 1", "chunk1"), ("Sentence 2", "chunk2")],
             100,
         )

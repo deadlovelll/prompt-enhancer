@@ -25,6 +25,15 @@ from infra.db.vector.query import (
 from infra.db.vector.repository.document import VectorDocumentRepository
 from infra.logger import Logger
 from infra.utils import NewSentenceEmbedder, ObjectMapper, Tokenizer
+from infra.db.common.repository.document_history import (
+    DocumentHistoryRepository,
+)
+from infra.db.common.query import (
+    ListDocumentHistoryQuery,
+    CreateDocumentHistoryQuery,
+    DeleteDocumentHistoryQuery,
+    DocumentHistoryTupleCreator,
+)
 from tests.util import EMBEDDER_CPP
 
 
@@ -86,9 +95,33 @@ class TestChunkWriterIntegration(unittest.IsolatedAsyncioTestCase):
         self.text_creator: TextCreator = TextCreator(
             repo=self.text_repo,
         )
+        self.doc_history_tuple_create: DocumentHistoryTupleCreator = (
+            DocumentHistoryTupleCreator()
+        )
+        self.doc_history_delete_query: DeleteDocumentHistoryQuery = (
+            DeleteDocumentHistoryQuery()
+        )
+        self.doc_history_list_query: ListDocumentHistoryQuery = (
+            ListDocumentHistoryQuery()
+        )
+        self.doc_hsitory_create_query: CreateDocumentHistoryQuery = (
+            CreateDocumentHistoryQuery()
+        )
+        self.doc_history_repo: DocumentHistoryRepository = (
+            DocumentHistoryRepository(
+                client=self.vector_client,
+                object_mapper=ObjectMapper(),
+                list_query=self.doc_history_list_query,
+                create_query=self.doc_hsitory_create_query,
+                delete_query=self.doc_history_delete_query,
+                tuple_creator=self.doc_history_tuple_create,
+                logger=Logger(),
+            )
+        )
         self.chunk_writer: ChunkWriter = ChunkWriter(
             vector_creator=self.vector_creator,
             text_creator=self.text_creator,
+            doc_history_repo=self.doc_history_repo,
         )
 
     async def asyncTearDown(self) -> None:
@@ -109,7 +142,13 @@ class TestChunkWriterIntegration(unittest.IsolatedAsyncioTestCase):
             for i in range(3)
         ]
 
-        await self.chunk_writer.write(self.user, document_id, chunks, 100)
+        await self.chunk_writer.write(
+            self.user, 
+            document_id, 
+            "doc_name",
+            chunks, 
+            100,
+        )
         str_list = [chunk[1] for chunk in chunks]
         query_embedding: list[list[float]] = self.sent_emb.embed(
             str_list,

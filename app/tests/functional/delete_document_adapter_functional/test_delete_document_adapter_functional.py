@@ -28,6 +28,15 @@ from infra.db.vector.query import (
     TupleCreator,
 )
 from infra.db.vector.repository.document import VectorDocumentRepository
+from infra.db.common.repository.document_history import (
+    DocumentHistoryRepository,
+)
+from infra.db.common.query import (
+    ListDocumentHistoryQuery,
+    CreateDocumentHistoryQuery,
+    DeleteDocumentHistoryQuery,
+    DocumentHistoryTupleCreator,
+)
 from infra.logger import Logger
 from infra.utils.object_mapper import ObjectMapper
 from infra.auth import UserAuthenticator
@@ -61,6 +70,29 @@ class TestDeleteDocumentAdapterFunctional(unittest.IsolatedAsyncioTestCase):
         self.create_query: CreateDocumentChunkQuery = (
             CreateDocumentChunkQuery()
         )
+        self.doc_history_tuple_create: DocumentHistoryTupleCreator = (
+            DocumentHistoryTupleCreator()
+        )
+        self.doc_history_delete_query: DeleteDocumentHistoryQuery = (
+            DeleteDocumentHistoryQuery()
+        )
+        self.doc_history_list_query: ListDocumentHistoryQuery = (
+            ListDocumentHistoryQuery()
+        )
+        self.doc_hsitory_create_query: CreateDocumentHistoryQuery = (
+            CreateDocumentHistoryQuery()
+        )
+        self.doc_history_repo: DocumentHistoryRepository = (
+            DocumentHistoryRepository(
+                client=self.vector_client,
+                object_mapper=self.object_mapper,
+                list_query=self.doc_history_list_query,
+                create_query=self.doc_hsitory_create_query,
+                delete_query=self.doc_history_delete_query,
+                tuple_creator=self.doc_history_tuple_create,
+                logger=self.logger,
+            )
+        )
         self.text_delete_query = TextDeleteQuery()
         self.list_query: ListDocumentsQuery = ListDocumentsQuery()
         self.delete_query: DeleteQuery = DeleteQuery()
@@ -91,6 +123,7 @@ class TestDeleteDocumentAdapterFunctional(unittest.IsolatedAsyncioTestCase):
         self.chunk_deleter: ChunkDeleter = ChunkDeleter(
             text_repo=self.text_repo,
             vector_repo=self.vector_repo,
+            doc_history_repo=self.doc_history_repo,
         )
         self.delete_usecase: DeleteDocumentUseCase = DeleteDocumentUseCase(
             chunk_deleter=self.chunk_deleter,
