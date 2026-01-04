@@ -18,6 +18,9 @@ from application.documents.use_cases import (
     CreateDocumentUseCase,
     DeleteDocumentUseCase,
 )
+from application.document_uploads.use_cases import (
+    ListDocumentUploadsUseCase,
+)
 from application.prompts.services import (
     Aggregator,
     ChunkRetriever,
@@ -42,6 +45,7 @@ from domain.shared.services import (
 from infra.adapters.documents import (
     CreateDocumentAdapter,
     DeleteDocumentAdapter,
+    ListDocumentsAdapter,
 )
 from infra.adapters.prompts import GetPromptAdapter
 from infra.auth import UserAuthenticator
@@ -91,6 +95,7 @@ class AdapterProvider(Provider):
         GetPromptAdapter,
         CreateDocumentAdapter,
         DeleteDocumentAdapter,
+        ListDocumentsAdapter,
     )
 
 
@@ -101,6 +106,7 @@ class UseCaseProvider(Provider):
         GetAnswerUseCase,
         CreateDocumentUseCase,
         DeleteDocumentUseCase,
+        ListDocumentUploadsUseCase,
     )
 
 
@@ -201,6 +207,16 @@ class EmbedderProvider(Provider):
     def new_embedder(self) -> Iterable[embedder_cpp.Embedder]:
         embedder = embedder_cpp.Embedder()
         yield embedder
+        
+        
+# Зависимость auth-клиента
+# - должна быть синглтоном 
+class AuthClientProvider(Provider):
+    @provide(scope=Scope.APP)
+    async def new_auth_client(self) -> AsyncGenerator[AuthClient]:
+        auth_client = AuthClient()
+        await auth_client.startup()
+        yield auth_client
 
 
 # Зависимости инфраструктурного слоя
@@ -211,5 +227,4 @@ class InfraSingletonProvider(Provider):
         CrossEncoder,
         Logger,
         Tokenizer,
-        AuthClient,
     )

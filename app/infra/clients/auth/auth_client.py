@@ -1,6 +1,7 @@
 from uuid import uuid4
 
 import httpx
+from httpx import Response
 
 from config.settings import settings
 
@@ -15,6 +16,7 @@ class AuthClient:
     access-токену.
     """
 
+    # Слоты для экономии памяти
     __slots__ = ("_client")
 
     def __init__(self) -> None:
@@ -53,7 +55,7 @@ class AuthClient:
         if self._client is not None:
             await self._client.aclose()
 
-    async def get(self, token: str) -> dict[str, str]:
+    async def get(self, token: str) -> dict[str, str] | None:
         """
         Возвращает информацию о пользователе по access-токену.
 
@@ -65,7 +67,7 @@ class AuthClient:
             от сервиса аутентификации.
 
         """
-        if settings.MODE == "TEST" or settings.MODE == "DEV":
+        if settings.MODE == "TEST":
             data = {
                 "id": str(uuid4()),
                 "name": "John Doe",
@@ -74,3 +76,24 @@ class AuthClient:
                 "role": "administrator",
             }
             return data
+        else:
+            return await self._get_user(token)
+        
+    async def _get_user(self, token: str) -> dict[str, str] | None:
+        """
+        Запрашивает данные пользователя у сервиса аутентификации.
+
+        Args:
+            token (str): Access-токен пользователя.
+
+        Returns:
+            dict[str, str]: Данные пользователя.
+            
+        """
+        response: Response = await self._client.get(
+            "/api/users/me",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        if response.status_code != 200:
+            return None
+        return response.json()

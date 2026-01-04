@@ -1,5 +1,6 @@
 import deal
 
+from config.settings import settings
 from domain.shared.exceptions import NotAuthenticatedException
 from domain.user.model import User
 from infra.clients.auth import AuthClient
@@ -88,7 +89,59 @@ class UserAuthenticator:
         # - считаем что у токена истек токен
         if not data:
             raise NotAuthenticatedException()
+        # Мапим формат данных из авторизации в формат,
+        # подходящий сервису
+        if not settings.MODE == "TEST":
+            data = self._map_user_data_to_service(data)
         # Маппим данные пользователя в доменную модель
         user: User = self._object_mapper.map_from_raw(data, User)
         # Возвращаем пользователя
         return user
+    
+    def _map_user_data_to_service(
+        self, 
+        data: dict[str, str],
+    ) -> dict[str, str]:
+        """
+        Преобразует данные пользователя из формата auth-сервиса
+        в формат, используемый внутри приложения.
+
+        Метод выполняет адаптацию структуры и наименований полей,
+        возвращаемых внешним сервисом аутентификации, к контракту
+        доменной модели `User`.
+
+        Ожидаемый входной формат (auth-сервис):
+            {
+                "id": str,
+                "username": str,
+                "roles": list[str], # например: ["ROLE_ADMINISTRATOR"]
+                "firstName": str,
+                "lastName": str,
+                "accessLevel": int
+            }
+
+        Возвращаемый формат (внутренний сервис):
+            {
+                "id": str,
+                "email": str,
+                "role": str,           # например: "administrator"
+                "name": str,           # "FirstName LastName"
+                "access_level": int
+            }
+
+        Args:
+            data (dict[str, str]): Сырые данные пользователя,
+            полученные от сервиса аутентификации.
+
+        Returns:
+            dict[str, str]: Преобразованные данные пользователя,
+            готовые для маппинга в доменную модель `User`.
+        """
+        service_data = {
+            "id": data["id"],
+            "email": data["username"],
+            "role": data["roles"][0].split('_')[1].lower(),
+            "name": data["firstName"] + " " + data["lastName"],
+            "access_level": data["accessLevel"],
+        }
+        return service_data
