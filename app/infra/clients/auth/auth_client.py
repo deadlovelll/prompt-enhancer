@@ -1,3 +1,5 @@
+from uuid import uuid4
+
 import httpx
 
 from config.settings import settings
@@ -63,9 +65,9 @@ class AuthClient:
             от сервиса аутентификации.
 
         """
-        if settings.MODE == "TEST":
+        if settings.MODE == "TEST" or settings.MODE == "DEV":
             data = {
-                "id": 1,
+                "id": str(uuid4()),
                 "name": "John Doe",
                 "email": "admin@email.com",
                 "access_level": 100,
