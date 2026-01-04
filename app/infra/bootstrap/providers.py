@@ -61,6 +61,15 @@ from infra.db.vector.query import (
     TupleCreator,
 )
 from infra.db.vector.repository.document import VectorDocumentRepository
+from infra.db.common.query import (
+    ListDocumentHistoryQuery,
+    CreateDocumentHistoryQuery,
+    DeleteDocumentHistoryQuery,
+    DocumentHistoryTupleCreator,
+)
+from infra.db.common.repository.document_history import (
+    DocumentHistoryRepository,
+)
 from infra.logger import Logger
 from infra.utils import (
     CrossEncoder,
@@ -157,6 +166,11 @@ class InfraModulesProvider(Provider):
         NewSentenceEmbedder,
         UserAuthenticator,
         TextDeleteQuery,
+        DocumentHistoryRepository,
+        DocumentHistoryTupleCreator,
+        DeleteDocumentHistoryQuery,
+        CreateDocumentHistoryQuery,
+        ListDocumentHistoryQuery,
     )
 
 

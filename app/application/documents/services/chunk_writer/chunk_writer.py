@@ -6,6 +6,9 @@ from application.documents.services.text_creator import TextCreator
 from application.documents.services.vector_creator import VectorCreator
 from domain.shared.exceptions import DatabaseException, UnexpectedException
 from domain.user.model import User
+from infra.db.common.repository.document_history import (
+    DocumentHistoryRepository,
+)
 
 
 class ChunkWriter:
@@ -18,12 +21,13 @@ class ChunkWriter:
     """
 
     # Слоты для экономии памяти
-    __slots__ = ("_text_creator", "_vector_creator")
+    __slots__ = ("_text_creator", "_vector_creator", "_doc_history_repo")
 
     def __init__(
         self,
         vector_creator: VectorCreator,
         text_creator: TextCreator,
+        doc_history_repo: DocumentHistoryRepository,
     ) -> None:
         """
         Инициализация сервиса.
@@ -33,12 +37,15 @@ class ChunkWriter:
             векторную базу.
             text_creator (TextCreator): Модуль для загрузки данных в 
             полнотекстовую базу.
-
+            doc_history_repo (DocumentHistoryRepository): Репозиторий 
+            для создания записи о загрузке документа
         """
         # Модуль для загрузки данных в векторную базу
         self._vector_creator: VectorCreator = vector_creator
         # Модуль для загрузки данных в полнотекстовую базу
         self._text_creator: TextCreator = text_creator
+        # Репозиторий для записи события о загрузке документа
+        self._doc_history_repo: DocumentHistoryRepository = doc_history_repo
 
     @deal.raises(
         DatabaseException,
@@ -48,6 +55,7 @@ class ChunkWriter:
         self,
         user: User,
         document_id: int,
+        document_name: str,
         semantic_chunks: list[tuple[str, str]],
         access_level: int,
     ) -> None:
@@ -91,4 +99,12 @@ class ChunkWriter:
                     semantic_chunks,
                     access_level,
                 ),
+            )
+            # Сохраняем запись о загрузке документа
+            tg.create_task(
+                self._doc_history_repo.create(
+                    user,
+                    document_id,
+                    document_name,
+                )
             )

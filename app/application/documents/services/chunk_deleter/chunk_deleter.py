@@ -8,6 +8,9 @@ from domain.shared.exceptions import (
     UnexpectedException,
 )
 from domain.user.model import User
+from infra.db.common.repository.document_history import (
+    DocumentHistoryRepository,
+)
 from infra.db.text.repository.document import TextDocumentRepository
 from infra.db.vector.repository.document import VectorDocumentRepository
 
@@ -27,19 +30,20 @@ class ChunkDeleter:
     """
 
     # Слоты для экономии памяти
-    __slots__ = ("_text_repo", "_vector_repo")
+    __slots__ = ("_text_repo", "_vector_repo", "_doc_history_repo")
 
     def __init__(
         self,
         text_repo: TextDocumentRepository,
         vector_repo: VectorDocumentRepository,
+        doc_history_repo: DocumentHistoryRepository,
     ) -> None:
         """
         Инициализация сервиса удаления чанков.
 
         Args:
             text_repo (TextDocumentRepository): Репозиторий для работы с
-                полнотекстовой базой.
+            полнотекстовой базой.
             vector_repo (VectorDocumentRepository): Репозиторий для 
             работы с векторной базой.
 
@@ -48,6 +52,8 @@ class ChunkDeleter:
         self._text_repo: TextDocumentRepository = text_repo
         # Репозиторий векторной базы
         self._vector_repo: VectorDocumentRepository = vector_repo
+        # Репозиторий журнала загрузки документов 
+        self._doc_history_repo: DocumentHistoryRepository = doc_history_repo
 
     @deal.raises(
         DatabaseException,
@@ -89,12 +95,20 @@ class ChunkDeleter:
             vector_task = tg.create_task(
                 self._vector_repo.delete(user, document_id),
             )
+            document_history_task = tg.create_task(
+                self._doc_history_repo.delete(user, document_id)
+            )
 
         # Получаем результаты операций
         vector_delete_result: bool = vector_task.result()
         text_delete_result: bool = text_task.result()
+        document_history_result: bool = document_history_task.result()
 
-        # Если не удалены документы - д=значит документа
+        # Если не удалены документы - значит документа
         # не существует или пользователь не имеет прав
-        if not vector_delete_result and not text_delete_result:
+        if (
+            not vector_delete_result 
+            and not text_delete_result 
+            and not document_history_result
+        ):
             raise NoSuchDocumentException()

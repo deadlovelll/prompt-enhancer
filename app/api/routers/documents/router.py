@@ -13,6 +13,7 @@ from core.engine.route_meta import RouterMeta
 from infra.adapters.documents import (
     CreateDocumentAdapter,
     DeleteDocumentAdapter,
+    ListDocumentsAdapter,
 )
 
 
@@ -146,7 +147,8 @@ class DocumentsRouter(
     @inject
     async def list(
         self,
-        adapter: FromDishka[CreateDocumentAdapter],
+        adapter: FromDishka[ListDocumentsAdapter],
+        access_token: Annotated[str | None, Cookie()] = None,
     ) -> MsgSpecJSONResponse:
 
-        pass
+        return await adapter.get_uploaded_documents(str(access_token))

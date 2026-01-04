@@ -129,6 +129,7 @@ class CreateDocumentUseCase:
         await self._chunk_writer.write(
             user,
             document.id,
+            document.name,
             semantic_chunks,
             access_level,
         )
