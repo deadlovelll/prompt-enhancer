@@ -99,8 +99,9 @@ class TestDeleteDocumentAdapterFunctional(unittest.IsolatedAsyncioTestCase):
             use_case=self.delete_usecase,
             user_authenticator=self.user_auth,
         )
+        self.user_id = str(uuid4())
         self.user: User = User(
-            id=1,
+            id=self.user_id,
             name="John Doe",
             email="admin@email.com",
             access_level=100,
@@ -180,8 +181,9 @@ class TestDeleteDocumentAdapterFunctional(unittest.IsolatedAsyncioTestCase):
         )
         
     async def test_delete_document_by_other_user_returns_403(self) -> None:
+        owner_user_id: str = str(uuid4())
         owner_user: User = User(
-            id=10,
+            id=owner_user_id,
             name="Owner",
             email="owner@email.com",
             access_level=100,
@@ -208,14 +210,15 @@ class TestDeleteDocumentAdapterFunctional(unittest.IsolatedAsyncioTestCase):
         )
         await self.text_client._client.indices.refresh(index=self.index)
 
-        other_user_token = "other-user-token"
+        other_user_token: str = "other-user-token"
+        other_user_id: str = str(uuid4())
         with patch(
             (
                 "infra.auth.user_authenticator.user_authenticator."
                 "UserAuthenticator.authenticate"
             ),
             return_value=User(
-                id=99,
+                id=other_user_id,
                 name="Intruder",
                 email="intruder@email.com",
                 access_level=100,
@@ -228,7 +231,7 @@ class TestDeleteDocumentAdapterFunctional(unittest.IsolatedAsyncioTestCase):
             )
 
         self.assertEqual(response.status_code, 403)
-        body = await self._get_response_content(response)
+        body: str = await self._get_response_content(response)
         self.assertEqual(
             body, 
             (

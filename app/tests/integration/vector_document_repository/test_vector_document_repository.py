@@ -120,7 +120,7 @@ class TestVectorDocumentRepositoryIntegration(
         chunks: list[tuple[str, str]] = [(str(uuid4()), "Чужой фрагмент")]
         vectors: list[list[float]] = [[0.3] * self.vector_dim]
 
-        other_user_id: int = 999
+        other_user_id: str = str(uuid4())
         await self.repo.create(
             User(
                 id=other_user_id,
@@ -135,8 +135,9 @@ class TestVectorDocumentRepositoryIntegration(
             100,
         )
 
+        normal_user_id = str(uuid4())
         normal_user = User(
-            id=1,
+            id=normal_user_id,
             name="Normal",
             email="normal@email.com",
             access_level=100,

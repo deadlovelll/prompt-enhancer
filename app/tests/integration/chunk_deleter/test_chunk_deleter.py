@@ -33,8 +33,9 @@ class TestChunkDeleterIntegration(unittest.IsolatedAsyncioTestCase):
         await self.vector_client.startup()
         self.text_client: TextDbClient = TextDbClient()
         await self.text_client.startup()
+        self.user_id: str = str(uuid4())
         self.user = User(
-            id=1,
+            id=self.user_id,
             name="John Doe",
             email="admin@email.com",
             access_level=100,
@@ -153,8 +154,9 @@ class TestChunkDeleterIntegration(unittest.IsolatedAsyncioTestCase):
         )
         await self.text_client._client.indices.refresh(index=self.test_index)
 
+        other_user_id = str(uuid4())
         other_user = User(
-            id=2,
+            id=other_user_id,
             name="Jane Doe",
             email="user2@email.com",
             access_level=100,
