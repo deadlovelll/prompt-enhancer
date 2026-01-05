@@ -7,6 +7,8 @@ services:
     ports:
       - "8111:8111"
     platform: linux/amd64
+    networks:
+      - prompt-enhancer-bridge
     command: [
       "gunicorn",
       "main:app",
@@ -16,23 +18,10 @@ services:
       "1",
       "--bind",
       "0.0.0.0:8111",
-      "--timeout",
-      "120",
+      "--timeout", 
+      "300",
       "--graceful-timeout",
-      "30",
-      "--keep-alive",
-      "10",
-      "--max-requests",
-      "1000",
-      "--max-requests-jitter",
-      "150",
-      "--log-level",
-      "info",
-      "--access-logfile",
-      "-",
-      "--error-logfile",
-      "-",
-      "--capture-output"
+      "60",
     ]
 
   app-test:
@@ -41,6 +30,9 @@ services:
       dockerfile: Dockerfile
     profiles:
       - app-test
+    platform: linux/amd64
+    networks:
+      - prompt-enhancer-bridge
     command: [
       "pytest",
       "-v",
@@ -52,3 +44,7 @@ services:
     environment:
       - COVERAGE_FILE=/tmp/.coverage
       - PYTHONPATH=.
+
+networks:
+  prompt-enhancer-bridge:
+    driver: bridge
