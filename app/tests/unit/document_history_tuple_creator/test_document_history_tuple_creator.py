@@ -18,11 +18,13 @@ class TestTupleCreator(unittest.TestCase):
         )
         document_id: int = 123
         document_name: str = "test_document.pdf"
+        access_level: int = 100
 
         result: list[tuple[int, str, str, str]] = self.creator.create(
             user=user,
             document_id=document_id,
             document_name=document_name,
+            access_level=access_level,
         )
 
         self.assertIsInstance(result, list)
@@ -30,7 +32,7 @@ class TestTupleCreator(unittest.TestCase):
 
         row: tuple[int, str, str, str] = result[0]
         self.assertIsInstance(row, tuple)
-        self.assertEqual(len(row), 4)
+        self.assertEqual(len(row), 5)
         self.assertEqual(
             row,
             (
@@ -38,6 +40,7 @@ class TestTupleCreator(unittest.TestCase):
                 document_name,
                 user.id,
                 user.name,
+                access_level,
             ),
         )
 
@@ -51,6 +54,7 @@ class TestTupleCreator(unittest.TestCase):
             user=user,
             document_id=1,
             document_name="file.txt",
+            access_level=100,
         )
 
         self.assertEqual(user.id, 1)

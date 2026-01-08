@@ -16,6 +16,7 @@ class DocumentHistoryTupleCreator:
         user: User,
         document_id: int,
         document_name: str,
+        access_level: int,
     ) -> list[tuple[int, str, str, str]]:
         """
         Формирует кортеж с метаданными документа.
@@ -48,6 +49,8 @@ class DocumentHistoryTupleCreator:
                 user.id,
                 # Имя пользователя, загрузившего документ
                 user.name,
+                # Уровень доступа документа
+                access_level,
             )
         ]
 

@@ -41,6 +41,7 @@ class TestListDocumentsAdapter(unittest.IsolatedAsyncioTestCase):
             id=1,
             document_id=100,
             document_name="Test Doc",
+            access_level=100,
             created_at=None,
             created_by="1",
             created_by_name="Alice",
@@ -51,6 +52,7 @@ class TestListDocumentsAdapter(unittest.IsolatedAsyncioTestCase):
         dto_mock: DocumentUploadDTO = DocumentUploadDTO(
             id=1,
             document_id=100,
+            access_level=100,
             document_name="Test Doc",
             created_at=None,
             created_by="1",

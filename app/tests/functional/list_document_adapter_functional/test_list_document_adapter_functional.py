@@ -6,7 +6,6 @@ from unittest.mock import patch
 
 from fastapi_msgspec.responses import MsgSpecJSONResponse
 
-from domain.document_uploads.model import DocumentUpload
 from core.constants.user import UserRole
 from infra.db.common.repository.document_history import (
     DocumentHistoryRepository,
@@ -24,21 +23,19 @@ from infra.clients.auth import AuthClient
 from infra.logger import Logger
 from application.document_uploads.use_cases import ListDocumentUploadsUseCase
 from infra.adapters.documents import ListDocumentsAdapter
-from application.document_uploads.dto import DocumentUploadDTO
 from domain.shared.exceptions import (
     DatabaseException, 
     UnexpectedException, 
-    NotPermittedException,
 )
 
 
 class TestListDocumentsAdapterIntegration(unittest.IsolatedAsyncioTestCase):
 
     async def asyncSetUp(self) -> None:
-        self.client = VectorDbClient()
+        self.client: VectorDbClient = VectorDbClient()
         await self.client.startup()
-        self.object_mapper = ObjectMapper()
-        self.repo = DocumentHistoryRepository(
+        self.object_mapper: ObjectMapper = ObjectMapper()
+        self.repo: DocumentHistoryRepository = DocumentHistoryRepository(
             client=self.client,
             object_mapper=self.object_mapper,
             list_query=ListDocumentHistoryQuery(),
@@ -47,31 +44,33 @@ class TestListDocumentsAdapterIntegration(unittest.IsolatedAsyncioTestCase):
             tuple_creator=DocumentHistoryTupleCreator(),
             logger=Logger(),
         )
-        self.use_case = ListDocumentUploadsUseCase(self.repo)
-        self.auth_client = AuthClient()
-        self.authenticator = UserAuthenticator(
+        self.use_case: ListDocumentUploadsUseCase = ListDocumentUploadsUseCase(
+            self.repo,
+        )
+        self.auth_client: AuthClient = AuthClient()
+        self.authenticator: UserAuthenticator = UserAuthenticator(
             auth_client=self.auth_client,
             object_mapper=self.object_mapper,
         )
-        self.adapter = ListDocumentsAdapter(
+        self.adapter: ListDocumentsAdapter = ListDocumentsAdapter(
             use_case=self.use_case,
             user_authenticator=self.authenticator,
             object_mapper=self.object_mapper,
         )
 
-        self.admin = SimpleNamespace(
+        self.admin: SimpleNamespace = SimpleNamespace(
             id=str(uuid4()),
             name="Admin",
             role=UserRole.ADMINISTRATOR,
         )
-        self.user = SimpleNamespace(
+        self.user: SimpleNamespace = SimpleNamespace(
             id=str(uuid4()),
             name="User",
             role=UserRole.USER,
         )
         self.auth_token: str = "self-auth-token"
 
-        await self.repo.create(self.admin, 100, "Admin Doc")
+        await self.repo.create(self.admin, 100, "Admin Doc", 100)
 
     async def asyncTearDown(self) -> None:
         async with self.client.pool.connection() as conn:
@@ -84,7 +83,7 @@ class TestListDocumentsAdapterIntegration(unittest.IsolatedAsyncioTestCase):
         response: MsgSpecJSONResponse = (
             await self.adapter.get_uploaded_documents(self.auth_token)
         )
-        content = json.loads(response.body)
+        content: str = json.loads(response.body)
 
         self.assertEqual(response.status_code, 200)
         self.assertTrue(len(content) > 0)
@@ -109,7 +108,7 @@ class TestListDocumentsAdapterIntegration(unittest.IsolatedAsyncioTestCase):
             response: MsgSpecJSONResponse = (
                 await self.adapter.get_uploaded_documents("token")
             )
-            content = json.loads(response.body)
+            content: str = json.loads(response.body)
 
             self.assertEqual(response.status_code, 403)
             self.assertIn("У Вас нет прав", content)
@@ -118,7 +117,7 @@ class TestListDocumentsAdapterIntegration(unittest.IsolatedAsyncioTestCase):
         response: MsgSpecJSONResponse = (
             await self.adapter.get_uploaded_documents(None)
         )
-        content = json.loads(response.body)
+        content: str = json.loads(response.body)
         self.assertEqual(response.status_code, 403)
         self.assertEqual("Пользователь не аутентифицирован", content)
         
@@ -133,7 +132,7 @@ class TestListDocumentsAdapterIntegration(unittest.IsolatedAsyncioTestCase):
             response: MsgSpecJSONResponse = (
                 await self.adapter.get_uploaded_documents("token")
             )
-            content = json.loads(response.body)
+            content: str = json.loads(response.body)
             self.assertEqual(response.status_code, 403)
             self.assertEqual("Пользователь не аутентифицирован", content)
 
@@ -148,7 +147,7 @@ class TestListDocumentsAdapterIntegration(unittest.IsolatedAsyncioTestCase):
             response: MsgSpecJSONResponse = (
                 await self.adapter.get_uploaded_documents("token")
             )
-            content = json.loads(response.body)
+            content: str = json.loads(response.body)
             self.assertEqual(response.status_code, 500)
             self.assertIn("Ошибка запроса", content)
 
@@ -163,7 +162,7 @@ class TestListDocumentsAdapterIntegration(unittest.IsolatedAsyncioTestCase):
             response: MsgSpecJSONResponse = (
                 await self.adapter.get_uploaded_documents("token")
             )
-            content = json.loads(response.body)
+            content: str = json.loads(response.body)
             self.assertEqual(response.status_code, 500)
             self.assertIn(
                 "Что то произошло не так при исполнении запроса", 

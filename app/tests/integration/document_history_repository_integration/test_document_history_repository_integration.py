@@ -84,7 +84,7 @@ class TestDocumentHistoryRepositoryIntegration(
     async def test_create_document(self) -> None:
         document_id: int = 100
         document_name: str = "Integration Test Doc"
-        await self.repo.create(self.admin, document_id, document_name)
+        await self.repo.create(self.admin, document_id, document_name, 100)
 
         results: list[DocumentUpload] = await self.repo.get_list(self.admin)
         self.assertTrue(any(r.document_id == document_id for r in results))
@@ -92,7 +92,7 @@ class TestDocumentHistoryRepositoryIntegration(
     async def test_list_document(self) -> None:
         document_id: int = 101
         document_name: str = "List Test Doc"
-        await self.repo.create(self.admin, document_id, document_name)
+        await self.repo.create(self.admin, document_id, document_name, 100)
 
         results: list[DocumentUpload] = await self.repo.get_list(self.admin)
         self.assertEqual(len(results), 1)
@@ -104,7 +104,7 @@ class TestDocumentHistoryRepositoryIntegration(
     async def test_delete_document(self) -> None:
         document_id: int = 102
         document_name: str = "Delete Test Doc"
-        await self.repo.create(self.admin, document_id, document_name)
+        await self.repo.create(self.admin, document_id, document_name, 100)
 
         deleted: bool = await self.repo.delete(self.admin, document_id)
         self.assertTrue(deleted)
@@ -113,7 +113,7 @@ class TestDocumentHistoryRepositoryIntegration(
         self.assertFalse(any(r.document_id == document_id for r in results))
         
     async def test_user_cannot_see_other_users_documents(self) -> None:
-        await self.repo.create(self.admin, 103, "Admin Doc")
+        await self.repo.create(self.admin, 103, "Admin Doc", 100)
         results: list[DocumentUpload] = await self.repo.get_list(self.user)
         self.assertFalse(any(r.document_id == 103 for r in results))
         
@@ -124,7 +124,7 @@ class TestDocumentHistoryRepositoryIntegration(
     async def test_user_cannot_delete_others_document(self) -> None:
         document_id: int = 104
         document_name: str = "Protected Doc"
-        await self.repo.create(self.user1, document_id, document_name)
+        await self.repo.create(self.user1, document_id, document_name, 100)
 
         deleted: bool = await self.repo.delete(self.user2, document_id)
         self.assertFalse(deleted)
@@ -144,7 +144,12 @@ class TestDocumentHistoryRepositoryIntegration(
             AsyncMock(side_effect=Exception("DB error"))
         ):
             with self.assertRaises(UnexpectedException):
-                await self.repo.create(self.admin, document_id, document_name)
+                await self.repo.create(
+                    self.admin, 
+                    document_id, 
+                    document_name,
+                    100,
+                )
                 
     async def test_create_raises_database_exception(self) -> None:
         document_id: int = 200
@@ -155,7 +160,12 @@ class TestDocumentHistoryRepositoryIntegration(
             AsyncMock(side_effect=TrimError("DB error"))
         ):
             with self.assertRaises(DatabaseException):
-                await self.repo.create(self.admin, document_id, document_name)
+                await self.repo.create(
+                    self.admin, 
+                    document_id, 
+                    document_name,
+                    100,
+                )
                 
     async def test_list_raises_unexpected_exception(self) -> None:
         with patch(

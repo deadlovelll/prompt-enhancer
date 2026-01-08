@@ -37,6 +37,7 @@ class TestListDocumentUploadsUseCase(unittest.IsolatedAsyncioTestCase):
             DocumentUpload(
                 id=1,
                 document_id=100,
+                access_level=100,
                 document_name="Doc 1",
                 created_at=None,
                 created_by="1",

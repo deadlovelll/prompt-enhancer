@@ -103,6 +103,7 @@ class DocumentHistoryRepository:
         user: User,
         document_id: int,
         document_name: str,
+        access_level: int,
     ) -> None:
         """
         Создаёт запись о загрузке документа в базе данных.
@@ -111,6 +112,7 @@ class DocumentHistoryRepository:
             user (User): Пользователь, загрузивший документ.
             document_id (int): Идентификатор документа.
             document_name (str): Название документа.
+            access_level (int): Уровень доступа документа.
 
         Raises:
             DatabaseException: Если произошла ошибка при работе с базой 
@@ -124,6 +126,7 @@ class DocumentHistoryRepository:
                 user,
                 document_id,
                 document_name,
+                access_level,
             )
         )
         try:
@@ -184,22 +187,23 @@ class DocumentHistoryRepository:
             domain_document_uploads: list[DocumentUpload] = []
             # Проходимся по всем строкам
             for rank, row in enumerate(rows, start=1):
-                print(row)
                 # Распаковываем данные из записи
                 (
                     id,
                     doc_id,
                     doc_name,
                     created_by,
+                    access_level,
                     created_by_name,
                     created_at,
                 ) = row
                 # Собираем сырые данные из результаты
-                raw_dict = {
+                raw_dict: dict[str, str | int] = {
                     "id": id,
                     "document_id": doc_id,
                     "document_name": doc_name,
                     "created_by": created_by,
+                    "access_level": access_level,
                     "created_by_name": created_by_name,
                     "created_at": created_at,
                 }

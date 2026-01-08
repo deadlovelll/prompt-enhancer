@@ -11,8 +11,8 @@ class CreateDocumentHistoryQuery:
 
         Формат запроса:
             INSERT INTO documents (document_id, name, created_by, 
-            created_by_name)
-            VALUES (%s, %s, %s, %s)
+            created_by_name, access_level)
+            VALUES (%s, %s, %s, %s, %s)
 
         Returns:
             str: SQL-запрос для вставки чанков.
@@ -20,8 +20,8 @@ class CreateDocumentHistoryQuery:
         """
         sql: str = """
         INSERT INTO document_history (document_id, document_name, 
-        created_by, created_by_name)
-        VALUES (%s, %s, %s, %s)
+        created_by, created_by_name, access_level)
+        VALUES (%s, %s, %s, %s, %s)
         """
 
         # Возвращаем результат

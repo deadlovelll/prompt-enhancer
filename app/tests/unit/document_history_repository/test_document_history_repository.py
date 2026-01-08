@@ -52,21 +52,21 @@ class TestDocumentHistoryRepository(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_create_success(self):
-        await self.repo.create(self.user, 123, "doc_name")
+        await self.repo.create(self.user, 123, "doc_name", 100)
         self.client.create_batch.assert_called_once()
 
     async def test_create_unexpected_exception(self):
         self.client.create_batch.side_effect = Exception("DB error")
         with self.assertRaises(UnexpectedException):
-            await self.repo.create(self.user, 123, "doc_name")
+            await self.repo.create(self.user, 123, "doc_name", 100)
             
     async def test_create_database_exception(self):
         self.client.create_batch.side_effect = FdwError("DB error")
         with self.assertRaises(DatabaseException):
-            await self.repo.create(self.user, 123, "doc_name")
+            await self.repo.create(self.user, 123, "doc_name", 100)
 
     async def test_list_returns_objects(self):
-        row = (1, 123, "doc_name", "2026-01-01", 1, "Alice")
+        row = (1, 123, "doc_name", 100, "2026-01-01", 1, "Alice")
         self.client.search.return_value = [row]
 
         with patch.object(

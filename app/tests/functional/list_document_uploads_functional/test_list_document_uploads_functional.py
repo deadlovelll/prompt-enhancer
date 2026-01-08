@@ -69,8 +69,8 @@ class TestListDocumentUploadsUseCaseIntegration(
         await self.client.shutdown()
 
     async def test_happy_path_returns_documents(self) -> None:
-        await self.repo.create(self.admin, 100, "Doc 1")
-        await self.repo.create(self.admin, 101, "Doc 2")
+        await self.repo.create(self.admin, 100, "Doc 1", 100)
+        await self.repo.create(self.admin, 101, "Doc 2", 100)
 
         result = await self.use_case.execute(self.admin)
 

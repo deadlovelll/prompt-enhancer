@@ -26,7 +26,10 @@ class TestCreateDocumentHistoryQuery(unittest.TestCase):
         normalized_sql: str = sql.replace("\n", "").replace(" ", "")
 
         self.assertIn(
-            "(document_id,document_name,created_by,created_by_name)",
+            (
+                "(document_id,document_name,created_by,created_by_name,"
+                "access_level)"
+            ),
             normalized_sql,
         )
 
@@ -34,7 +37,7 @@ class TestCreateDocumentHistoryQuery(unittest.TestCase):
         sql: str = self.query.get()
 
         self.assertIn(
-            "VALUES (%s, %s, %s, %s)",
+            "VALUES (%s, %s, %s, %s, %s)",
             sql.replace("\n", " ").strip(),
         )
 

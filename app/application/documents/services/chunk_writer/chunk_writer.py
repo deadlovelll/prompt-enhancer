@@ -106,5 +106,6 @@ class ChunkWriter:
                     user,
                     document_id,
                     document_name,
+                    access_level,
                 )
             )
