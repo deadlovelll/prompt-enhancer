@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from starlette.routing import BaseRoute
 
 from api.routers.base.router import BaseRouter
+from config.settings import settings
 
 
 class AppMeta(type):
@@ -100,6 +101,8 @@ class AppMeta(type):
 
         """
         new_cls = super().__new__(cls, name, bases, namespace)
+        if settings.DISABLE_APP_META:
+            return new_cls
 
         app = getattr(new_cls, "app", None)
 

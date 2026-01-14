@@ -3,5 +3,5 @@ from enum import Enum
 
 class UserRole(Enum):
     ADMINISTRATOR = "administrator"
-    MANAGER = "manager"
+    MANAGER = "moderator"
     USER = "user"
