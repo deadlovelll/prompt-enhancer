@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     PGVECTOR_POOL_SIZE: int = 1000
 
     # Ссылка на сервис авторизации
-    AUTH_URL: str = "http://localhost:8090"
+    AUTH_URL: str = "http://212.233.123.63:8090"
     DISABLE_APP_META: bool = False
 
     MODE: str = "DEV"
