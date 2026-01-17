@@ -12,7 +12,10 @@ class Settings(BaseSettings):
     ELASTISEARCH_INDEX: str = "document"
 
     # Данные для базы pgvector
-    PGVECTOR_DSN: str = "postgresql://postgres:postgres@212.233.121.106:5432/app"
+    PGVECTOR_DSN: str = (
+        "postgresql://prompt_enhancer:prompt_enhancer_pwd"
+        "@212.233.121.106:5432/app"
+    )
     PGVECTOR_POOL_SIZE: int = 1000
 
     # Ссылка на сервис авторизации
